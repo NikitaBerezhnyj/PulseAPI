@@ -25,3 +25,5 @@ dist-ssr
 
 # Dev notes
 .devnotes
+# Local environment files (may hold secrets)
+*.env
