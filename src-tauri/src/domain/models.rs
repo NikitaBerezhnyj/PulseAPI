@@ -1,3 +1,4 @@
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::Duration;
@@ -6,7 +7,7 @@ use std::time::Duration;
 pub struct HttpRequest {
     pub method: String,
     pub url: String,
-    pub headers: HashMap<String, String>,
+    pub headers: IndexMap<String, String>,
     pub body: Option<String>,
     #[serde(default = "default_timeout")]
     pub timeout: Option<Duration>,
@@ -27,7 +28,7 @@ impl Default for HttpRequest {
         Self {
             method: "GET".to_string(),
             url: String::new(),
-            headers: HashMap::new(),
+            headers: IndexMap::new(),
             body: None,
             timeout: default_timeout(),
             follow_redirects: true,

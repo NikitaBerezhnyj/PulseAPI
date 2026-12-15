@@ -2650,6 +2650,7 @@ name = "pulseapi"
 version = "1.0.0"
 dependencies = [
  "clap",
+ "indexmap 2.12.1",
  "indicatif",
  "regex",
  "reqwest 0.13.1",

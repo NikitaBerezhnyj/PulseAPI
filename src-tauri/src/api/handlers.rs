@@ -6,7 +6,7 @@ use crate::domain::load_test::{run_load_test, LoadTestConfig, LoadTestResult};
 use crate::domain::models::HttpRequest;
 use crate::domain::models::HttpResponse;
 use crate::parser::http_file::{HttpFile, NamedRequest, RequestGroup};
-use std::collections::HashMap;
+use indexmap::IndexMap;
 use std::fs;
 use std::sync::mpsc;
 use std::thread;
@@ -321,7 +321,7 @@ pub fn delete_request(request_id: Uuid, state: State<AppState>) -> Result<(), St
 }
 
 #[tauri::command]
-pub fn get_all_variables(state: State<AppState>) -> Result<HashMap<String, String>, String> {
+pub fn get_all_variables(state: State<AppState>) -> Result<IndexMap<String, String>, String> {
     let file = state.current_file.lock().unwrap();
     let http_file = file.as_ref().ok_or("No file loaded")?;
 
@@ -361,7 +361,7 @@ pub fn delete_variable(key: String, state: State<AppState>) -> Result<(), String
 
         http_file
             .variables
-            .remove(&key)
+            .shift_remove(&key)
             .ok_or("Variable not found")?;
     }
 
