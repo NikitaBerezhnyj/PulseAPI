@@ -4,7 +4,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## fix: http file round-trip
 
-- [ ] fix: keep order and names stable when saving http files
+- [x] fix: keep order and names stable when saving http files
   - Do: add `indexmap` (with serde feature) and use it for `HttpFile.variables` and `HttpRequest.headers` so parse then save keeps order. Remove `to_uppercase()` on group names in `to_http_string`. Keep serialized JSON shapes for the UI unchanged (objects). Add `#[cfg(test)] mod parser` tests in `src-tauri/src/parser/http_file.rs` covering parse → `to_http_string` → parse round-trip with variables, a named group, ungrouped requests, multiple headers and a body, asserting order and names are identical. Use `test.http` content as one fixture string inside the test (do not read the file).
   - Done when: round-trip tests pass and a saved file differs from the input only in whitespace normalisation.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`

@@ -1,12 +1,12 @@
 use crate::domain::models::HttpRequest;
+use indexmap::IndexMap;
 use regex::Regex;
 use serde::Serialize;
-use std::collections::HashMap;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct HttpFile {
-    pub variables: HashMap<String, String>,
+    pub variables: IndexMap<String, String>,
     pub groups: Vec<RequestGroup>,
 }
 
@@ -26,7 +26,7 @@ pub struct NamedRequest {
 
 impl HttpFile {
     pub fn parse(content: &str) -> Self {
-        let mut variables = HashMap::new();
+        let mut variables = IndexMap::new();
         let mut groups = Vec::new();
         let mut current_group: Option<RequestGroup> = None;
 
@@ -143,7 +143,7 @@ impl HttpFile {
 
         let method: String;
         let url: String;
-        let mut headers = HashMap::new();
+        let mut headers = IndexMap::new();
         let mut body_lines = Vec::new();
         let mut in_body = false;
 
@@ -246,10 +246,7 @@ impl HttpFile {
         for group in &self.groups {
             if let Some(ref name) = group.name {
                 result.push_str(&format!("### ==================================\n"));
-                result.push_str(&format!(
-                    "### ============= {} =============\n",
-                    name.to_uppercase()
-                ));
+                result.push_str(&format!("### ============= {} =============\n", name));
                 result.push_str(&format!("### ==================================\n"));
             }
 
@@ -275,5 +272,115 @@ impl HttpFile {
         }
 
         result
+    }
+}
+
+#[cfg(test)]
+mod parser {
+    use super::*;
+
+    const FIXTURE: &str = r#"@zeta = "last-alphabetically"
+@baseUrl = "https://api.example.com"
+@alpha = "first-alphabetically"
+
+### Health
+GET {{baseUrl}}/health
+
+### ==================================
+### ============= Users Api =============
+### ==================================
+### Create user
+POST {{baseUrl}}/users
+Content-Type: application/json
+X-Request-Id: 42
+Authorization: Bearer {{zeta}}
+Accept: */*
+
+{
+  "name": "Ann"
+}
+
+### List users
+GET {{baseUrl}}/users
+X-Trace: on
+"#;
+
+    fn shape(
+        file: &HttpFile,
+    ) -> (
+        Vec<(String, String)>,
+        Vec<(
+            Option<String>,
+            Vec<(String, Vec<(String, String)>, Option<String>)>,
+        )>,
+    ) {
+        let vars = file
+            .variables
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        let groups = file
+            .groups
+            .iter()
+            .map(|g| {
+                let reqs = g
+                    .requests
+                    .iter()
+                    .map(|r| {
+                        let headers = r
+                            .request
+                            .headers
+                            .iter()
+                            .map(|(k, v)| (k.clone(), v.clone()))
+                            .collect();
+                        (r.name.clone(), headers, r.request.body.clone())
+                    })
+                    .collect();
+                (g.name.clone(), reqs)
+            })
+            .collect();
+        (vars, groups)
+    }
+
+    #[test]
+    fn parse_keeps_variable_and_header_order() {
+        let file = HttpFile::parse(FIXTURE);
+        let keys: Vec<_> = file.variables.keys().map(String::as_str).collect();
+        assert_eq!(keys, ["zeta", "baseUrl", "alpha"]);
+
+        let create = &file.groups[1].requests[0].request;
+        let headers: Vec<_> = create.headers.keys().map(String::as_str).collect();
+        assert_eq!(
+            headers,
+            ["Content-Type", "X-Request-Id", "Authorization", "Accept"]
+        );
+    }
+
+    #[test]
+    fn round_trip_keeps_order_and_names() {
+        let first = HttpFile::parse(FIXTURE);
+        let saved = first.to_http_string();
+        let second = HttpFile::parse(&saved);
+
+        assert_eq!(shape(&first), shape(&second));
+        assert_eq!(second.groups[0].name, None);
+        assert_eq!(second.groups[1].name.as_deref(), Some("Users Api"));
+        assert_eq!(
+            second.groups[1].requests[0].request.body.as_deref(),
+            Some("{\n  \"name\": \"Ann\"\n}")
+        );
+    }
+
+    #[test]
+    fn save_is_stable_after_first_round_trip() {
+        let saved = HttpFile::parse(FIXTURE).to_http_string();
+        assert_eq!(HttpFile::parse(&saved).to_http_string(), saved);
+    }
+
+    #[test]
+    fn saved_file_differs_from_input_only_in_whitespace() {
+        let saved = HttpFile::parse(FIXTURE).to_http_string();
+        let squash = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert_eq!(squash(&saved), squash(FIXTURE));
     }
 }
