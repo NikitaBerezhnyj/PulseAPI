@@ -17,6 +17,7 @@ import { ResponseData } from "../types/response";
 import { LoadTestModal } from "../components/modals/LoadTestModal";
 import { useHotKey } from "../hooks/useHotKey";
 import { clearRecentFile } from "../api/file.api";
+import { cancelLoadTest } from "../api/load-test.api";
 
 interface WorkspaceProps {
   onExit: () => void;
@@ -304,6 +305,10 @@ function Workspace({ onExit }: WorkspaceProps) {
             sending={activeRequestId !== null && sendingIds.has(activeRequestId)}
             onCancel={handleCancelRequest}
             onCopyCurl={handleCopyCurl}
+            loadTestRunning={loadTestRunning}
+            loadTestProgress={loadTestProgress}
+            loadTestHint={`Load test: ${loadTestConfig.totalRequests} requests, ${loadTestConfig.concurrent} concurrent, ${loadTestConfig.durationSecs}s (change in sidebar)`}
+            onCancelTest={() => cancelLoadTest().catch(err => log(`Cancel failed: ${err}`, "error"))}
           />
           <div ref={responseRef} style={{ display: isResponseVisible ? "block" : "none" }}>
             <ResponseViewer response={(activeRequestId && responses.get(activeRequestId)) || null} />

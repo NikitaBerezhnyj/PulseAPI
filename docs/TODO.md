@@ -138,7 +138,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: `Copy as curl` button in the request header (uses `request_to_curl`, writes to the clipboard, small confirmation); `Import curl` entry next to "new request" in the sidebar opening a small modal with a textarea, calling `import_curl`, then selecting the new request. API wrappers in `src/api/`.
   - Done when: build passes.
   - Check: `npm run build`
-- [ ] feat: shortcuts, separate load test button and cancel
+- [x] feat: shortcuts, separate load test button and cancel
   - Do: Ctrl+Enter sends the active request; the "Test" action leaves the Send dropdown and becomes its own button that opens/uses the load test config, shows progress and a Cancel button (`cancel_load_test`) while running; the Workspace load-test config stays app-wide but is visible on the button tooltip. Remove the Send/Test `DropdownButton` if unused afterwards (delete the dead component and CSS). `useHotKey` handles the combos.
   - Done when: build passes and no unused component remains.
   - Check: `npm run build`
