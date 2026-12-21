@@ -1,6 +1,7 @@
 .dragGhost {
     position: fixed;
     display: flex;
+    align-items: center;
     gap: var(--space-md);
     pointer-events: none;
     background: var(--color-surface-alt);
@@ -10,15 +11,4 @@
     z-index: var(--z-toast);
     box-shadow: var(--shadow-md);
     white-space: nowrap;
-}
-
-.method {
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-lg);
-    color: var(--color-text-muted);
-}
-
-.delete {
-    color: var(--color-error);
 }

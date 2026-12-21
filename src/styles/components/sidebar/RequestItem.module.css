@@ -39,20 +39,6 @@
     padding-left: var(--space-xxl);
 }
 
-.method {
-    width: 7ch;
-    flex-shrink: 0;
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-lg);
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-}
-
-.method.DELETE {
-    color: var(--color-error);
-}
-
 .name {
     overflow: hidden;
     white-space: nowrap;

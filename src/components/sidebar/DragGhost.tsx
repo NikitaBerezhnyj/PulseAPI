@@ -1,6 +1,7 @@
 import React from "react";
 import { DragState } from "../../hooks/useDragAndDrop";
 import { IHttpGroup } from "../../types/groups";
+import MethodTag from "../common/MethodTag";
 import styles from "../../styles/components/sidebar/DropGhost.module.css";
 
 function DragGhost({ dragState, groups }: { dragState: DragState; groups: IHttpGroup[] }) {
@@ -24,9 +25,7 @@ function DragGhost({ dragState, groups }: { dragState: DragState; groups: IHttpG
         top: pos.y - 10
       }}
     >
-      <span className={`${styles.method} ${req.request.method === "DELETE" ? styles.delete : ""}`}>
-        {req.request.method}
-      </span>
+      <MethodTag method={req.request.method} />
       {req.name}
     </div>
   );

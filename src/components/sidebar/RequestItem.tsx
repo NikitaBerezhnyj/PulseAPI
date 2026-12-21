@@ -3,6 +3,7 @@ import { IHttpRequest } from "../../types/http";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import styles from "../../styles/components/sidebar/RequestItem.module.css";
 import { useHotKey } from "../../hooks/useHotKey";
+import MethodTag from "../common/MethodTag";
 import { ContextMenu, type MenuPoint } from "./ContextMenu";
 
 interface RequestItemProps {
@@ -152,7 +153,7 @@ const RequestItem: React.FC<RequestItemProps> = ({
     window.addEventListener("mouseup", handleMouseUp);
   };
 
-  const methodLabel = <span className={`${styles.method} ${styles[method] ?? ""}`}>{method}</span>;
+  const methodLabel = <MethodTag method={method} />;
 
   return (
     <>
