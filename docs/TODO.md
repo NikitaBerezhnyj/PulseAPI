@@ -149,7 +149,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: Home lists recent files (`get_recent_files`), missing ones marked and removable, Open and New file (save dialog → `create_http_file`), and accepts a dropped `.http` file (Tauri file-drop event). Remove the random slogan system (`constants/subtitles.ts`, `utils/randomSubtitle.ts`) and the random URL placeholder (`utils/randomUrl.ts`, `constants/urls.ts`) if unused; use a fixed neutral placeholder. Home layout is functional now; styling comes with the redesign.
   - Done when: build passes.
   - Check: `npm run build`
-- [ ] feat: environment selector and variables view
+- [x] feat: environment selector and variables view
   - Do: environment select in the workspace header or sidebar footer listing `get_environments` ("none", default, named), calling `set_environment`; `VariablesModal` shows three sections: file variables (editable as today), environment variables (read-only, labelled), run-time variables (read-only, with a clear button command `clear_runtime_variables`). `VariableInput` highlights unresolved names using the merged variable list.
   - Done when: build passes.
   - Check: `npm run build`

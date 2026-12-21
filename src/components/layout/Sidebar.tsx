@@ -21,6 +21,9 @@ interface SidebarProps {
   onMoveRequest: (requestId: string, fromGroupId: string | null, toGroupId: string | null) => void;
   newlyCreatedRequestId: string | null;
   onRequestEditComplete: () => void;
+  environments: string[];
+  environment: string | null;
+  onEnvironmentChange: (name: string | null) => void;
   onVariablesOpen: () => void;
   onLoadTestOpen: () => void;
   onExit: () => void;
@@ -39,6 +42,9 @@ function Sidebar({
   onRequestRename,
   onRequestDelete,
   onMoveRequest,
+  environments,
+  environment,
+  onEnvironmentChange,
   onVariablesOpen,
   onLoadTestOpen,
   onExit,
@@ -169,6 +175,21 @@ function Sidebar({
         newlyCreatedRequestId={newlyCreatedRequestId}
         onRequestEditComplete={onRequestEditComplete}
       />
+      <div className={styles.environment}>
+        <label htmlFor="environment-select">Environment</label>
+        <select
+          id="environment-select"
+          value={environment ?? ""}
+          onChange={e => onEnvironmentChange(e.target.value || null)}
+        >
+          <option value="">none</option>
+          {environments.map(name => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </div>
       <div ref={footerRef} className={styles.footer} onClick={() => setOpen(v => !v)}>
         <Menu />
         <span>Menu</span>

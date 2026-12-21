@@ -45,6 +45,13 @@ function Workspace({ onExit }: WorkspaceProps) {
 
   const {
     variables,
+    envVariables,
+    runtimeVariables,
+    environments,
+    environment,
+    loadScopes,
+    selectEnvironment,
+    clearRuntime,
     load: loadVariables,
     add: addVariable,
     update: updateVariable,
@@ -94,7 +101,16 @@ function Workspace({ onExit }: WorkspaceProps) {
   useEffect(() => {
     loadRequests();
     loadVariables();
+    loadScopes();
   }, []);
+
+  const allVariableNames = [
+    ...new Set([
+      ...Object.keys(variables ?? {}),
+      ...Object.keys(envVariables),
+      ...Object.keys(runtimeVariables)
+    ])
+  ];
 
   const storeResponse = (id: string, value: ResponseData) =>
     setResponses(prev => new Map(prev).set(id, value));
@@ -198,6 +214,7 @@ function Workspace({ onExit }: WorkspaceProps) {
     setIsResponseVisible(true);
     try {
       const report = await executeRequest(request);
+      loadScopes();
       if (sendTokensRef.current.get(id) !== token) return;
       storeResponse(id, { type: "http", data: report.response, report });
     } catch (err) {
@@ -235,6 +252,7 @@ function Workspace({ onExit }: WorkspaceProps) {
 
   const handleOnVariables = () => {
     setIsVariablesModalOpen(true);
+    loadScopes();
     clearVariablesError();
   };
 
@@ -289,6 +307,9 @@ function Workspace({ onExit }: WorkspaceProps) {
           onRequestRename={renameRequest}
           onRequestDelete={deleteRequest}
           onMoveRequest={handleMoveRequest}
+          environments={environments}
+          environment={environment}
+          onEnvironmentChange={selectEnvironment}
           onVariablesOpen={handleOnVariables}
           onLoadTestOpen={handleOnLoadTest}
           onExit={handleExit}
@@ -298,7 +319,7 @@ function Workspace({ onExit }: WorkspaceProps) {
         <div className={styles.editorContainer}>
           <RequestEditor
             request={activeRequest}
-            variables={variables ? Object.keys(variables) : []}
+            variables={allVariableNames}
             onChange={updateRequest}
             onSend={handleExecuteRequest}
             onTest={handleExecuteLoadTest}
@@ -324,6 +345,9 @@ function Workspace({ onExit }: WorkspaceProps) {
         isOpen={isVariablesModalOpen}
         onClose={() => setIsVariablesModalOpen(false)}
         variables={variables}
+        envVariables={envVariables}
+        runtimeVariables={runtimeVariables}
+        onClearRuntime={clearRuntime}
         onAdd={addVariable}
         onUpdate={updateVariable}
         onDelete={deleteVariable}

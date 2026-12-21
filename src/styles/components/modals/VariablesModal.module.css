@@ -345,3 +345,16 @@
     background: var(--color-surface-alt);
     border-color: var(--color-accent);
 }
+.sectionTitle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: var(--space-lg) 0 var(--space-sm);
+    font-size: var(--font-size-md);
+    color: var(--color-text-muted);
+}
+
+.readOnlyEmpty {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-md);
+}

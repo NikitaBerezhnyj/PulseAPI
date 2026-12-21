@@ -173,6 +173,10 @@ export function VariableInput({
     true
   );
 
+  const unresolved = [...value.matchAll(/\{\{\s*([^{}\s]+)\s*\}\}/gu)]
+    .map(m => m[1])
+    .filter(name => !name.startsWith("$") && !variables.includes(name));
+
   return (
     <div ref={containerRef} className={styles.container}>
       <input
@@ -184,7 +188,8 @@ export function VariableInput({
         tabIndex={disabled ? -1 : 0}
         onChange={disabled ? undefined : handleChange}
         onFocus={disabled ? undefined : handleFocus}
-        className={styles.input}
+        className={`${styles.input} ${unresolved.length > 0 ? styles.unresolved : ""}`}
+        title={unresolved.length > 0 ? `Unresolved: ${unresolved.join(", ")}` : undefined}
       />
       {!disabled && showSuggestions && (
         <ul ref={suggestionsRef} className={styles.suggestions}>
