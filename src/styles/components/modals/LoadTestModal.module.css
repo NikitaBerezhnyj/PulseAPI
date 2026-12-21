@@ -5,7 +5,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--color-backdrop);
     backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
@@ -33,7 +33,7 @@
     max-height: 85vh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--shadow-md);
     animation: slideUp var(--transition-normal);
 }
 
@@ -141,9 +141,8 @@
 }
 
 .variableInput:focus {
-    outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.1);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
 .hint {
