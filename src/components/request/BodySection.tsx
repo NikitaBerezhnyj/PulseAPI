@@ -122,13 +122,13 @@ export function BodySection({ request, onChange }: BodySectionProps) {
           <button
             key={type.id}
             onClick={() => handleBodyTypeChange(type.id)}
-            className={`${styles.typeButton} ${bodyType === type.id ? styles.active : ""}`}
+            aria-pressed={bodyType === type.id}
             type="button"
           >
             {type.label}
           </button>
         ))}
-        <button type="button" onClick={pickFile} className={styles.typeButton}>
+        <button type="button" onClick={pickFile}>
           Body from file
         </button>
       </div>
@@ -136,7 +136,7 @@ export function BodySection({ request, onChange }: BodySectionProps) {
       {fileBody ? (
         <div className={styles.fileBar}>
           <code>{fileBody}</code>
-          <button type="button" onClick={clearFile} className={styles.typeButton}>
+          <button type="button" onClick={clearFile}>
             Clear
           </button>
         </div>

@@ -6,28 +6,7 @@
 
 .modes {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-sm);
-    border-bottom: 1px solid var(--color-border);
-}
-
-.modeButton {
-    padding: var(--space-md) var(--space-xl);
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    font-size: var(--font-size-md);
-    color: var(--color-text-muted);
-    font-family: var(--font-family);
-}
-
-.modeButton:hover {
-    color: var(--color-text);
-    background: var(--color-surface-alt);
-}
-
-.modeButton.active {
-    color: var(--color-accent);
-    border-bottom-color: var(--color-accent);
-    font-weight: var(--font-weight-md);
+    margin-bottom: var(--space-sm);
 }

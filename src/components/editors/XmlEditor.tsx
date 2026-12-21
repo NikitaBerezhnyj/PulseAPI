@@ -3,7 +3,7 @@ import { xml } from "@codemirror/lang-xml";
 import { EditorView } from "@codemirror/view";
 import { Code2, AlertCircle } from "lucide-react";
 import { CodeEditor } from "./CodeEditor";
-import styles from "../../styles/components/editors/XmlEditor.module.css";
+import styles from "../../styles/components/editors/JsonEditor.module.css";
 
 const XML_EXTENSIONS = [xml()];
 

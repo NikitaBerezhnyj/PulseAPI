@@ -98,7 +98,8 @@ export function ChecksSection({ request, onChange }: ChecksSectionProps) {
                   />
                 )}
                 <button
-                  className={styles.remove}
+                  data-variant="icon"
+                  title="Remove check"
                   aria-label="Remove check"
                   onClick={() =>
                     save(
@@ -107,7 +108,7 @@ export function ChecksSection({ request, onChange }: ChecksSectionProps) {
                     )
                   }
                 >
-                  <X size={16} />
+                  <X size={14} />
                 </button>
               </div>
               {problem && <div className={styles.error}>{problem}</div>}
@@ -168,7 +169,8 @@ export function ChecksSection({ request, onChange }: ChecksSectionProps) {
                   />
                 )}
                 <button
-                  className={styles.remove}
+                  data-variant="icon"
+                  title="Remove capture"
                   aria-label="Remove capture"
                   onClick={() =>
                     save(
@@ -177,7 +179,7 @@ export function ChecksSection({ request, onChange }: ChecksSectionProps) {
                     )
                   }
                 >
-                  <X size={16} />
+                  <X size={14} />
                 </button>
               </div>
               {problem && <div className={styles.error}>{problem}</div>}

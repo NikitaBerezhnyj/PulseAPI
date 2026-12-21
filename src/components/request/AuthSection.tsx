@@ -37,7 +37,7 @@ export function AuthSection({ request, variables, onChange }: AuthSectionProps) 
             key={m.id}
             type="button"
             onClick={() => update({ mode: m.id })}
-            className={`${styles.modeButton} ${auth.mode === m.id ? styles.active : ""}`}
+            aria-pressed={auth.mode === m.id}
           >
             {m.label}
           </button>

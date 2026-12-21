@@ -4,20 +4,17 @@
     gap: var(--space-sm);
 }
 
-.header {
-    display: flex;
+.header,
+.row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 24px;
+    align-items: center;
     gap: var(--space-md);
-    padding: var(--space-md) var(--space-lg);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-md);
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
-.headerCell {
-    display: flex;
-    align-items: center;
+.header {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
 }
 
 .rows {
@@ -26,138 +23,31 @@
     gap: var(--space-sm);
 }
 
-.row {
-    display: flex;
-    gap: var(--space-md);
-    align-items: center;
-}
-
 .checkbox {
-    width: 40px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
+    justify-self: center;
     cursor: pointer;
     accent-color: var(--color-accent);
 }
 
 .keyInput {
-    flex: 1;
-    padding: var(--space-md) var(--space-lg);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
-    font-size: var(--font-size-md);
-    font-family: var(--font-family);
-    transition: border-color var(--transition-fast);
+    min-width: 0;
+    height: 28px;
+    padding: 0 var(--space-md);
+    font-family: var(--font-family-mono);
 }
 
-.keyInput:focus {
-    outline: none;
-    border-color: var(--color-border-focus);
-}
-
-.keyInput::placeholder {
-    color: var(--color-text-disabled);
-}
-
-/* Wrapper для VariableInput */
-.valueWrapper {
-    flex: 1;
-    position: relative;
-}
-
-.removeButton {
-    width: 40px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    border: none;
-    cursor: pointer;
+/* a disabled row is not sent */
+.row:has(.checkbox:not(:checked)) input[type="text"] {
     color: var(--color-text-muted);
-    border-radius: var(--radius-sm);
-    transition: all var(--transition-fast);
-    flex-shrink: 0;
-}
-
-.removeButton:hover {
-    background: var(--color-error);
-    color: var(--color-bg);
 }
 
 .addButton {
-    display: flex;
+    display: inline-flex;
+    align-self: flex-start;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-md);
-    padding: var(--space-md) var(--space-lg);
-    background: none;
-    border: 1px dashed var(--color-border);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-sm);
-    font-family: var(--font-family);
-    transition: all var(--transition-normal);
+    gap: var(--space-sm);
+    height: 28px;
     margin-top: var(--space-sm);
-}
-
-.addButton:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    background: rgba(79, 140, 255, 0.05);
-}
-
-.addButton:active {
-    transform: scale(0.98);
-}
-
-/* Стилізація VariableInput всередині valueWrapper */
-.valueWrapper :global(.VariableInput_input) {
-    width: 100%;
-    padding: var(--space-md) var(--space-lg);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
-    font-size: var(--font-size-md);
-    font-family: var(--font-family);
-    transition: border-color var(--transition-fast);
-}
-
-.valueWrapper :global(.VariableInput_input):focus {
-    outline: none;
-    border-color: var(--color-border-focus);
-}
-
-.valueWrapper :global(.VariableInput_input)::placeholder {
-    color: var(--color-text-disabled);
-}
-
-/* Suggestions dropdown */
-.valueWrapper :global(.VariableInput_suggestions) {
-    background: var(--color-surface-alt);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-md);
-    max-height: 200px;
-    overflow-y: auto;
-    z-index: var(--z-dropdown);
-    margin-top: var(--space-sm);
-}
-
-.valueWrapper :global(.VariableInput_suggestionItem) {
-    padding: var(--space-md) var(--space-lg);
-    color: var(--color-text);
-    cursor: pointer;
-    transition: background var(--transition-fast);
-    font-size: var(--font-size-md);
-}
-
-.valueWrapper :global(.VariableInput_suggestionItem):hover,
-.valueWrapper :global(.VariableInput_suggestionItem.VariableInput_selected) {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
 }

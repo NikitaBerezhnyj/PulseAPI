@@ -1,7 +1,7 @@
 .section {
     display: flex;
     flex-direction: column;
-    gap: var(--space-lg);
+    gap: var(--space-xxl);
 }
 
 .group {
@@ -11,11 +11,8 @@
 }
 
 .title {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-md);
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-lg);
 }
 
 .rowBlock {
@@ -32,13 +29,9 @@
 
 .select,
 .input {
-    padding: var(--space-md) var(--space-lg);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
-    font-size: var(--font-size-md);
-    font-family: var(--font-family);
+    height: 28px;
+    padding: 0 var(--space-md);
+    font-family: var(--font-family-mono);
 }
 
 .input {
@@ -46,13 +39,8 @@
     min-width: 0;
 }
 
-.select:focus,
-.input:focus {
-    outline: none;
-    border-color: var(--color-border-focus);
-}
-
-.invalid {
+.invalid,
+.invalid:focus {
     border-color: var(--color-error);
 }
 
@@ -61,23 +49,10 @@
     font-size: var(--font-size-sm);
 }
 
-.remove,
 .add {
     display: inline-flex;
+    align-self: flex-start;
     align-items: center;
     gap: var(--space-sm);
-    background: none;
-    border: none;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    font-family: var(--font-family);
-}
-
-.add {
-    align-self: flex-start;
-}
-
-.remove:hover,
-.add:hover {
-    color: var(--color-text);
+    height: 28px;
 }

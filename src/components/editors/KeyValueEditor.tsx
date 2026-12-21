@@ -43,24 +43,13 @@ export function KeyValueEditor({
     onChange(pairs.filter(pair => pair.id !== id));
   };
 
-  // Auto-add empty row if all rows are filled
-  const hasEmptyRow = pairs.some(p => p.key === "" && p.value === "");
-  if (pairs.length === 0 || !hasEmptyRow) {
-    // We'll add it on render, but not in the render itself
-    // This will be handled by the parent or we add a button
-  }
-
   return (
     <div className={styles.editor}>
       <div className={styles.header}>
-        <span className={styles.headerCell} style={{ width: "40px" }}></span>
-        <span className={styles.headerCell} style={{ flex: 1 }}>
-          {placeholder.key}
-        </span>
-        <span className={styles.headerCell} style={{ flex: 1 }}>
-          {placeholder.value}
-        </span>
-        <span className={styles.headerCell} style={{ width: "40px" }}></span>
+        <span />
+        <span>{placeholder.key}</span>
+        <span>{placeholder.value}</span>
+        <span />
       </div>
 
       <div className={styles.rows}>
@@ -68,6 +57,7 @@ export function KeyValueEditor({
           <div key={pair.id} className={styles.row}>
             <input
               type="checkbox"
+              aria-label="Enabled"
               checked={pair.enabled}
               onChange={e => updatePair(pair.id, "enabled", e.target.checked)}
               className={styles.checkbox}
@@ -87,18 +77,19 @@ export function KeyValueEditor({
             />
             <button
               onClick={() => removePair(pair.id)}
-              className={styles.removeButton}
+              data-variant="icon"
               title="Remove"
+              aria-label="Remove"
               type="button"
             >
-              <X size={16} />
+              <X size={14} />
             </button>
           </div>
         ))}
       </div>
 
       <button onClick={addPair} className={styles.addButton} type="button">
-        <Plus size={16} />
+        <Plus size={14} />
         Add {placeholder.key}
       </button>
     </div>
