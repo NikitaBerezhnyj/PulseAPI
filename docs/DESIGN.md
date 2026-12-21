@@ -94,8 +94,8 @@ Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45,
 
 Three regions separated by lines.
 
-1. **Sidebar**, raised, 280px (resizable 220â€“480). Top: file name in mono. Then quiet actions (new request, new group, import curl), the request tree, and a footer with the environment select, Variables, Load test settings and Close file.
-2. **Request**, ground. A 48px request bar: method select (mono), URL (mono 14, takes the width), Send (primary), Test (quiet), Copy as curl (icon). While sending, Cancel takes Send's place. Below it the tabs (Params, Headers, Auth, Body, Checks) and the editor.
+1. **Sidebar**, raised, 280px (resizable 220â€“480). Top: file name in mono, the save state (Saved, Saving…, Not saved in error colour) and a Close file icon button. Then quiet actions (new request, new group, import curl), the request tree, and a footer with Variables and Load test settings. The context menu is keyboard-operable (arrows, Home, End, Esc) and offers Move to… for every other group, since drag is not the only way. Deleting a request or group shows a toast with Undo for 8 seconds.
+2. **Request**, ground. A 48px request bar: method select (mono), URL (mono 14, takes the width), environment select (mono, only when environment files exist), Send (primary), Load test (quiet), Copy as curl (icon). While sending, Cancel takes Send's place. Below it the tabs (Params, Headers, Auth, Body, Checks) and the editor.
 3. **Response**, ground, under the request by default (40% height) with a toggle that moves it to the right (50% width); the choice is remembered. Ctrl+` hides it.
 
 Without a selected request the request region says to pick one on the left or create one.
