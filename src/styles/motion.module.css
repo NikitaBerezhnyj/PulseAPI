@@ -1,0 +1,20 @@
+.fadeIn {
+    animation: fade-in var(--transition-normal);
+}
+
+.rise {
+    animation: rise var(--transition-normal);
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--space-sm));
+    }
+}

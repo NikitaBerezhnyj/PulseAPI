@@ -59,7 +59,7 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
     font-size: var(--font-size-md);
-    animation: rise var(--transition-normal);
+    composes: rise from "../motion.module.css";
 }
 
 .error {
@@ -70,9 +70,3 @@
     border-color: var(--color-border-hover);
 }
 
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(4px);
-    }
-}
