@@ -58,6 +58,7 @@ fn main() {
             api::handlers::get_recent_files,
             api::handlers::remove_recent_file,
             api::handlers::create_http_file,
+            api::handlers::relative_path,
             api::handlers::request_to_curl,
             api::handlers::import_curl,
             api::log::log,
