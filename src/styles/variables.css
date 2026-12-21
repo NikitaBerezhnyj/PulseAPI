@@ -28,10 +28,10 @@
     --font-family: "Golos Text", sans-serif;
     --font-family-mono: "JetBrains Mono", monospace;
 
-    --font-size-sm: 12px;
-    --font-size-md: 13px;
-    --font-size-lg: 14px;
-    --font-size-xl: 16px;
+    --font-size-sm: 13px;
+    --font-size-md: 14px;
+    --font-size-lg: 15px;
+    --font-size-xl: 17px;
     --font-size-xxl: 20px;
     --font-size-xxxl: 28px;
 
@@ -42,6 +42,10 @@
     --font-weight-xl: 600;
 
     --line-height: 1.45;
+
+    --control-height: 32px;
+    --row-height: 34px;
+    --bar-height: 56px;
 
     --space-xs: 2px;
     --space-sm: 4px;

@@ -11,14 +11,14 @@
     flex-shrink: 0;
     align-items: center;
     gap: var(--space-md);
-    min-height: 28px;
+    min-height: var(--control-height);
 }
 
 .formatButton {
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm);
-    height: 28px;
+    height: var(--control-height);
 }
 
 .error {

@@ -17,7 +17,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm);
-    height: 32px;
+    height: 38px;
     padding: 0 var(--space-md);
     color: var(--color-text-muted);
     background: none;
@@ -51,5 +51,16 @@
     flex-direction: column;
     min-height: 0;
     overflow: auto;
-    padding: var(--space-lg);
+    gap: var(--space-lg);
+    padding: var(--space-xl) var(--space-xxl);
+}
+
+.content > * {
+    width: 100%;
+    max-width: 880px;
+}
+
+.description {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
 }

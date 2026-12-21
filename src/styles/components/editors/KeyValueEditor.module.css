@@ -27,7 +27,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 28px;
+    height: var(--control-height);
     cursor: pointer;
 }
 
@@ -45,7 +45,7 @@
 
 .keyInput {
     min-width: 0;
-    height: 28px;
+    height: var(--control-height);
     padding: 0 var(--space-md);
     font-family: var(--font-family-mono);
 }
@@ -60,6 +60,6 @@
     align-self: flex-start;
     align-items: center;
     gap: var(--space-sm);
-    height: 28px;
+    height: var(--control-height);
     margin-top: var(--space-sm);
 }

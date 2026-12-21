@@ -113,8 +113,8 @@ button[data-variant="icon"] {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
+  min-width: 28px;
+  height: 28px;
   padding: var(--space-sm);
   color: var(--color-text-muted);
   background: none;
