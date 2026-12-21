@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { CollapsibleSection } from "../common/CollapsibleSection";
 import { HeadersSection } from "./HeadersSection";
 import { BodySection } from "./BodySection";
+import { AuthSection } from "./AuthSection";
 import { ChecksSection } from "./ChecksSection";
 import { ParamsSection } from "./ParamsSection";
 import styles from "../../styles/components/request/RequestConfigPanel.module.css";
@@ -46,6 +47,9 @@ export function RequestConfigPanel({ request, variables, onChange }: RequestConf
       </CollapsibleSection>
       <CollapsibleSection title="Headers" badge={enabledHeadersCount} defaultOpen={true}>
         <HeadersSection request={request} variables={variables} onChange={onChange} />
+      </CollapsibleSection>
+      <CollapsibleSection title="Auth" defaultOpen={false}>
+        <AuthSection request={request} variables={variables} onChange={onChange} />
       </CollapsibleSection>
       <CollapsibleSection
         title="Checks"
