@@ -13,7 +13,7 @@ import styles from "../styles/screens/Home.module.css";
 import { HeartPulse, X } from "lucide-react";
 
 interface HomeProps {
-  onFileLoaded: () => void;
+  onFileLoaded: (path: string) => void;
 }
 
 const HTTP_FILTERS = [{ name: "HTTP files", extensions: ["http"] }];
@@ -31,7 +31,7 @@ function Home({ onFileLoaded }: HomeProps) {
     async (path: string) => {
       try {
         await loadHttpFile(path);
-        onFileLoaded();
+        onFileLoaded(path);
       } catch (error) {
         log(`Failed to load file: ${error}`, "error");
         refreshRecent();
@@ -65,7 +65,7 @@ function Home({ onFileLoaded }: HomeProps) {
       const selected = await save({ filters: HTTP_FILTERS, defaultPath: "requests.http" });
       if (!selected) return;
       await createHttpFile(selected);
-      onFileLoaded();
+      onFileLoaded(selected);
     } catch (error) {
       log(`Failed to create file: ${error}`, "error");
     }

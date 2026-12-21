@@ -1,15 +1,10 @@
 import React from "react";
+import { DragState } from "../../hooks/useDragAndDrop";
 import { IHttpGroup } from "../../types/groups";
 import styles from "../../styles/components/sidebar/DropGhost.module.css";
 
-function DragGhost({
-  dragState,
-  groups
-}: {
-  dragState: { requestId: string; fromGroupId: string | null };
-  groups: IHttpGroup[];
-}) {
-  const [pos, setPos] = React.useState({ x: 0, y: 0 });
+function DragGhost({ dragState, groups }: { dragState: DragState; groups: IHttpGroup[] }) {
+  const [pos, setPos] = React.useState({ x: dragState.startX, y: dragState.startY });
 
   React.useEffect(() => {
     const move = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY });
@@ -29,7 +24,8 @@ function DragGhost({
         top: pos.y - 10
       }}
     >
-      {req.request.method} {req.name}
+      <span className={styles.method}>{req.request.method}</span>
+      {req.name}
     </div>
   );
 }

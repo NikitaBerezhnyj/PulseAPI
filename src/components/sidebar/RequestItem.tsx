@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { IHttpRequest } from "../../types/http";
-import { Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import styles from "../../styles/components/sidebar/RequestItem.module.css";
 import { useHotKey } from "../../hooks/useHotKey";
+import { ContextMenu, type MenuPoint } from "./ContextMenu";
 
 interface RequestItemProps {
   request: IHttpRequest;
@@ -12,7 +13,8 @@ interface RequestItemProps {
   onDelete?: (request: IHttpRequest) => void;
   onDragStart?: (requestId: string, fromGroupId: string | null, x: number, y: number) => void;
   onDragEnd?: () => void;
-  isDragging?: boolean;
+  isActive: boolean;
+  isDragged: boolean;
   isGrouped?: boolean;
   autoEdit?: boolean;
   onEditComplete?: () => void;
@@ -28,16 +30,16 @@ const RequestItem: React.FC<RequestItemProps> = ({
   onDelete,
   onDragStart,
   onDragEnd,
-  isDragging,
+  isActive,
+  isDragged,
   isGrouped = false,
   autoEdit,
   onEditComplete
 }) => {
   const method = request.request.method.toUpperCase();
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<MenuPoint | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(request.name);
-  const menuRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
   const draggingStartedRef = useRef(false);
@@ -70,6 +72,8 @@ const RequestItem: React.FC<RequestItemProps> = ({
     }
   };
 
+  const closeMenu = useCallback(() => setContextMenu(null), []);
+
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -79,7 +83,6 @@ const RequestItem: React.FC<RequestItemProps> = ({
   const startRename = () => {
     setIsEditing(true);
     setEditName(request.name);
-    setContextMenu(null);
   };
 
   const confirmRename = () => {
@@ -98,29 +101,12 @@ const RequestItem: React.FC<RequestItemProps> = ({
     if (autoEdit && onEditComplete) onEditComplete();
   };
 
-  const handleDelete = () => {
-    if (onDelete) onDelete(request);
-    setContextMenu(null);
-  };
-
   useEffect(() => {
     if (isEditing && inputRef.current) {
       inputRef.current.focus();
       inputRef.current.select();
     }
   }, [isEditing]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setContextMenu(null);
-      }
-    };
-    if (contextMenu) {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
-    }
-  }, [contextMenu]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -166,46 +152,72 @@ const RequestItem: React.FC<RequestItemProps> = ({
     window.addEventListener("mouseup", handleMouseUp);
   };
 
+  const methodLabel = <span className={`${styles.method} ${styles[method] ?? ""}`}>{method}</span>;
+
   return (
     <>
       <div
-        className={`${styles.item} ${isGrouped ? styles.grouped : styles.ungrouped} ${
-          isEditing ? styles.editing : ""
-        }`}
-        onMouseDown={handleMouseDown}
-        onClick={handleClick}
+        className={`${styles.item} ${isGrouped ? styles.grouped : ""} ${
+          isActive ? styles.active : ""
+        } ${isDragged ? styles.dragged : ""}`}
         onContextMenu={handleContextMenu}
-        style={{ cursor: isDragging ? "grabbing" : "grab" }}
       >
-        <span className={`${styles.method} ${styles[method]}`}>{method}</span>
         {isEditing ? (
-          <input
-            ref={inputRef}
-            type="text"
-            className={styles.nameInput}
-            value={editName}
-            onChange={e => setEditName(e.target.value)}
-            onClick={e => e.stopPropagation()}
-          />
+          <div className={styles.main}>
+            {methodLabel}
+            <input
+              ref={inputRef}
+              type="text"
+              aria-label="Request name"
+              className={styles.nameInput}
+              value={editName}
+              onChange={e => setEditName(e.target.value)}
+            />
+          </div>
         ) : (
-          <span className={styles.name}>{request.name}</span>
+          <>
+            <button
+              type="button"
+              className={styles.main}
+              aria-current={isActive || undefined}
+              onMouseDown={handleMouseDown}
+              onClick={handleClick}
+            >
+              {methodLabel}
+              <span className={styles.name} title={request.name}>
+                {request.name}
+              </span>
+            </button>
+            <button
+              type="button"
+              data-variant="icon"
+              className={styles.actions}
+              title="Request actions"
+              aria-label={`Actions for ${request.name}`}
+              onClick={e => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setContextMenu({ x: rect.left, y: rect.bottom });
+              }}
+            >
+              <MoreHorizontal size={14} />
+            </button>
+          </>
         )}
       </div>
       {contextMenu && (
-        <div
-          ref={menuRef}
-          className={styles.contextMenu}
-          style={{ top: contextMenu.y, left: contextMenu.x }}
-        >
-          <button className={styles.menuItem} onClick={startRename}>
-            <Pencil size={14} />
-            <span>Rename</span>
-          </button>
-          <button className={`${styles.menuItem} ${styles.danger}`} onClick={handleDelete}>
-            <Trash2 size={14} />
-            <span>Delete</span>
-          </button>
-        </div>
+        <ContextMenu
+          at={contextMenu}
+          onClose={closeMenu}
+          items={[
+            { label: "Rename", icon: <Pencil size={14} />, onSelect: startRename },
+            {
+              label: "Delete",
+              icon: <Trash2 size={14} />,
+              danger: true,
+              onSelect: () => onDelete?.(request)
+            }
+          ]}
+        />
       )}
     </>
   );

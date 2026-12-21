@@ -1,67 +1,42 @@
 .item {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
-    padding: var(--space-md) var(--space-xl);
-    border-radius: 0;
-    background: transparent;
-    color: var(--color-text);
-    font-size: var(--font-size-sm);
-    cursor: pointer;
-    transition: background-color 0.1s ease;
-    border-left: 3px solid transparent;
+    height: 28px;
+    padding-right: var(--space-sm);
     user-select: none;
 }
 
-.item.ungrouped {
-    padding-left: var(--space-xl);
-}
-
-.item.grouped {
-    padding-left: var(--space-xxxl);
-}
-
-.item:hover {
-    background: var(--color-surface-alt);
-    border-left-color: var(--color-accent);
-}
-
-.item:active {
+.item:hover,
+.active {
     background: var(--color-surface-alt);
 }
 
-.item.editing {
-    cursor: default;
-}
-
-.item.editing:hover {
-    background: transparent;
-    border-left-color: transparent;
-}
-
-.name {
-    color: var(--color-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-weight: var(--font-weight-sm);
-}
-
-.nameInput {
+.main {
+    display: flex;
     flex: 1;
-    background: var(--color-surface);
-    border: 1px solid var(--color-accent);
-    border-radius: var(--radius-xs);
-    padding: var(--space-xs) var(--space-sm);
-    color: var(--color-text);
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-sm);
-    font-family: inherit;
-    outline: none;
+    min-width: 0;
+    height: 100%;
+    align-items: center;
+    gap: var(--space-md);
+    padding: 0 var(--space-md) 0 var(--space-lg);
+    background: none;
+    border: none;
+    border-radius: 0;
+    text-align: left;
 }
 
-.nameInput:focus {
-    border-color: var(--color-accent);
+/* the row itself shows hover, the inner button must not paint over it */
+.main:hover:not(:disabled),
+.main:active:not(:disabled) {
+    background: none;
+}
+
+.main:focus-visible {
+    outline-offset: -2px;
+}
+
+.grouped .main {
+    padding-left: var(--space-xxl);
 }
 
 .method {
@@ -78,52 +53,32 @@
     color: var(--color-error);
 }
 
-.contextMenu {
-    position: fixed;
-    background: var(--color-surface-alt);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-md);
-    z-index: var(--z-dropdown);
-    min-width: 160px;
-    padding: var(--space-sm) 0;
+.name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
-.menuItem {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    width: 100%;
-    padding: var(--space-md) var(--space-lg);
-    background: none;
-    border: none;
-    color: var(--color-text);
-    font-size: var(--font-size-sm);
-    cursor: pointer;
-    text-align: left;
-    transition: background-color 0.1s ease;
+.active .name {
+    color: var(--color-accent);
 }
 
-.menuItem:hover {
-    background: var(--color-surface);
+.nameInput {
+    flex: 1;
+    min-width: 0;
+    height: 24px;
+    padding: 0 var(--space-sm);
 }
 
-.menuItem.danger {
-    color: var(--color-error);
+.actions {
+    opacity: 0;
 }
 
-.menuItem.danger:hover {
-    background: rgba(248, 81, 73, 0.1);
+.item:hover .actions,
+.item:focus-within .actions {
+    opacity: 1;
 }
 
-.item[draggable="true"] {
-    cursor: grab;
-}
-
-.item[draggable="true"]:active {
-    cursor: grabbing;
-}
-
-.dragging {
+.dragged {
     opacity: 0.4;
 }

@@ -14,6 +14,7 @@ interface RequestListProps {
   groups: IHttpGroup[];
   onGroupRename?: (group: IHttpGroup, newName: string) => void;
   onGroupDelete?: (group: IHttpGroup) => void;
+  activeRequestId: string | null;
   newlyCreatedGroupId: string | null;
   onGroupEditComplete: () => void;
   onRequestClick?: (request: IHttpRequest) => void;
@@ -30,6 +31,7 @@ const RequestList: React.FC<RequestListProps> = ({
   onCreateRequest,
   onGroupRename,
   onGroupDelete,
+  activeRequestId,
   newlyCreatedGroupId,
   onGroupEditComplete,
   onRequestClick,
@@ -40,6 +42,8 @@ const RequestList: React.FC<RequestListProps> = ({
   onMoveRequest
 }) => {
   const { dragStateRef, isDragging, startDrag, endDrag } = useDragAndDrop();
+
+  const draggedRequestId = isDragging ? (dragStateRef.current?.requestId ?? null) : null;
 
   const handleDrop = (toGroupId: string | null) => {
     const drag = dragStateRef.current;
@@ -78,7 +82,7 @@ const RequestList: React.FC<RequestListProps> = ({
   const { ungroupedRequests, namedGroups, ungroupedGroupId } = sortedData;
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDragging ? styles.dragging : ""}`}>
       {ungroupedRequests.length > 0 || isDragging ? (
         <div className={styles.ungroupedGroup}>
           <div className={styles.ungroupedRequests}>
@@ -92,7 +96,8 @@ const RequestList: React.FC<RequestListProps> = ({
                 onDelete={onRequestDelete}
                 onDragStart={startDrag}
                 onDragEnd={endDrag}
-                isDragging={isDragging}
+                isActive={req.id === activeRequestId}
+                isDragged={req.id === draggedRequestId}
                 isGrouped={false}
                 autoEdit={newlyCreatedRequestId === req.id}
                 onEditComplete={onRequestEditComplete}
@@ -123,7 +128,8 @@ const RequestList: React.FC<RequestListProps> = ({
           onRequestDelete={onRequestDelete}
           newlyCreatedRequestId={newlyCreatedRequestId}
           onRequestEditComplete={onRequestEditComplete}
-          isDragging={isDragging}
+          activeRequestId={activeRequestId}
+          draggedRequestId={draggedRequestId}
           onRequestDragStart={startDrag}
           onRequestDragEnd={endDrag}
           onDrop={handleDrop}

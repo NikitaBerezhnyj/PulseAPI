@@ -1,12 +1,14 @@
-import { useState, useRef, useEffect } from "react";
+import { useMemo, useState } from "react";
 import RequestList from "../sidebar/RequestList";
 import styles from "../../styles/components/layout/Sidebar.module.css";
 import { IHttpGroup } from "../../types/groups";
 import { IHttpRequest } from "../../types/http";
-import { HeartPulse, LogOut, FlaskConical, Variable, Menu, Plus, Download } from "lucide-react";
+import { Download, FilePlus, FolderPlus } from "lucide-react";
 import { useResizable } from "../../hooks/useResizable";
 
 interface SidebarProps {
+  fileName: string;
+  activeRequestId: string | null;
   requestsGroups: IHttpGroup[];
   onCreateGroup: () => void;
   onImportCurl: () => void;
@@ -30,6 +32,8 @@ interface SidebarProps {
 }
 
 function Sidebar({
+  fileName,
+  activeRequestId,
   requestsGroups,
   onRequestClick,
   onCreateRequest,
@@ -51,118 +55,64 @@ function Sidebar({
   newlyCreatedRequestId,
   onRequestEditComplete
 }: SidebarProps) {
-  const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [filteredGroups, setFilteredGroups] = useState<IHttpGroup[]>(requestsGroups);
-  const debounceRef = useRef<number | null>(null);
-  const footerRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
 
   const { size, isResizing, handleMouseDown } = useResizable({
     direction: "horizontal",
-    minSize: 225,
-    maxSize: 500,
-    defaultSize: 260
+    minSize: 220,
+    maxSize: 480,
+    defaultSize: 280
   });
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target as Node) &&
-        footerRef.current &&
-        !footerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
+  const query = search.trim().toLowerCase();
+  const filteredGroups = useMemo(() => {
+    if (!query) return requestsGroups;
+    return requestsGroups
+      .map(group => ({
+        ...group,
+        requests: group.requests.filter(req => req.name.toLowerCase().includes(query))
+      }))
+      .filter(group => group.requests.length > 0);
+  }, [query, requestsGroups]);
 
-  useEffect(() => {
-    setFilteredGroups(requestsGroups);
-  }, [requestsGroups]);
-
-  useEffect(() => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-    debounceRef.current = window.setTimeout(() => {
-      const query = search.trim().toLowerCase();
-      if (!query) {
-        setFilteredGroups(requestsGroups);
-        return;
-      }
-      const result: IHttpGroup[] = [];
-      for (const group of requestsGroups) {
-        const matchedRequests = group.requests.filter(req =>
-          req.name.toLowerCase().includes(query)
-        );
-        if (matchedRequests.length > 0) {
-          result.push({
-            ...group,
-            requests: matchedRequests
-          });
-        }
-      }
-      setFilteredGroups(result);
-    }, 300);
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-    };
-  }, [search, requestsGroups]);
+  const isEmptyFile = requestsGroups.every(g => g.name === null && g.requests.length === 0);
+  let emptyMessage: string | null = null;
+  if (isEmptyFile) emptyMessage = "No requests yet. Add the first one with New request.";
+  else if (query && filteredGroups.length === 0)
+    emptyMessage = `No request name matches "${search.trim()}".`;
 
   return (
     <aside className={styles.sidebar} style={{ width: `${size}px` }}>
-      <div className={styles.header}>
-        <h1>
-          <HeartPulse /> <span>PulseAPI</span>
-        </h1>
-      </div>
+      <h1 className={styles.fileName} title={fileName}>
+        {fileName}
+      </h1>
       <div className={styles.actionBar}>
-        <div>
-          <button
-            className={styles.primaryAction}
-            title="Create new request"
-            onClick={() => {
-              onCreateRequest();
-            }}
-          >
-            <Plus size={16} />
-            <span>Request</span>
+        <div className={styles.actions}>
+          <button onClick={() => onCreateRequest()}>
+            <FilePlus size={14} />
+            New request
           </button>
-          <button
-            className={styles.secondaryAction}
-            title="Create new group"
-            onClick={onCreateGroup}
-          >
-            <Plus size={14} />
-            <span>Group</span>
+          <button onClick={onCreateGroup}>
+            <FolderPlus size={14} />
+            New group
           </button>
-          <button
-            className={styles.secondaryAction}
-            title="Import request from a curl command"
-            onClick={onImportCurl}
-          >
+          <button title="Import request from a curl command" onClick={onImportCurl}>
             <Download size={14} />
-            <span>curl</span>
+            Import curl
           </button>
         </div>
         <input
-          type="text"
-          placeholder="Search requests..."
+          type="search"
+          placeholder="Search requests"
           value={search}
           onChange={e => setSearch(e.target.value)}
           aria-label="Search requests"
         />
       </div>
+      {emptyMessage && <p className={styles.empty}>{emptyMessage}</p>}
       <RequestList
         groups={filteredGroups}
+        activeRequestId={activeRequestId}
         onGroupRename={onGroupRename}
         onGroupDelete={onGroupDelete}
         newlyCreatedGroupId={newlyCreatedGroupId}
@@ -175,56 +125,27 @@ function Sidebar({
         newlyCreatedRequestId={newlyCreatedRequestId}
         onRequestEditComplete={onRequestEditComplete}
       />
-      <div className={styles.environment}>
-        <label htmlFor="environment-select">Environment</label>
-        <select
-          id="environment-select"
-          value={environment ?? ""}
-          onChange={e => onEnvironmentChange(e.target.value || null)}
-        >
-          <option value="">none</option>
-          {environments.map(name => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div ref={footerRef} className={styles.footer} onClick={() => setOpen(v => !v)}>
-        <Menu />
-        <span>Menu</span>
-      </div>
-      {open && (
-        <div className={styles.settingsMenu} ref={menuRef}>
-          <button
-            onClick={() => {
-              onVariablesOpen();
-              setOpen(false);
-            }}
+      <div className={styles.footer}>
+        <label className={styles.environment}>
+          Environment
+          <select
+            value={environment ?? ""}
+            onChange={e => onEnvironmentChange(e.target.value || null)}
           >
-            <span>Variables</span>
-            <Variable />
-          </button>
-          <button
-            onClick={() => {
-              onLoadTestOpen();
-              setOpen(false);
-            }}
-          >
-            <span>Load Test</span>
-            <FlaskConical />
-          </button>
-          <button
-            onClick={() => {
-              onExit();
-              setOpen(false);
-            }}
-          >
-            <span>Exit</span>
-            <LogOut />
-          </button>
+            <option value="">none</option>
+            {environments.map(name => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className={styles.actions}>
+          <button onClick={onVariablesOpen}>Variables</button>
+          <button onClick={onLoadTestOpen}>Load test settings</button>
+          <button onClick={onExit}>Close file</button>
         </div>
-      )}
+      </div>
       <div
         className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
         onMouseDown={handleMouseDown}

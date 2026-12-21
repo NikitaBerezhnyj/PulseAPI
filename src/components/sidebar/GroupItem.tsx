@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IHttpGroup } from "../../types/groups";
 import RequestItem from "./RequestItem";
 import DropZone from "./DropZone";
-import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import styles from "../../styles/components/sidebar/GroupItem.module.css";
 import { IHttpRequest } from "../../types/http";
 import { useHotKey } from "../../hooks/useHotKey";
+import { ContextMenu, type MenuPoint } from "./ContextMenu";
 
 interface GroupItemProps {
   group: IHttpGroup;
@@ -19,7 +20,8 @@ interface GroupItemProps {
   onRequestDelete?: (request: IHttpRequest) => void;
   newlyCreatedRequestId: string | null;
   onRequestEditComplete: () => void;
-  isDragging: boolean;
+  activeRequestId: string | null;
+  draggedRequestId: string | null;
   onRequestDragStart: (requestId: string, fromGroupId: string | null, x: number, y: number) => void;
   onRequestDragEnd: () => void;
   onDrop: (toGroupId: string | null) => void;
@@ -37,16 +39,16 @@ const GroupItem: React.FC<GroupItemProps> = ({
   onRequestDelete,
   newlyCreatedRequestId,
   onRequestEditComplete,
-  isDragging,
+  activeRequestId,
+  draggedRequestId,
   onRequestDragStart,
   onRequestDragEnd,
   onDrop
 }) => {
   const [expanded, setExpanded] = useState(true);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<MenuPoint | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(group.name ?? "");
-  const menuRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useHotKey(
@@ -73,40 +75,17 @@ const GroupItem: React.FC<GroupItemProps> = ({
     }
   }, [newlyCreatedGroupId, group.id, group.name]);
 
-  useEffect(() => {
-    if (!contextMenu) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setContextMenu(null);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [contextMenu]);
+  const closeMenu = useCallback(() => setContextMenu(null), []);
 
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const menuHeight = 100;
-    const offset = 10;
-    let posX = e.clientX;
-    let posY = e.clientY;
-    const viewportHeight = window.innerHeight;
-    if (posY + menuHeight + offset > viewportHeight) {
-      posY = viewportHeight - menuHeight - offset;
-    }
-    const viewportWidth = window.innerWidth;
-    const menuWidth = 150;
-    if (posX + menuWidth + offset > viewportWidth) {
-      posX = viewportWidth - menuWidth - offset;
-    }
-    setContextMenu({ x: posX, y: posY });
+    setContextMenu({ x: e.clientX, y: e.clientY });
   };
 
   const handleRenameClick = () => {
     setIsEditing(true);
     setEditName(group.name ?? "");
-    setContextMenu(null);
   };
 
   const confirmRename = () => {
@@ -135,28 +114,60 @@ const GroupItem: React.FC<GroupItemProps> = ({
     }
   }, [isEditing]);
 
+  const dropZone = (
+    <DropZone
+      targetGroupId={group.id}
+      isDragging={draggedRequestId !== null}
+      onDrop={onDrop}
+      label={`Move to ${group.name ?? "group"}`}
+    />
+  );
+  const Chevron = expanded ? ChevronDown : ChevronRight;
+
   return (
     <div className={styles.group}>
-      <div className={styles.header} onClick={toggleExpanded} onContextMenu={handleContextMenu}>
+      <div className={styles.header} onContextMenu={handleContextMenu}>
         {isEditing ? (
           <input
             ref={inputRef}
+            aria-label="Group name"
             className={styles.titleInput}
             value={editName}
             onChange={e => setEditName(e.target.value)}
-            onClick={e => e.stopPropagation()}
             onBlur={confirmRename}
           />
         ) : (
-          <span className={styles.title} title={group.name ?? ""}>
-            {group.name}
-          </span>
+          <>
+            <button
+              type="button"
+              className={styles.toggle}
+              aria-expanded={expanded}
+              onClick={toggleExpanded}
+            >
+              <Chevron size={14} className={styles.icon} />
+              <span className={styles.title} title={group.name ?? ""}>
+                {group.name}
+              </span>
+            </button>
+            <button
+              type="button"
+              data-variant="icon"
+              className={styles.actions}
+              title="Group actions"
+              aria-label={`Actions for ${group.name ?? "group"}`}
+              onClick={e => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setContextMenu({ x: rect.left, y: rect.bottom });
+              }}
+            >
+              <MoreHorizontal size={14} />
+            </button>
+          </>
         )}
-        {expanded ? <ChevronUp className={styles.icon} /> : <ChevronDown className={styles.icon} />}
       </div>
 
       {expanded && (
-        <div className={styles.requests}>
+        <div>
           {group.requests.map((req, idx) => (
             <RequestItem
               key={idx}
@@ -167,60 +178,39 @@ const GroupItem: React.FC<GroupItemProps> = ({
               onDelete={onRequestDelete}
               onDragStart={onRequestDragStart}
               onDragEnd={onRequestDragEnd}
+              isActive={req.id === activeRequestId}
+              isDragged={req.id === draggedRequestId}
               isGrouped={true}
               autoEdit={newlyCreatedRequestId === req.id}
               onEditComplete={onRequestEditComplete}
             />
           ))}
-          <DropZone
-            targetGroupId={group.id}
-            isDragging={isDragging}
-            onDrop={onDrop}
-            label={`Move to ${group.name ?? "group"}`}
-          />
+          {group.requests.length === 0 && draggedRequestId === null && (
+            <p className={styles.empty}>Empty group. Drag a request here.</p>
+          )}
         </div>
       )}
-
-      {!expanded && (
-        <DropZone
-          targetGroupId={group.id}
-          isDragging={isDragging}
-          onDrop={onDrop}
-          label={`Move to ${group.name ?? "group"}`}
-        />
-      )}
+      {dropZone}
 
       {contextMenu && (
-        <div
-          ref={menuRef}
-          className={styles.contextMenu}
-          style={{ top: contextMenu.y, left: contextMenu.x }}
-        >
-          <button
-            className={styles.menuItem}
-            onClick={() => {
-              onCreateRequest?.(group);
-              setContextMenu(null);
-            }}
-          >
-            <Plus size={14} />
-            <span>New request</span>
-          </button>
-          <button className={styles.menuItem} onClick={handleRenameClick}>
-            <Pencil size={14} />
-            <span>Rename group</span>
-          </button>
-          <button
-            className={`${styles.menuItem} ${styles.danger}`}
-            onClick={() => {
-              onGroupDelete?.(group);
-              setContextMenu(null);
-            }}
-          >
-            <Trash2 size={14} />
-            <span>Delete group</span>
-          </button>
-        </div>
+        <ContextMenu
+          at={contextMenu}
+          onClose={closeMenu}
+          items={[
+            {
+              label: "New request",
+              icon: <Plus size={14} />,
+              onSelect: () => onCreateRequest?.(group)
+            },
+            { label: "Rename group", icon: <Pencil size={14} />, onSelect: handleRenameClick },
+            {
+              label: "Delete group",
+              icon: <Trash2 size={14} />,
+              danger: true,
+              onSelect: () => onGroupDelete?.(group)
+            }
+          ]}
+        />
       )}
     </div>
   );

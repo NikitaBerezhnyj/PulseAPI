@@ -8,9 +8,12 @@ import { tryRestoreRecentFile } from "./api/file.api";
 function App() {
   const [currentScreen, setCurrentScreen] = useState<IScreen | null>(null);
 
+  const [filePath, setFilePath] = useState("");
+
   useEffect(() => {
     tryRestoreRecentFile()
       .then(path => {
+        setFilePath(path ?? "");
         setCurrentScreen(path ? "workspace" : "home");
       })
       .catch(() => {
@@ -18,7 +21,8 @@ function App() {
       });
   }, []);
 
-  const handleFileLoaded = () => {
+  const handleFileLoaded = (path: string) => {
+    setFilePath(path);
     setCurrentScreen("workspace");
   };
 
@@ -33,7 +37,7 @@ function App() {
   return (
     <main>
       {currentScreen === "home" && <Home onFileLoaded={handleFileLoaded} />}
-      {currentScreen === "workspace" && <Workspace onExit={handleExitWorkspace} />}
+      {currentScreen === "workspace" && <Workspace filePath={filePath} onExit={handleExitWorkspace} />}
     </main>
   );
 }

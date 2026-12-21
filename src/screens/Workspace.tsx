@@ -20,10 +20,11 @@ import { checkFileChanged, clearRecentFile, reloadFile } from "../api/file.api";
 import { cancelLoadTest } from "../api/load-test.api";
 
 interface WorkspaceProps {
+  filePath: string;
   onExit: () => void;
 }
 
-function Workspace({ onExit }: WorkspaceProps) {
+function Workspace({ filePath, onExit }: WorkspaceProps) {
   const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
   const [responses, setResponses] = useState<Map<string, ResponseData>>(new Map());
   const [sendingIds, setSendingIds] = useState<Set<string>>(new Set());
@@ -323,6 +324,8 @@ function Workspace({ onExit }: WorkspaceProps) {
     <>
       <section className={styles.container}>
         <Sidebar
+          fileName={filePath.split(/[\\/]/).pop() ?? filePath}
+          activeRequestId={activeRequestId}
           requestsGroups={requests}
           onCreateGroup={handleCreateGroup}
           onImportCurl={() => setIsImportCurlOpen(true)}
