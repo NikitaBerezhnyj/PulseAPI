@@ -236,4 +236,77 @@ mod tests {
         assert!(result.cancelled);
         assert_eq!(result.total_requests, 0);
     }
+
+    fn spawn_server(on_request: impl Fn(usize) -> u16 + Send + Sync + 'static) -> String {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let on_request = Arc::new(on_request);
+        let seen = Arc::new(AtomicUsize::new(0));
+        thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let on_request = Arc::clone(&on_request);
+                let n = seen.fetch_add(1, Ordering::SeqCst) + 1;
+                thread::spawn(move || {
+                    let mut stream = stream;
+                    let mut buf = [0u8; 1024];
+                    let mut head = Vec::new();
+                    while !head.windows(4).any(|w| w == b"\r\n\r\n") {
+                        match stream.read(&mut buf) {
+                            Ok(0) | Err(_) => return,
+                            Ok(k) => head.extend_from_slice(&buf[..k]),
+                        }
+                    }
+                    let status = on_request(n);
+                    let _ = write!(
+                        stream,
+                        "HTTP/1.1 {status} X\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+                    );
+                });
+            }
+        });
+        url
+    }
+
+    #[test]
+    fn counts_and_status_codes_against_local_server() {
+        let url = spawn_server(|n| if n % 5 == 0 { 500 } else { 200 });
+        let result = run_load_test(
+            HttpRequest::new("GET", &url),
+            LoadTestConfig { total_requests: 20, duration_secs: None, concurrent: 4 },
+            Arc::new(AtomicBool::new(false)),
+            None::<fn(LoadTestProgress)>,
+        )
+        .unwrap();
+        assert_eq!(result.total_requests, 20);
+        assert_eq!(result.successful, 16);
+        assert_eq!(result.failed, 4);
+        assert_eq!(result.status_codes, HashMap::from([(200, 16), (500, 4)]));
+        assert!(result.errors.is_empty());
+        assert!(!result.cancelled);
+    }
+
+    #[test]
+    fn cancellation_stops_before_all_requests_run() {
+        let cancel = Arc::new(AtomicBool::new(false));
+        let server_cancel = Arc::clone(&cancel);
+        let url = spawn_server(move |n| {
+            if n >= 8 {
+                server_cancel.store(true, Ordering::SeqCst);
+            }
+            200
+        });
+        let result = run_load_test(
+            HttpRequest::new("GET", &url),
+            LoadTestConfig { total_requests: 500, duration_secs: None, concurrent: 4 },
+            cancel,
+            None::<fn(LoadTestProgress)>,
+        )
+        .unwrap();
+        assert!(result.cancelled);
+        assert!(result.total_requests >= 8);
+        assert!(result.total_requests < 500);
+    }
 }
