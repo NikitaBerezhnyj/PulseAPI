@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode
+} from "react";
 import styles from "../../styles/components/sidebar/ContextMenu.module.css";
 
 export interface MenuPoint {
@@ -46,19 +53,40 @@ export function ContextMenu({ at, items, onClose }: ContextMenuProps) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [onClose]);
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      onClose();
+      return;
+    }
+    const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const target = {
+      ArrowDown: (current + 1) % buttons.length,
+      ArrowUp: (current - 1 + buttons.length) % buttons.length,
+      Home: 0,
+      End: buttons.length - 1
+    }[e.key];
+    if (target === undefined) {
+      if (e.key === "Tab") e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    buttons[target].focus();
+  };
+
   return (
     <div
       ref={ref}
       className={styles.menu}
       style={{ left: position.x, top: position.y }}
-      onKeyDown={e => {
-        if (e.key === "Escape") onClose();
-      }}
+      role="menu"
+      onKeyDown={handleKeyDown}
     >
       {items.map(item => (
         <button
           key={item.label}
           type="button"
+          role="menuitem"
           className={`${styles.item} ${item.danger ? styles.danger : ""}`}
           onClick={() => {
             onClose();

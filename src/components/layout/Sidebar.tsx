@@ -57,7 +57,7 @@ function Sidebar({
 }: SidebarProps) {
   const [search, setSearch] = useState("");
 
-  const { size, isResizing, handleMouseDown } = useResizable({
+  const { size, isResizing, handleMouseDown, nudge } = useResizable({
     direction: "horizontal",
     minSize: 220,
     maxSize: 480,
@@ -148,7 +148,20 @@ function Sidebar({
       </div>
       <div
         className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize sidebar"
+        aria-valuenow={size}
+        aria-valuemin={220}
+        aria-valuemax={480}
+        tabIndex={0}
         onMouseDown={handleMouseDown}
+        onKeyDown={e => {
+          const delta = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+          if (!delta) return;
+          e.preventDefault();
+          nudge(delta);
+        }}
       />
     </aside>
   );

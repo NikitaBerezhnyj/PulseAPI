@@ -57,5 +57,10 @@ export function useResizable({
     };
   }, [isResizing, minSize, maxSize, direction]);
 
-  return { size, isResizing, handleMouseDown };
+  const nudge = useCallback(
+    (delta: number) => setSize(current => Math.min(Math.max(current + delta, minSize), maxSize)),
+    [minSize, maxSize]
+  );
+
+  return { size, isResizing, handleMouseDown, nudge };
 }

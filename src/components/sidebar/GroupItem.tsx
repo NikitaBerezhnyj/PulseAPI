@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IHttpGroup } from "../../types/groups";
-import RequestItem from "./RequestItem";
+import RequestItem, { type MoveTarget } from "./RequestItem";
 import DropZone from "./DropZone";
 import { ChevronDown, ChevronRight, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import styles from "../../styles/components/sidebar/GroupItem.module.css";
@@ -18,6 +18,8 @@ interface GroupItemProps {
   onCreateRequest?: (group: IHttpGroup) => void;
   onRequestRename?: (request: IHttpRequest, newName: string) => void;
   onRequestDelete?: (request: IHttpRequest) => void;
+  moveTargets: MoveTarget[];
+  onMoveRequest?: (requestId: string, fromGroupId: string | null, toGroupId: string | null) => void;
   newlyCreatedRequestId: string | null;
   onRequestEditComplete: () => void;
   activeRequestId: string | null;
@@ -37,6 +39,8 @@ const GroupItem: React.FC<GroupItemProps> = ({
   onRequestClick,
   onRequestRename,
   onRequestDelete,
+  moveTargets,
+  onMoveRequest,
   newlyCreatedRequestId,
   onRequestEditComplete,
   activeRequestId,
@@ -176,6 +180,8 @@ const GroupItem: React.FC<GroupItemProps> = ({
               onClick={onRequestClick}
               onRename={onRequestRename}
               onDelete={onRequestDelete}
+              moveTargets={moveTargets}
+              onMove={onMoveRequest}
               onDragStart={onRequestDragStart}
               onDragEnd={onRequestDragEnd}
               isActive={req.id === activeRequestId}

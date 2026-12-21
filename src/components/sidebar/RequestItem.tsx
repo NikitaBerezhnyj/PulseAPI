@@ -1,10 +1,15 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { IHttpRequest } from "../../types/http";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { FolderInput, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import styles from "../../styles/components/sidebar/RequestItem.module.css";
 import { useHotKey } from "../../hooks/useHotKey";
 import MethodTag from "../common/MethodTag";
 import { ContextMenu, type MenuPoint } from "./ContextMenu";
+
+export interface MoveTarget {
+  id: string | null;
+  name: string | null;
+}
 
 interface RequestItemProps {
   request: IHttpRequest;
@@ -12,6 +17,8 @@ interface RequestItemProps {
   onClick?: (request: IHttpRequest) => void;
   onRename?: (request: IHttpRequest, newName: string) => void;
   onDelete?: (request: IHttpRequest) => void;
+  moveTargets: MoveTarget[];
+  onMove?: (requestId: string, fromGroupId: string | null, toGroupId: string | null) => void;
   onDragStart?: (requestId: string, fromGroupId: string | null, x: number, y: number) => void;
   onDragEnd?: () => void;
   isActive: boolean;
@@ -29,6 +36,8 @@ const RequestItem: React.FC<RequestItemProps> = ({
   onClick,
   onRename,
   onDelete,
+  moveTargets,
+  onMove,
   onDragStart,
   onDragEnd,
   isActive,
@@ -211,6 +220,13 @@ const RequestItem: React.FC<RequestItemProps> = ({
           onClose={closeMenu}
           items={[
             { label: "Rename", icon: <Pencil size={14} />, onSelect: startRename },
+            ...moveTargets
+              .filter(target => target.id !== groupId)
+              .map(target => ({
+                label: `Move to ${target.name ?? "ungrouped"}`,
+                icon: <FolderInput size={14} />,
+                onSelect: () => onMove?.(request.id, groupId, target.id)
+              })),
             {
               label: "Delete",
               icon: <Trash2 size={14} />,

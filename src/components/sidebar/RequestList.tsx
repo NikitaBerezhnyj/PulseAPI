@@ -1,7 +1,7 @@
 import React from "react";
 import { IHttpGroup } from "../../types/groups";
 import GroupItem from "./GroupItem";
-import RequestItem from "./RequestItem";
+import RequestItem, { type MoveTarget } from "./RequestItem";
 import DropZone from "./DropZone";
 import styles from "../../styles/components/sidebar/RequestList.module.css";
 import { IHttpRequest } from "../../types/http";
@@ -80,6 +80,10 @@ const RequestList: React.FC<RequestListProps> = ({
   }, [groups]);
 
   const { ungroupedRequests, namedGroups, ungroupedGroupId } = sortedData;
+  const moveTargets: MoveTarget[] = [
+    { id: ungroupedGroupId, name: null },
+    ...namedGroups.map(g => ({ id: g.id, name: g.name }))
+  ];
 
   return (
     <div className={`${styles.container} ${isDragging ? styles.dragging : ""}`}>
@@ -94,6 +98,8 @@ const RequestList: React.FC<RequestListProps> = ({
                 onClick={onRequestClick}
                 onRename={onRequestRename}
                 onDelete={onRequestDelete}
+                moveTargets={moveTargets}
+                onMove={onMoveRequest}
                 onDragStart={startDrag}
                 onDragEnd={endDrag}
                 isActive={req.id === activeRequestId}
@@ -126,6 +132,8 @@ const RequestList: React.FC<RequestListProps> = ({
           onRequestClick={onRequestClick}
           onRequestRename={onRequestRename}
           onRequestDelete={onRequestDelete}
+          moveTargets={moveTargets}
+          onMoveRequest={onMoveRequest}
           newlyCreatedRequestId={newlyCreatedRequestId}
           onRequestEditComplete={onRequestEditComplete}
           activeRequestId={activeRequestId}
