@@ -72,19 +72,19 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: cli run and list
 
-- [ ] feat: cli list command
+- [x] feat: cli list command
   - Do: `pulseapi list <file.http>` prints variables, then groups with 0-based global indexes, request names, methods and URLs. Wire in `cli/commands.rs` (`CliMode::List`), implement in `cli/runner.rs`. Parsing of the subcommand gets unit tests (module `cli`): `list x.http`, existing method and curl-like forms still detected.
   - Done when: cli tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml cli`
-- [ ] feat: cli run command
+- [x] feat: cli run command
   - Do: `pulseapi run <file.http> [--name <text>] [--index <n>] [--env <name>] [--var k=v]... [--fail-fast]` using `domain/runner.rs` with environment from `parser/env.rs`. Output per request: `PASS|FAIL  METHOD name  status  time`, then each failed check with expected/actual, then a summary line; unresolved variables are an error for that request. Exit codes per SPEC. `--name` is a case-insensitive substring and must match exactly one request, otherwise error listing the candidates. Add an integration-style test (module `cli`) that runs the command logic against a `TcpListener` server with a passing and a failing check and asserts the returned exit code (make the run function return the code instead of calling `process::exit` inside).
   - Done when: the tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml cli`
-- [ ] fix: cli behaviour on Windows and launch arguments
+- [x] fix: cli behaviour on Windows and launch arguments
   - Do: in `main.rs` on Windows release builds call `AttachConsole(ATTACH_PARENT_PROCESS)` through a small `extern "system"` declaration under `#[cfg(windows)]` (no new crate) before running the CLI, so output reaches the terminal. `try_run_cli` must treat arguments as CLI only if the first argument is a known subcommand (`run`, `list`, `load-test`), an HTTP method, a URL starting with `http://`/`https://`, or `--help`/`-h`; anything else (for example a path to a `.http` file passed by the OS) starts the GUI. Add unit tests for the decision function (module `cli`). Update the help text with `run`/`list`.
   - Done when: tests pass and the build compiles for the host.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml cli`
-- [ ] docs: describe the real cli and file format
+- [x] docs: describe the real cli and file format
   - Do: rewrite the CLI section of README.md for `run`, `list`, `load-test`, curl-like forms; add a "File format" section documenting directives, variables, env files, precedence and body-from-file with one example `.http`; add a CI example (`pulseapi run api.http --env ci`). Replace `.devnotes` references; do not edit `.devnotes`. Add a sample `examples/demo.http` using httpbin and checks.
   - Done when: README commands match the implemented flags.
 

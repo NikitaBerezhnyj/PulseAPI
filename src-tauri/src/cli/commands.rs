@@ -90,6 +90,27 @@ pub struct LoadTestCli {
     pub no_redirects: bool,
 }
 
+#[derive(Parser, Debug)]
+#[command(name = "pulseapi run")]
+pub struct RunCli {
+    pub file: String,
+
+    #[arg(long = "name", conflicts_with = "index")]
+    pub name: Option<String>,
+
+    #[arg(long = "index")]
+    pub index: Option<usize>,
+
+    #[arg(long = "env")]
+    pub env: Option<String>,
+
+    #[arg(long = "var")]
+    pub vars: Vec<String>,
+
+    #[arg(long = "fail-fast")]
+    pub fail_fast: bool,
+}
+
 pub struct RequestArgs {
     pub method: String,
     pub url: String,
@@ -106,9 +127,25 @@ const HTTP_METHODS: &[&str] = &[
     "GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE",
 ];
 
+const SUBCOMMANDS: &[&str] = &["run", "list", "load-test"];
+
+pub fn is_cli_invocation(args: &[String]) -> bool {
+    let Some(first) = args.first() else {
+        return false;
+    };
+    SUBCOMMANDS.contains(&first.as_str())
+        || HTTP_METHODS.contains(&first.to_uppercase().as_str())
+        || first.starts_with("http://")
+        || first.starts_with("https://")
+        || first == "--help"
+        || first == "-h"
+}
+
 pub enum CliMode {
     Request(RequestArgs),
     LoadTest(LoadTestCli),
+    List(String),
+    Run(RunCli),
     Help,
 }
 
@@ -119,6 +156,26 @@ pub fn detect_and_parse(args: Vec<String>) -> CliMode {
 
     if args.iter().any(|a| a == "--help" || a == "-h") {
         return CliMode::Help;
+    }
+
+    if args[0] == "list" {
+        if args.len() != 2 {
+            eprintln!("Usage: pulseapi list <file.http>");
+            std::process::exit(1);
+        }
+        return CliMode::List(args[1].clone());
+    }
+
+    if args[0] == "run" {
+        let mut argv = vec!["pulseapi run".to_string()];
+        argv.extend_from_slice(&args[1..]);
+        match RunCli::try_parse_from(&argv) {
+            Ok(cli) => return CliMode::Run(cli),
+            Err(e) => {
+                eprintln!("{}", e);
+                std::process::exit(1);
+            }
+        }
     }
 
     if args[0] == "load-test" {
@@ -178,5 +235,110 @@ pub fn detect_and_parse(args: Vec<String>) -> CliMode {
             eprintln!("{}", e);
             std::process::exit(1);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(args: &[&str]) -> CliMode {
+        detect_and_parse(args.iter().map(|a| a.to_string()).collect())
+    }
+
+    #[test]
+    fn list_takes_a_file() {
+        match parse(&["list", "x.http"]) {
+            CliMode::List(path) => assert_eq!(path, "x.http"),
+            _ => panic!("expected List"),
+        }
+    }
+
+    #[test]
+    fn run_parses_options() {
+        match parse(&[
+            "run",
+            "a.http",
+            "--name",
+            "x",
+            "--env",
+            "dev",
+            "--var",
+            "a=1",
+            "--var",
+            "b=2",
+            "--fail-fast",
+        ]) {
+            CliMode::Run(r) => {
+                assert_eq!(r.file, "a.http");
+                assert_eq!(r.name.as_deref(), Some("x"));
+                assert_eq!(r.env.as_deref(), Some("dev"));
+                assert_eq!(r.vars, ["a=1", "b=2"]);
+                assert!(r.fail_fast);
+            }
+            _ => panic!("expected Run"),
+        }
+    }
+
+    #[test]
+    fn method_form_still_detected() {
+        match parse(&["post", "http://a/b", "-d", "x"]) {
+            CliMode::Request(r) => {
+                assert_eq!(r.method, "POST");
+                assert_eq!(r.url, "http://a/b");
+                assert_eq!(r.body.as_deref(), Some("x"));
+            }
+            _ => panic!("expected Request"),
+        }
+    }
+
+    #[test]
+    fn curl_form_still_detected() {
+        match parse(&["http://a/b", "-X", "put"]) {
+            CliMode::Request(r) => assert_eq!(r.method, "PUT"),
+            _ => panic!("expected Request"),
+        }
+    }
+
+    #[test]
+    fn load_test_still_detected() {
+        assert!(matches!(
+            parse(&["load-test", "GET", "http://a", "-n", "5"]),
+            CliMode::LoadTest(_)
+        ));
+    }
+
+    #[test]
+    fn cli_invocation_decision() {
+        let yes =
+            |a: &[&str]| is_cli_invocation(&a.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        for a in [
+            &["run", "a.http"][..],
+            &["list", "a.http"],
+            &["load-test", "GET", "http://x"],
+            &["get", "http://x"],
+            &["POST", "http://x"],
+            &["http://x"],
+            &["https://x", "-X", "POST"],
+            &["--help"],
+            &["-h"],
+        ] {
+            assert!(yes(a), "{a:?}");
+        }
+        for a in [
+            &[][..],
+            &["C:\\work\\api.http"],
+            &["api.http"],
+            &["--other"],
+            &["ftp://x"],
+        ] {
+            assert!(!yes(a), "{a:?}");
+        }
+    }
+
+    #[test]
+    fn help_detected() {
+        assert!(matches!(parse(&[]), CliMode::Help));
+        assert!(matches!(parse(&["list", "-h"]), CliMode::Help));
     }
 }

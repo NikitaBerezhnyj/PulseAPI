@@ -1,0 +1,39 @@
+@baseUrl = "https://httpbin.org"
+@user = "pulse"
+
+### ==================================
+### ============= Basics =============
+### ==================================
+### Get with query
+# expect: status == 200
+# expect: time < 5000
+# expect: json.args.user == pulse
+# capture: echoed = json.args.user
+GET {{baseUrl}}/get?user={{user}}
+
+### Post JSON using a captured value
+# expect: status == 200
+# expect: json.json.name == pulse
+# expect: header.content-type contains json
+POST {{baseUrl}}/post
+Content-Type: application/json
+
+{
+  "name": "{{echoed}}"
+}
+
+### ==================================
+### ============= Errors =============
+### ==================================
+### Not found is expected here
+# expect: status == 404
+GET {{baseUrl}}/status/404
+
+### ==================================
+### ============= Timeouts =============
+### ==================================
+### Slow request with a timeout
+# @timeout 10
+# expect: status == 200
+# expect: body contains url
+GET {{baseUrl}}/delay/1

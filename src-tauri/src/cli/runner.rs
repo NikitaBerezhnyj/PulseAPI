@@ -2,6 +2,7 @@ use crate::cli::commands::{detect_and_parse, CliMode, RequestArgs};
 use crate::domain::executor::execute;
 use crate::domain::load_test::{run_load_test, LoadTestConfig, LoadTestProgress};
 use crate::domain::models::HttpRequest;
+use crate::parser::http_file::HttpFile;
 use indexmap::IndexMap;
 use indicatif::{ProgressBar, ProgressStyle};
 use std::sync::atomic::AtomicBool;
@@ -9,11 +10,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 pub fn try_run_cli() -> bool {
-    if std::env::args().len() <= 1 {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !crate::cli::commands::is_cli_invocation(&args) {
         return false;
     }
-
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    crate::attach_parent_console();
 
     match detect_and_parse(args) {
         CliMode::Request(req_args) => {
@@ -40,12 +41,48 @@ pub fn try_run_cli() -> bool {
             let request = build_request(&req_args);
             run_load_test_cmd(request, lt.requests, lt.duration, lt.concurrent);
         }
+        CliMode::List(path) => match std::fs::read_to_string(&path) {
+            Ok(content) => print!("{}", format_list(&HttpFile::parse(&content))),
+            Err(e) => {
+                eprintln!("Error: cannot read {}: {}", path, e);
+                std::process::exit(1);
+            }
+        },
+        CliMode::Run(run_args) => std::process::exit(crate::cli::run::run_file(&run_args)),
         CliMode::Help => {
             print_help();
         }
     }
 
     true
+}
+
+fn format_list(file: &HttpFile) -> String {
+    let mut out = String::new();
+    if !file.variables.is_empty() {
+        out.push_str("Variables\n");
+        for (k, v) in &file.variables {
+            out.push_str(&format!("  {} = {}\n", k, v));
+        }
+    }
+    let mut index = 0;
+    for group in &file.groups {
+        if group.requests.is_empty() {
+            continue;
+        }
+        out.push_str(&format!(
+            "\n{}\n",
+            group.name.as_deref().unwrap_or("(ungrouped)")
+        ));
+        for r in &group.requests {
+            out.push_str(&format!(
+                "  [{}] {}  {} {}\n",
+                index, r.name, r.request.method, r.request.url
+            ));
+            index += 1;
+        }
+    }
+    out
 }
 
 fn build_request(args: &RequestArgs) -> HttpRequest {
@@ -210,6 +247,12 @@ USAGE:
   curl-like syntax:
     pulseapi <URL> [-X METHOD] [OPTIONS]
 
+  List requests of a file:
+    pulseapi list <file.http>
+
+  Run the requests of a file (exit code 1 if anything fails):
+    pulseapi run <file.http> [--name <text> | --index <n>] [--env <name>] [--var k=v]... [--fail-fast]
+
   Load test:
     pulseapi load-test <METHOD> <URL> [OPTIONS]
 
@@ -288,5 +331,22 @@ fn status_text(status: u16) -> &'static str {
         503 => "Service Unavailable",
         504 => "Gateway Timeout",
         _ => "",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_prints_variables_and_global_indexes() {
+        let file = HttpFile::parse(
+            "@host = http://x\n\n### ==================================\n### ============= Users =============\n### ==================================\n### A\nGET {{host}}/a\n\n### B\nPOST {{host}}/b\n",
+        );
+        let out = format_list(&file);
+        assert!(out.contains("host = http://x"));
+        assert!(out.contains("Users"));
+        assert!(out.contains("[0] A  GET {{host}}/a"));
+        assert!(out.contains("[1] B  POST {{host}}/b"));
     }
 }
