@@ -159,5 +159,5 @@
 .valueWrapper :global(.VariableInput_suggestionItem):hover,
 .valueWrapper :global(.VariableInput_suggestionItem.VariableInput_selected) {
     background: var(--color-accent);
-    color: var(--color-bg);
+    color: var(--color-on-accent);
 }

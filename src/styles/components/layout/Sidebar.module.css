@@ -75,7 +75,7 @@
 .primaryAction {
     flex: 1;
     background: var(--color-accent);
-    color: white;
+    color: var(--color-on-accent);
 }
 
 .primaryAction:hover {

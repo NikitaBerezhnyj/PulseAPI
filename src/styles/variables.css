@@ -1,44 +1,41 @@
 :root {
-    --color-bg: #0f1115;
-    --color-surface: #161a22;
-    --color-surface-alt: #1d2230;
-    --color-text: #e6e8ee;
-    --color-text-muted: #9aa1b2;
-    --color-text-disabled: #5f6678;
-    --color-accent: #4f8cff;
-    --color-accent-hover: #3f7ae0;
-    --color-accent-active: #3466c4;
-    --color-success: #3fb950;
-    --color-warning: #d29922;
-    --color-error: #f85149;
-    --color-border: #2a3042;
-    --color-border-focus: #4f8cff;
+    color-scheme: dark;
 
-    --color-method-get: #61affe;
-    --color-method-post: #49cc90;
-    --color-method-put: #fca130;
-    --color-method-patch: #fca130;
-    --color-method-delete: #f93e3e;
-    --color-method-head: #9012fe;
-    --color-method-options: #0d96f2;
+    --color-bg: #181512;
+    --color-surface: #211d19;
+    --color-surface-alt: #2b2621;
+    --color-border: #3b352f;
+    --color-border-hover: #574f46;
+    --color-text: #ebe4d6;
+    --color-text-muted: #aba193;
+    --color-text-disabled: #6f675c;
+    --color-accent: #ff7fb2;
+    --color-accent-hover: #ff9cc4;
+    --color-accent-active: #ee6ca0;
+    --color-on-accent: #2a0f1c;
+    --color-border-focus: var(--color-accent);
+    --color-success: #93bd86;
+    --color-warning: #dba94a;
+    --color-error: #f07a5c;
+    --color-backdrop: rgba(12, 10, 8, 0.72);
 
-    --font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
+    --font-family: "Golos Text", sans-serif;
+    --font-family-mono: "JetBrains Mono", monospace;
 
-    --font-size-sm: 8px;
-    --font-size-md: 12px;
-    --font-size-lg: 16px;
-    --font-size-xl: 20px;
-    --font-size-xxl: 24px;
-    --font-size-xxxl: 32px;
+    --font-size-sm: 12px;
+    --font-size-md: 13px;
+    --font-size-lg: 14px;
+    --font-size-xl: 16px;
+    --font-size-xxl: 20px;
+    --font-size-xxxl: 28px;
 
-    --font-weight-xs: 300;
+    --font-weight-xs: 400;
     --font-weight-sm: 400;
     --font-weight-md: 500;
     --font-weight-lg: 600;
-    --font-weight-xl: 700;
+    --font-weight-xl: 600;
 
-    --line-height: 1.4;
+    --line-height: 1.45;
 
     --space-xs: 2px;
     --space-sm: 4px;
@@ -50,15 +47,15 @@
 
     --radius-xs: 2px;
     --radius-sm: 4px;
-    --radius-md: 6px;
-    --radius-lg: 8px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
 
-    --transition-fast: 0.1s ease;
-    --transition-normal: 0.15s ease;
-    --transition-slow: 0.2s ease;
+    --transition-fast: 0.1s ease-out;
+    --transition-normal: 0.16s ease-out;
+    --transition-slow: 0.22s ease-out;
 
     --z-dropdown: 10;
     --z-modal: 100;

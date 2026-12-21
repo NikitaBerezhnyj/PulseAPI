@@ -56,7 +56,7 @@
 
 .badge {
     background: var(--color-accent);
-    color: var(--color-bg);
+    color: var(--color-on-accent);
     padding: var(--space-xs) var(--space-md);
     border-radius: var(--radius-lg);
     font-size: var(--font-size-sm);

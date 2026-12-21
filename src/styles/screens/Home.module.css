@@ -88,7 +88,7 @@
 
 .openButton {
     background: var(--color-accent);
-    color: var(--color-text);
+    color: var(--color-on-accent);
 
     border: none;
     padding: var(--space-lg) var(--space-xxl);

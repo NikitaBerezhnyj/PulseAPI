@@ -167,7 +167,7 @@
     gap: var(--space-md);
     padding: var(--space-md) var(--space-xl);
     background: var(--color-accent);
-    color: white;
+    color: var(--color-on-accent);
     border: none;
     border-radius: var(--radius-sm);
     font-size: var(--font-size-md);

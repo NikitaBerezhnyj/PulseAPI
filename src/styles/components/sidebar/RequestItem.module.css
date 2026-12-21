@@ -65,47 +65,17 @@
 }
 
 .method {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 60px;
-    padding: var(--space-xs) var(--space-sm);
-    height: 20px;
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-xl);
-    border-radius: var(--radius-xs);
-    color: var(--color-text);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    width: 7ch;
     flex-shrink: 0;
-}
-
-.method.GET {
-    background: var(--color-method-get);
-}
-
-.method.POST {
-    background: var(--color-method-post);
-}
-
-.method.PUT {
-    background: var(--color-method-put);
-}
-
-.method.PATCH {
-    background: var(--color-method-patch);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-lg);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
 }
 
 .method.DELETE {
-    background: var(--color-method-delete);
-}
-
-.method.HEAD {
-    background: var(--color-method-head);
-}
-
-.method.OPTIONS {
-    background: var(--color-method-options);
+    color: var(--color-error);
 }
 
 .contextMenu {
