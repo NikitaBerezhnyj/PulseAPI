@@ -15,6 +15,11 @@
     font-weight: var(--font-weight-lg);
 }
 
+.hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
 .rowBlock {
     display: flex;
     flex-direction: column;

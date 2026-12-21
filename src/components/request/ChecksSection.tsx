@@ -40,6 +40,10 @@ export function ChecksSection({ request, onChange }: ChecksSectionProps) {
     <div className={styles.section}>
       <div className={styles.group}>
         <div className={styles.title}>Expect</div>
+        <p className={styles.hint}>
+          Runs after every Send. A failed check turns the response red. JSON paths use dots and [n],
+          like data.items[0].id.
+        </p>
         {checks.map((line, i) => {
           const fields = parseCheckLine(line);
           const update = (patch: Partial<CheckFields>) => {
@@ -125,6 +129,9 @@ export function ChecksSection({ request, onChange }: ChecksSectionProps) {
 
       <div className={styles.group}>
         <div className={styles.title}>Capture</div>
+        <p className={styles.hint}>
+          Saves a value from the response as a variable. Later requests use it as {"{{name}}"}.
+        </p>
         {captures.map((line, i) => {
           const fields = parseCaptureLine(line);
           const update = (patch: Partial<CaptureFields>) => {
