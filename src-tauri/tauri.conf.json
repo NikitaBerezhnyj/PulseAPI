@@ -30,7 +30,8 @@
       {
         "title": "PulseAPI",
         "width": 800,
-        "height": 600
+        "height": 600,
+        "backgroundColor": "#0d0e14"
       }
     ]
   }
