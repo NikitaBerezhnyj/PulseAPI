@@ -170,7 +170,7 @@ Every task here starts by loading the `impeccable` skill (and `antialgorithm` fo
   - Do: restyle `Sidebar`, `RequestList`/`GroupItem`/`RequestItem`, `RequestEditor`, `RequestConfigPanel`, editors, `VariableInput`, `KeyValueEditor`, `DropdownButton` per DESIGN.md. Method as mono text with restrained tint, one accent for Send and active item, real focus rings (remove `outline: none` without replacement), hover/active/disabled states, drag-and-drop ghosts. Replace the empty states with designed ones. Use impeccable's critique/polish on the result.
   - Done when: build passes; no hard-coded colours outside tokens (grep the CSS).
   - Check: `npm run build`
-- [ ] style: response panel and load test results
+- [x] style: response panel and load test results
   - Do: restyle the response panel and tabs, status strip, Checks list, CodeMirror theme (replace one-dark with a theme made from the tokens), and `LoadTestResponseView` (a proper results layout: key numbers, percentile row, status code bars, errors). Reconsider the panel placement (side-by-side option or a toggle between bottom and right) if DESIGN.md calls for it.
   - Done when: build passes.
   - Check: `npm run build`

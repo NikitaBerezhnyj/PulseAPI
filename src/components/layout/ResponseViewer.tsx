@@ -21,21 +21,20 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
     defaultSize: 250
   });
 
+  const resizer = (
+    <div
+      className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
+      onMouseDown={handleMouseDown}
+    />
+  );
+
   if (!response) {
     return (
       <div className={styles.panel} style={{ height }}>
-        <div
-          className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
-          onMouseDown={handleMouseDown}
-        />
-        <div className={styles.content}>
-          <div className={styles.header}>
-            <h3>Response</h3>
-          </div>
-          <div className={styles.body}>
-            <p>No response yet. Please send a request.</p>
-          </div>
-        </div>
+        {resizer}
+        <p className={styles.empty}>
+          Send the request to see its response. <kbd>Ctrl+Enter</kbd>
+        </p>
       </div>
     );
   }
@@ -43,80 +42,62 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
   if (response.type === "error") {
     return (
       <div className={styles.panel} style={{ height }}>
-        <div
-          className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
-          onMouseDown={handleMouseDown}
-        />
-        <div className={styles.content}>
-          <div className={styles.header}>
-            <h3>Request failed</h3>
-          </div>
-          <div className={`${styles.body} ${styles.errorBody}`}>
-            <pre>{response.message}</pre>
-          </div>
+        {resizer}
+        <div className={styles.error}>
+          <strong>Request failed</strong>
+          <pre>{response.message}</pre>
         </div>
       </div>
     );
   }
 
-  const contentType =
-    response.type === "http"
-      ? response.data.headers.find(([k]) => k.toLowerCase() === "content-type")?.[1]
-      : undefined;
-
-  const statusClass =
-    response.type === "http" ? (styles[`status${Math.floor(response.data.status / 100)}xx`] ?? styles.statusOther) : "";
+  const strip =
+    response.type === "http" ? (
+      <HttpStrip response={response} />
+    ) : (
+      <>
+        <span className={styles.status}>{response.running ? "Running…" : "Completed"}</span>
+        <span title={`${response.data.totalDurationMs.toFixed(2)} ms`}>
+          {formatDuration(response.data.totalDurationMs)}
+        </span>
+      </>
+    );
 
   return (
     <div className={styles.panel} style={{ height }}>
-      <div
-        className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
-        onMouseDown={handleMouseDown}
-      />
-
-      <div className={styles.content}>
-        <div className={styles.header}>
-          <h3>{response.type === "http" ? "Response" : "Load Test Results"}</h3>
-
-          <div className={styles.meta}>
-            {response.type === "http" && (
-              <>
-                <span className={`${styles.status} ${statusClass}`}>{response.data.status}</span>
-
-                <span className={styles.time}>{formatDuration(response.data.time_ms)}</span>
-
-                <span className={styles.time}>{formatSize(response.data.size)}</span>
-
-                {contentType && <span className={styles.type}>{contentType}</span>}
-              </>
-            )}
-
-            {response.type === "load-test" && (
-              <>
-                <span className={styles.status}>
-                  {response.running ? "Running..." : "Completed"}
-                </span>
-                <span
-                  className={styles.time}
-                  title={`${response.data.totalDurationMs.toFixed(2)} ms`}
-                >
-                  {formatDuration(response.data.totalDurationMs)}
-                </span>
-              </>
-            )}
-          </div>
-        </div>
-
-        {response.type === "http" ? (
-          <HttpResponseView data={response.data} report={response.report} />
-        ) : (
-          <LoadTestResponseView
-            data={response.data}
-            progress={response.progress}
-            running={response.running}
-          />
-        )}
-      </div>
+      {resizer}
+      <div className={styles.strip}>{strip}</div>
+      {response.type === "http" ? (
+        <HttpResponseView data={response.data} report={response.report} />
+      ) : (
+        <LoadTestResponseView
+          data={response.data}
+          progress={response.progress}
+          running={response.running}
+        />
+      )}
     </div>
+  );
+}
+
+function HttpStrip({ response }: { response: Extract<ResponseData, { type: "http" }> }) {
+  const { data, report } = response;
+  const contentType = data.headers.find(([k]) => k.toLowerCase() === "content-type")?.[1];
+  const statusClass = styles[`status${Math.floor(data.status / 100)}xx`] ?? "";
+  const checks = report?.checks ?? [];
+  const passed = checks.filter(c => c.passed).length;
+
+  return (
+    <>
+      <span className={`${styles.status} ${statusClass}`}>{data.status}</span>
+      <span>{formatDuration(data.time_ms)}</span>
+      <span>{formatSize(data.size)}</span>
+      {checks.length > 0 && (
+        <span className={passed === checks.length ? styles.passed : styles.failed}>
+          {passed}/{checks.length} passed
+        </span>
+      )}
+      {contentType && <span className={styles.type}>{contentType}</span>}
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Check, X } from "lucide-react";
 import { json } from "@codemirror/lang-json";
 import { xml } from "@codemirror/lang-xml";
 import { EditorView } from "@codemirror/view";
@@ -14,7 +15,6 @@ interface Props {
 
 type Tab = "body" | "headers" | "checks";
 
-const TAB_LABELS: Record<Tab, string> = { body: "Body", headers: "Headers", checks: "Checks" };
 
 const WRAP = EditorView.lineWrapping;
 
@@ -58,6 +58,13 @@ export function HttpResponseView({ data, report }: Props) {
   };
 
   const tabs: Tab[] = hasChecks ? ["body", "headers", "checks"] : ["body", "headers"];
+  const failedChecks = report?.checks.filter(c => !c.passed).length ?? 0;
+  const counts: Record<Tab, number | null> = {
+    body: null,
+    headers: data.headers.length,
+    checks: report?.checks.length ?? null
+  };
+  const labels: Record<Tab, string> = { body: "Body", headers: "Headers", checks: "Checks" };
 
   return (
     <div className={styles.view}>
@@ -69,7 +76,12 @@ export function HttpResponseView({ data, report }: Props) {
             className={`${styles.tab} ${activeTab === t ? styles.active : ""}`}
             onClick={() => setTab(t)}
           >
-            {TAB_LABELS[t]}
+            {labels[t]}
+            {counts[t] !== null && (
+              <span className={`${styles.count} ${t === "checks" && failedChecks ? styles.failed : ""}`}>
+                {counts[t]}
+              </span>
+            )}
           </button>
         ))}
         {activeTab === "body" && !data.is_binary && (
@@ -99,7 +111,14 @@ export function HttpResponseView({ data, report }: Props) {
           ))}
 
         {activeTab === "headers" && (
-          <pre className={styles.pre}>{data.headers.map(([k, v]) => `${k}: ${v}`).join("\n")}</pre>
+          <dl className={styles.headers}>
+            {data.headers.map(([k, v], i) => (
+              <div key={i} className={styles.headerRow}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
         )}
 
         {activeTab === "checks" && report && <ChecksTab report={report} />}
@@ -109,16 +128,17 @@ export function HttpResponseView({ data, report }: Props) {
 }
 
 export function ChecksTab({ report }: { report: IRunReport }) {
+  const checks = [...report.checks].sort((a, b) => Number(a.passed) - Number(b.passed));
   return (
     <div className={styles.checks}>
       {report.unresolved.length > 0 && (
         <p className={styles.warning}>Unresolved variables: {report.unresolved.join(", ")}</p>
       )}
-      {report.checks.map((c, i) => (
+      {checks.map((c, i) => (
         <div key={i} className={`${styles.check} ${c.passed ? styles.pass : styles.fail}`}>
-          <span className={styles.mark}>{c.passed ? "PASS" : "FAIL"}</span>
-          <span>{c.message}</span>
-          {c.actual !== null && <span className={styles.actual}>actual: {c.actual}</span>}
+          {c.passed ? <Check size={14} /> : <X size={14} />}
+          <span className={styles.message}>{c.message}</span>
+          {c.actual !== null && <span className={styles.actual}>{c.actual}</span>}
         </div>
       ))}
       {report.captured.length > 0 && (
@@ -126,7 +146,7 @@ export function ChecksTab({ report }: { report: IRunReport }) {
           <h4>Captured</h4>
           {report.captured.map(([name, value]) => (
             <div key={name} className={styles.check}>
-              <span className={styles.mark}>{name}</span>
+              <span className={styles.message}>{name}</span>
               <span className={styles.actual}>{value}</span>
             </div>
           ))}

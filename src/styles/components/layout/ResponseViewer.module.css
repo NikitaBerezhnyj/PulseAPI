@@ -7,7 +7,7 @@
     display: flex;
     flex-direction: column;
 
-    background: var(--color-surface);
+    background: var(--color-bg);
     border-top: 1px solid var(--color-border);
 
     z-index: var(--z-dropdown);
@@ -15,7 +15,7 @@
 
 .resizer {
     position: absolute;
-    top: 0;
+    top: -2px;
     left: 0;
     right: 0;
 
@@ -25,141 +25,86 @@
     background: transparent;
     z-index: var(--z-dropdown);
 
-    transition: background var(--transition-normal);
+    transition: background var(--transition-fast);
 }
 
-.resizer:hover {
-    background: var(--color-accent);
-    opacity: 0.5;
-}
-
+.resizer:hover,
 .resizer.resizing {
-    background: var(--color-accent);
-    opacity: 0.8;
+    background: color-mix(in srgb, var(--color-accent) 60%, transparent);
 }
 
-.header {
+.strip {
+    display: flex;
     flex: 0 0 auto;
-    padding: var(--space-lg) var(--space-xl);
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-surface-alt);
-}
-
-.header h3 {
-    margin: 0;
-
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-md);
-    color: var(--color-text);
-}
-
-.titleRow {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-}
+    gap: var(--space-xl);
+    min-width: 0;
+    height: 32px;
+    padding: 0 var(--space-xl);
 
-.headerActions {
-    display: flex;
-    gap: var(--space-md);
-}
-
-.iconButton {
-    background: transparent;
-    border: none;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-md);
-    cursor: pointer;
-    padding: var(--space-xs);
-    border-radius: var(--radius-sm);
-    transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.iconButton:hover {
-    background: var(--color-surface);
-    color: var(--color-text);
-}
-
-.collapsed .content {
-    display: none;
-}
-
-.meta {
-    display: flex;
-    gap: var(--space-lg);
-
-    margin-top: var(--space-sm);
-
+    font-family: var(--font-family-mono);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .status {
     font-weight: var(--font-weight-lg);
+    color: var(--color-text);
 }
 
-.status2xx {
+.status2xx,
+.passed {
     color: var(--color-success);
 }
 
-.status3xx {
-    color: var(--color-accent);
-}
-
+.status3xx,
 .status4xx {
     color: var(--color-warning);
 }
 
-.status5xx {
+.status5xx,
+.failed {
     color: var(--color-error);
 }
 
-.statusOther {
-    color: var(--color-text-muted);
-}
-
-.time {
-    color: var(--color-text-muted);
-}
-
 .type {
-    color: var(--color-accent);
-}
-
-.content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+    min-width: 0;
     overflow: hidden;
-
-    padding-top: var(--space-sm);
+    text-overflow: ellipsis;
 }
 
-.body {
-    flex: 1 1 auto;
-    overflow: auto;
-
+.empty {
     padding: var(--space-xl);
     color: var(--color-text-muted);
 }
 
-.empty {
-    height: 100%;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: var(--font-size-md);
-    color: var(--color-text-disabled);
+.empty kbd {
+    margin-left: var(--space-sm);
+    padding: 1px var(--space-sm);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xs);
 }
-.errorBody {
+
+.error {
+    overflow: auto;
+    padding: var(--space-xl);
     color: var(--color-error);
 }
 
-.errorBody pre {
+.error strong {
+    display: block;
+    margin-bottom: var(--space-md);
+}
+
+.error pre {
     margin: 0;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-md);
     white-space: pre-wrap;
     word-break: break-word;
-    font-family: inherit;
 }
