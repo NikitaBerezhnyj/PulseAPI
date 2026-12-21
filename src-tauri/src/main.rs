@@ -52,6 +52,8 @@ fn main() {
             api::handlers::execute_load_test,
             api::handlers::cancel_load_test,
             api::handlers::restore_recent_file,
+            api::handlers::check_file_changed,
+            api::handlers::reload_file,
             api::handlers::clear_recent_file,
             api::handlers::get_recent_files,
             api::handlers::remove_recent_file,

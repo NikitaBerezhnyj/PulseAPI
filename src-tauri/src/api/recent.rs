@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 const RECENT_FILE_NAME: &str = "recent.json";
 const MAX_RECENT: usize = 8;
@@ -26,6 +27,14 @@ fn migrate(data: RecentData) -> Vec<String> {
         (true, Some(path)) => vec![path],
         _ => data.paths,
     }
+}
+
+pub fn read_mtime(path: &str) -> Option<SystemTime> {
+    fs::metadata(path).and_then(|m| m.modified()).ok()
+}
+
+pub fn mtime_changed(stored: Option<SystemTime>, current: Option<SystemTime>) -> bool {
+    stored != current
 }
 
 fn push_path(list: &mut Vec<String>, path: &str) {
@@ -108,6 +117,17 @@ mod tests {
 
     fn strs(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn mtime_changed_compares_stored_and_current() {
+        let t = SystemTime::UNIX_EPOCH;
+        let later = t + std::time::Duration::from_secs(1);
+        assert!(!mtime_changed(Some(t), Some(t)));
+        assert!(mtime_changed(Some(t), Some(later)));
+        assert!(mtime_changed(Some(t), None));
+        assert!(mtime_changed(None, Some(t)));
+        assert!(!mtime_changed(None, None));
     }
 
     #[test]

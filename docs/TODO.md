@@ -101,7 +101,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: `api/recent.rs` stores up to 8 recent paths (most recent first, deduplicated, backwards-compatible with the old single `last_path` JSON). Commands: `get_recent_files() -> Vec<{path, exists}>`, `remove_recent_file(path)`, `create_http_file(path)` (creates an empty file if absent, loads it, adds to recent). Keep `restore_recent_file` and `clear_recent_file` behaviour (restore opens the newest existing). Put the pure list logic (push, dedupe, cap, migrate) in a function with unit tests (module `recent`).
   - Done when: recent tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml recent`
-- [ ] feat: detect external file changes
+- [x] feat: detect external file changes
   - Do: store the file mtime in `AppState` at load and after every save; command `check_file_changed() -> bool` (true when mtime differs); command `reload_file()` re-parses the file from disk keeping the path, and variables/environment selection. Autosave must not report its own write as external. Unit-test the comparison helper (module `recent` or `watch`).
   - Done when: it builds and the helper test passes.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml recent`
