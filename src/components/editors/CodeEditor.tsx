@@ -4,47 +4,42 @@ import { tags as t } from "@lezer/highlight";
 import { createTheme } from "@uiw/codemirror-themes";
 import styles from "../../styles/components/editors/CodeEditor.module.css";
 
-// Тема побудована на CSS змінних проєкту
+const selection = "color-mix(in srgb, var(--color-accent) 30%, transparent)";
+
 const appTheme = createTheme({
   theme: "dark",
   settings: {
-    background: "var(--color-surface)",
+    background: "var(--color-bg)",
     foreground: "var(--color-text)",
     caret: "var(--color-accent)",
-    selection: "rgba(79, 140, 255, 0.2)",
-    selectionMatch: "rgba(79, 140, 255, 0.12)",
-    lineHighlight: "rgba(255,255,255,0.03)",
-    gutterBackground: "var(--color-surface)",
+    selection,
+    selectionMatch: "var(--color-surface-alt)",
+    lineHighlight: "color-mix(in srgb, var(--color-text) 4%, transparent)",
+    gutterBackground: "var(--color-bg)",
     gutterForeground: "var(--color-text-disabled)",
     gutterBorder: "transparent",
     gutterActiveForeground: "var(--color-text-muted)"
   },
   styles: [
-    { tag: t.comment, color: "#5f6678", fontStyle: "italic" },
-    { tag: t.string, color: "#3fb950" },
-    { tag: t.number, color: "#d29922" },
-    { tag: t.bool, color: "#4f8cff" },
-    { tag: t.null, color: "#f85149" },
-    { tag: t.propertyName, color: "#9aa1b2" },
-    { tag: t.keyword, color: "#4f8cff" },
-    { tag: t.punctuation, color: "#5f6678" },
-    { tag: t.angleBracket, color: "#5f6678" },
-    { tag: t.tagName, color: "#4f8cff" },
-    { tag: t.attributeName, color: "#9aa1b2" },
-    { tag: t.attributeValue, color: "#3fb950" }
+    { tag: t.comment, color: "var(--color-text-muted)", fontStyle: "italic" },
+    { tag: t.string, color: "var(--color-success)" },
+    { tag: [t.number, t.bool, t.null], color: "var(--color-warning)" },
+    { tag: [t.propertyName, t.tagName], color: "var(--color-text)" },
+    { tag: t.keyword, color: "var(--color-text)", fontWeight: "var(--font-weight-lg)" },
+    { tag: t.attributeName, color: "var(--color-text-muted)" },
+    { tag: t.attributeValue, color: "var(--color-success)" },
+    { tag: [t.punctuation, t.angleBracket], color: "var(--color-text-muted)" }
   ]
 });
 
-// Кастомне розширення для шрифту і базових стилів
 const fontExtension = EditorView.theme({
   "&": {
     fontSize: "var(--font-size-md)",
-    fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
     height: "100%"
   },
   ".cm-scroller": {
     overflow: "auto",
-    fontFamily: "inherit",
+    fontFamily: "var(--font-family-mono)",
     lineHeight: "1.6"
   },
   ".cm-content": {
@@ -64,12 +59,15 @@ const fontExtension = EditorView.theme({
   ".cm-cursor": {
     borderLeftColor: "var(--color-accent)"
   },
-  // Прибираємо дефолтний border від CodeMirror
+  // the wrapper draws the focus ring in place of these
   "&.cm-focused": {
     outline: "none"
   },
+  ".cm-content:focus-visible": {
+    outline: "none"
+  },
   ".cm-selectionBackground, ::selection": {
-    backgroundColor: "rgba(79, 140, 255, 0.2) !important"
+    backgroundColor: `${selection} !important`
   }
 });
 
