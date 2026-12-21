@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { CollapsibleSection } from "../common/CollapsibleSection";
+import { useState, type KeyboardEvent } from "react";
 import { HeadersSection } from "./HeadersSection";
 import { BodySection } from "./BodySection";
 import { AuthSection } from "./AuthSection";
@@ -14,53 +13,76 @@ interface RequestConfigPanelProps {
   onChange: (request: IHttpRequest) => void;
 }
 
-export function RequestConfigPanel({ request, variables, onChange }: RequestConfigPanelProps) {
-  const enabledHeadersCount = useMemo(() => {
-    const headers = request.request.headers;
-    if (!headers) return 0;
-    return Object.keys(headers).filter(key => {
-      const value = headers[key];
-      return key.trim() !== "" && value !== undefined && value !== null && value !== "";
-    }).length;
-  }, [request.request.headers]);
+const TABS = ["Params", "Headers", "Auth", "Body", "Checks"] as const;
 
-  const paramsCount = useMemo(() => {
-    try {
-      const url = request.request.url;
-      const questionMark = url.indexOf("?");
-      if (questionMark === -1) return 0;
-      const queryString = url.slice(questionMark + 1);
-      if (!queryString) return 0;
-      return queryString.split("&").filter(pair => {
-        const [key] = pair.split("=");
-        return key.trim() !== "";
-      }).length;
-    } catch {
-      return 0;
-    }
-  }, [request.request.url]);
+type Tab = (typeof TABS)[number];
+
+export function RequestConfigPanel({ request, variables, onChange }: RequestConfigPanelProps) {
+  const [tab, setTab] = useState<Tab>("Params");
+
+  const query = request.request.url.split("?")[1] ?? "";
+  const counts: Partial<Record<Tab, number>> = {
+    Params: query.split("&").filter(pair => pair.split("=")[0].trim() !== "").length,
+    Headers: Object.entries(request.request.headers ?? {}).filter(
+      ([key, value]) => key.trim() !== "" && value
+    ).length,
+    Checks: request.checks.length + request.captures.length
+  };
+
+  const handleArrows = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step) return;
+    const next = TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length];
+    setTab(next);
+    e.currentTarget.querySelector<HTMLElement>(`#tab-${next}`)?.focus();
+  };
+
+  const panel = (name: Tab) => ({
+    role: "tabpanel",
+    "aria-labelledby": `tab-${name}`,
+    className: styles.content,
+    hidden: tab !== name
+  });
 
   return (
     <div className={styles.panel}>
-      <CollapsibleSection title="Params" badge={paramsCount} defaultOpen={true}>
+      <div className={styles.tabs} role="tablist" onKeyDown={handleArrows}>
+        {TABS.map(name => (
+          <button
+            key={name}
+            id={`tab-${name}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === name}
+            tabIndex={tab === name ? 0 : -1}
+            className={styles.tab}
+            onClick={() => setTab(name)}
+          >
+            {name}
+            {!!counts[name] && <span className={styles.count}>{counts[name]}</span>}
+          </button>
+        ))}
+      </div>
+      {/* Params, Headers and Body stay mounted: they hold disabled rows and unused body drafts */}
+      <div {...panel("Params")}>
         <ParamsSection request={request} variables={variables} onChange={onChange} />
-      </CollapsibleSection>
-      <CollapsibleSection title="Headers" badge={enabledHeadersCount} defaultOpen={true}>
+      </div>
+      <div {...panel("Headers")}>
         <HeadersSection request={request} variables={variables} onChange={onChange} />
-      </CollapsibleSection>
-      <CollapsibleSection title="Auth" defaultOpen={false}>
-        <AuthSection request={request} variables={variables} onChange={onChange} />
-      </CollapsibleSection>
-      <CollapsibleSection
-        title="Checks"
-        badge={request.checks.length + request.captures.length}
-        defaultOpen={false}
-      >
-        <ChecksSection request={request} onChange={onChange} />
-      </CollapsibleSection>
-      <CollapsibleSection title="Body" defaultOpen={true} grow={true}>
+      </div>
+      <div {...panel("Body")}>
         <BodySection request={request} variables={variables} onChange={onChange} />
-      </CollapsibleSection>
+      </div>
+      {tab === "Auth" && (
+        <div {...panel("Auth")}>
+          <AuthSection request={request} variables={variables} onChange={onChange} />
+        </div>
+      )}
+      {tab === "Checks" && (
+        <div {...panel("Checks")}>
+          <ChecksSection request={request} onChange={onChange} />
+        </div>
+      )}
     </div>
   );
 }
