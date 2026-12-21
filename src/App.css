@@ -2,6 +2,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-variant-ligatures: none;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-hover) transparent;
 }
