@@ -1,113 +1,156 @@
 .container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
     height: 100vh;
-
+    overflow-y: auto;
     background: var(--color-bg);
-    font-family: var(--font-family);
 }
 
 .content {
-    text-align: center;
-    padding: calc(var(--space-xxl) * 2);
+    max-width: 640px;
+    padding: var(--space-xxxl);
+}
 
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-
-    min-width: 400px;
-    border: 1px solid var(--color-border);
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-xl);
+    margin-bottom: var(--space-xxl);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .title {
     display: flex;
-    text-align: center;
     align-items: center;
-    justify-content: center;
     gap: var(--space-md);
     font-size: var(--font-size-xxxl);
     font-weight: var(--font-weight-xl);
-    line-height: var(--line-height);
+    line-height: 1.1;
+}
 
-    margin: 0 0 var(--space-md) 0;
-    color: var(--color-text);
+.logo {
+    color: var(--color-accent);
 }
 
 .actions {
     display: flex;
-    justify-content: center;
     gap: var(--space-md);
 }
 
-.hint {
+.heading {
+    margin-bottom: var(--space-md);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-md);
     color: var(--color-text-muted);
-    margin: var(--space-lg) 0;
 }
 
 .recentList {
     list-style: none;
-    margin: 0;
-    padding: 0;
-    text-align: left;
-    max-width: 480px;
 }
 
 .recentItem {
     display: flex;
     align-items: center;
     gap: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .recentPath {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    height: auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: left;
+    padding: var(--space-md);
     background: none;
     border: none;
-    color: var(--color-text);
-    cursor: pointer;
-    padding: var(--space-sm);
+    text-align: left;
 }
 
-.recentPath:disabled {
+.recentPath:hover:not(:disabled) {
+    background: var(--color-surface-alt);
+}
+
+.fileName {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-md);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-lg);
+    color: var(--color-text);
+}
+
+.recentPath:hover:not(:disabled) .fileName {
+    color: var(--color-accent);
+}
+
+.recentPath:disabled .fileName {
     color: var(--color-text-muted);
-    text-decoration: line-through;
-    cursor: default;
+}
+
+.folder {
+    max-width: 100%;
+    overflow: hidden;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.missing {
+    font-family: var(--font-family);
+    font-size: var(--font-size-sm);
+    color: var(--color-warning);
 }
 
 .removeButton {
-    background: none;
-    border: none;
+    opacity: 0;
+}
+
+.recentItem:hover .removeButton,
+.recentItem:focus-within .removeButton {
+    opacity: 1;
+}
+
+.lead {
+    margin-bottom: var(--space-lg);
     color: var(--color-text-muted);
-    cursor: pointer;
 }
 
-.openButton {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+.lead code {
+    font-family: var(--font-family-mono);
+    color: var(--color-text);
+}
 
-    border: none;
-    padding: var(--space-lg) var(--space-xxl);
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-
+.sample {
+    padding: var(--space-lg);
+    overflow-x: auto;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-md);
+    line-height: 1.6;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    cursor: pointer;
-
-    transition: background-color 0.15s ease, box-shadow 0.15s ease,
-        transform 0.1s ease;
 }
 
-.openButton:hover {
-    background: var(--color-accent-hover);
-    box-shadow: var(--shadow-md);
+.container[data-dragging] {
+    outline: 2px dashed var(--color-accent);
+    outline-offset: -8px;
 }
 
-.openButton:active {
-    background: var(--color-accent-active);
-    transform: translateY(1px);
+.dropHint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-lg);
+    color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+    pointer-events: none;
 }

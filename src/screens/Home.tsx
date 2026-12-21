@@ -16,10 +16,21 @@ interface HomeProps {
   onFileLoaded: (path: string) => void;
 }
 
+const SAMPLE = `GET https://api.example.com/users
+Authorization: Bearer {{token}}
+
+# expect: status == 200`;
+
+const splitPath = (path: string) => {
+  const cut = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
+  return { name: path.slice(cut + 1), folder: path.slice(0, Math.max(cut, 0)) };
+};
+
 const HTTP_FILTERS = [{ name: "HTTP files", extensions: ["http"] }];
 
 function Home({ onFileLoaded }: HomeProps) {
   const [recent, setRecent] = useState<RecentFile[]>([]);
+  const [dragging, setDragging] = useState(false);
 
   const refreshRecent = useCallback(() => {
     getRecentFiles()
@@ -46,7 +57,9 @@ function Home({ onFileLoaded }: HomeProps) {
 
   useEffect(() => {
     const unlisten = getCurrentWebview().onDragDropEvent(event => {
-      if (event.payload.type !== "drop") return;
+      const { type } = event.payload;
+      setDragging(type === "enter" || type === "over");
+      if (type !== "drop") return;
       const file = event.payload.paths.find(p => p.toLowerCase().endsWith(".http"));
       if (file) openPath(file);
     });
@@ -78,46 +91,67 @@ function Home({ onFileLoaded }: HomeProps) {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-dragging={dragging || undefined}>
       <div className={styles.content}>
-        <div className={styles.title}>
-          <HeartPulse size={32} />
-          <h1>PulseAPI</h1>
-        </div>
-        <div className={styles.actions}>
-          <button className={styles.openButton} onClick={handleOpenFile}>
-            Open .http file
-          </button>
-          <button className={styles.openButton} onClick={handleNewFile}>
-            New file
-          </button>
-        </div>
-        <p className={styles.hint}>or drop a .http file here</p>
-        {recent.length > 0 && (
-          <ul className={styles.recentList}>
-            {recent.map(file => (
-              <li key={file.path} className={styles.recentItem}>
-                <button
-                  className={styles.recentPath}
-                  disabled={!file.exists}
-                  title={file.path}
-                  onClick={() => openPath(file.path)}
-                >
-                  {file.path}
-                  {!file.exists && " (missing)"}
-                </button>
-                <button
-                  className={styles.removeButton}
-                  title="Remove from recent"
-                  onClick={() => handleRemove(file.path)}
-                >
-                  <X size={14} />
-                </button>
-              </li>
-            ))}
-          </ul>
+        <header className={styles.header}>
+          <h1 className={styles.title}>
+            <HeartPulse size={28} className={styles.logo} />
+            PulseAPI
+          </h1>
+          <div className={styles.actions}>
+            <button data-variant="primary" onClick={handleOpenFile}>
+              Open file
+            </button>
+            <button onClick={handleNewFile}>New file</button>
+          </div>
+        </header>
+        {recent.length > 0 ? (
+          <section aria-labelledby="recent-heading">
+            <h2 id="recent-heading" className={styles.heading}>
+              Recent
+            </h2>
+            <ul className={styles.recentList}>
+              {recent.map(file => {
+                const { name, folder } = splitPath(file.path);
+                return (
+                  <li key={file.path} className={styles.recentItem}>
+                    <button
+                      className={styles.recentPath}
+                      disabled={!file.exists}
+                      title={file.path}
+                      onClick={() => openPath(file.path)}
+                    >
+                      <span className={styles.fileName}>
+                        {name}
+                        {!file.exists && <span className={styles.missing}>missing</span>}
+                      </span>
+                      <span className={styles.folder}>{folder}</span>
+                    </button>
+                    <button
+                      data-variant="icon"
+                      className={styles.removeButton}
+                      title="Remove from recent"
+                      aria-label={`Remove ${name} from recent`}
+                      onClick={() => handleRemove(file.path)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : (
+          <section>
+            <p className={styles.lead}>
+              Requests live in a plain <code>.http</code> file that you keep in Git. Open one, or
+              start a new file:
+            </p>
+            <pre className={styles.sample}>{SAMPLE}</pre>
+          </section>
         )}
       </div>
+      {dragging && <div className={styles.dropHint}>Drop to open</div>}
     </div>
   );
 }
