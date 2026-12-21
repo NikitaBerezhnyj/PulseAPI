@@ -8,7 +8,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: add `indexmap` (with serde feature) and use it for `HttpFile.variables` and `HttpRequest.headers` so parse then save keeps order. Remove `to_uppercase()` on group names in `to_http_string`. Keep serialized JSON shapes for the UI unchanged (objects). Add `#[cfg(test)] mod parser` tests in `src-tauri/src/parser/http_file.rs` covering parse → `to_http_string` → parse round-trip with variables, a named group, ungrouped requests, multiple headers and a body, asserting order and names are identical. Use `test.http` content as one fixture string inside the test (do not read the file).
   - Done when: round-trip tests pass and a saved file differs from the input only in whitespace normalisation.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`
-- [ ] fix: preserve blank lines in bodies and comments in requests
+- [x] fix: preserve blank lines in bodies and comments in requests
   - Do: in `parse_single_request` keep blank lines that occur inside a body (only trailing blanks trimmed). Lines starting with `#` (not `###`) or `//` before or inside the header block of a request are comments: store them in a new `comments: Vec<String>` on `NamedRequest` and write them back before the request line; they must not become headers or body. A body line containing `:` when no headers precede must stay body once a blank line separated it. Add parser tests for each case.
   - Done when: a request with a multi-paragraph body and two comment lines survives a round-trip unchanged.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`

@@ -190,6 +190,7 @@ pub fn create_request(
         group.requests.push(NamedRequest {
             id: request_id,
             name,
+            comments: Vec::new(),
             request,
         });
     }

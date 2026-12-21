@@ -3,6 +3,7 @@ export type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE" | "OPTIONS"
 export interface IHttpRequest {
   id: string;
   name: string;
+  comments?: string[];
   request: {
     method: HttpMethod;
     url: string;

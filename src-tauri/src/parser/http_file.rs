@@ -21,6 +21,7 @@ pub struct RequestGroup {
 pub struct NamedRequest {
     pub id: Uuid,
     pub name: String,
+    pub comments: Vec<String>,
     pub request: HttpRequest,
 }
 
@@ -106,10 +107,11 @@ impl HttpFile {
                 let request_name = line.trim_start_matches('#').trim().to_string();
                 i += 1;
 
-                if let Some(request) = Self::parse_single_request(&lines, &mut i) {
+                if let Some((request, comments)) = Self::parse_single_request(&lines, &mut i) {
                     let named = NamedRequest {
                         id: Uuid::new_v4(),
                         name: request_name,
+                        comments,
                         request,
                     };
 
@@ -136,7 +138,22 @@ impl HttpFile {
         HttpFile { variables, groups }
     }
 
-    fn parse_single_request(lines: &[&str], i: &mut usize) -> Option<HttpRequest> {
+    fn is_comment(line: &str) -> bool {
+        let line = line.trim();
+        (line.starts_with('#') && !line.starts_with("###")) || line.starts_with("//")
+    }
+
+    fn parse_single_request(
+        lines: &[&str],
+        i: &mut usize,
+    ) -> Option<(HttpRequest, Vec<String>)> {
+        let mut comments = Vec::new();
+        while *i < lines.len() && (lines[*i].trim().is_empty() || Self::is_comment(lines[*i])) {
+            if !lines[*i].trim().is_empty() {
+                comments.push(lines[*i].trim().to_string());
+            }
+            *i += 1;
+        }
         if *i >= lines.len() {
             return None;
         }
@@ -144,7 +161,7 @@ impl HttpFile {
         let method: String;
         let url: String;
         let mut headers = IndexMap::new();
-        let mut body_lines = Vec::new();
+        let mut body_lines: Vec<&str> = Vec::new();
         let mut in_body = false;
 
         let first_line = lines[*i].trim();
@@ -166,21 +183,16 @@ impl HttpFile {
                 break;
             }
 
-            if line.trim().is_empty() {
-                if !in_body && !headers.is_empty() {
-                    in_body = true;
-                }
-                *i += 1;
-                continue;
-            }
-
             if in_body {
-                body_lines.push(line);
-            } else if line.contains(':') {
-                let parts: Vec<&str> = line.splitn(2, ':').collect();
-                if parts.len() == 2 {
-                    headers.insert(parts[0].trim().to_string(), parts[1].trim().to_string());
+                if !(body_lines.is_empty() && line.trim().is_empty()) {
+                    body_lines.push(line);
                 }
+            } else if line.trim().is_empty() {
+                in_body = true;
+            } else if Self::is_comment(line) {
+                comments.push(line.trim().to_string());
+            } else if let Some((key, value)) = line.split_once(':') {
+                headers.insert(key.trim().to_string(), value.trim().to_string());
             } else {
                 in_body = true;
                 body_lines.push(line);
@@ -189,19 +201,26 @@ impl HttpFile {
             *i += 1;
         }
 
+        while body_lines.last().is_some_and(|l| l.trim().is_empty()) {
+            body_lines.pop();
+        }
+
         let body = if body_lines.is_empty() {
             None
         } else {
-            Some(body_lines.join("\n").trim().to_string())
+            Some(body_lines.join("\n"))
         };
 
-        Some(HttpRequest {
-            method,
-            url,
-            headers,
-            body,
-            ..Default::default()
-        })
+        Some((
+            HttpRequest {
+                method,
+                url,
+                headers,
+                body,
+                ..Default::default()
+            },
+            comments,
+        ))
     }
 
     pub fn replace_variables(&self, text: &str) -> String {
@@ -252,6 +271,10 @@ impl HttpFile {
 
             for named_req in &group.requests {
                 result.push_str(&format!("### {}\n", named_req.name));
+                for comment in &named_req.comments {
+                    result.push_str(comment);
+                    result.push('\n');
+                }
                 result.push_str(&format!(
                     "{} {}\n",
                     named_req.request.method, named_req.request.url
@@ -382,5 +405,56 @@ X-Trace: on
         let saved = HttpFile::parse(FIXTURE).to_http_string();
         let squash = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
         assert_eq!(squash(&saved), squash(FIXTURE));
+    }
+
+    const COMMENTED: &str = "### Note\n# first comment\n// second comment\nPOST https://x.test/a\nContent-Type: text/plain\n\nfirst paragraph\n\nsecond: paragraph\n\n\nthird\n\n";
+
+    #[test]
+    fn body_keeps_inner_blank_lines() {
+        let file = HttpFile::parse(COMMENTED);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(
+            req.request.body.as_deref(),
+            Some("first paragraph\n\nsecond: paragraph\n\n\nthird")
+        );
+    }
+
+    #[test]
+    fn comments_are_stored_not_headers_or_body() {
+        let file = HttpFile::parse(COMMENTED);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.comments, ["# first comment", "// second comment"]);
+        assert_eq!(req.request.headers.len(), 1);
+    }
+
+    #[test]
+    fn comment_inside_header_block_is_a_comment() {
+        let file = HttpFile::parse("### A\nGET https://x.test\nA: 1\n# mid\nB: 2\n");
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.comments, ["# mid"]);
+        let keys: Vec<_> = req.request.headers.keys().map(String::as_str).collect();
+        assert_eq!(keys, ["A", "B"]);
+        assert_eq!(req.request.body, None);
+    }
+
+    #[test]
+    fn colon_line_after_blank_without_headers_is_body() {
+        let file = HttpFile::parse("### A\nPOST https://x.test\n\nkey: value\n");
+        let req = &file.groups[0].requests[0];
+        assert!(req.request.headers.is_empty());
+        assert_eq!(req.request.body.as_deref(), Some("key: value"));
+    }
+
+    #[test]
+    fn hash_line_inside_body_stays_body() {
+        let file = HttpFile::parse("### A\nPOST https://x.test\n\n# not a comment\n");
+        let req = &file.groups[0].requests[0];
+        assert!(req.comments.is_empty());
+        assert_eq!(req.request.body.as_deref(), Some("# not a comment"));
+    }
+
+    #[test]
+    fn commented_multi_paragraph_request_round_trips_unchanged() {
+        assert_eq!(HttpFile::parse(COMMENTED).to_http_string(), COMMENTED);
     }
 }
