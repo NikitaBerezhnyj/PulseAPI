@@ -32,6 +32,7 @@ fn main() {
             api::handlers::delete_variable,
             api::handlers::get_all_variables,
             api::handlers::execute_load_test,
+            api::handlers::cancel_load_test,
             api::handlers::restore_recent_file,
             api::handlers::clear_recent_file,
             api::log::log,

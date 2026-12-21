@@ -1,3 +1,4 @@
 pub mod executor;
 pub mod load_test;
 pub mod models;
+pub mod stats;

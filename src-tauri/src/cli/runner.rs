@@ -4,6 +4,8 @@ use crate::domain::load_test::{run_load_test, LoadTestConfig, LoadTestProgress};
 use crate::domain::models::HttpRequest;
 use indexmap::IndexMap;
 use indicatif::{ProgressBar, ProgressStyle};
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
 use std::time::Duration;
 
 pub fn try_run_cli() -> bool {
@@ -134,11 +136,19 @@ fn run_load_test_cmd(
     let result = run_load_test(
         request,
         config,
+        Arc::new(AtomicBool::new(false)),
         Some(move |p: LoadTestProgress| {
             pb_clone.set_position(p.completed as u64);
         }),
     );
     pb.finish_and_clear();
+    let result = match result {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("Error: {}", e);
+            std::process::exit(1);
+        }
+    };
 
     let success_rate = if result.total_requests > 0 {
         result.successful as f64 / result.total_requests as f64 * 100.0
@@ -161,6 +171,9 @@ fn run_load_test_cmd(
     println!("  Avg          {} ms", result.avg_response_time.as_millis());
     println!("  Min          {} ms", result.min_response_time.as_millis());
     println!("  Max          {} ms", result.max_response_time.as_millis());
+    println!("  p50          {} ms", result.p50_response_time.as_millis());
+    println!("  p95          {} ms", result.p95_response_time.as_millis());
+    println!("  p99          {} ms", result.p99_response_time.as_millis());
 
     if !result.status_codes.is_empty() {
         println!("\nStatus codes");
@@ -179,6 +192,10 @@ fn run_load_test_cmd(
         if result.errors.len() > 5 {
             println!("  ... and {} more", result.errors.len() - 5);
         }
+    }
+
+    if result.failed > 0 {
+        std::process::exit(1);
     }
 }
 

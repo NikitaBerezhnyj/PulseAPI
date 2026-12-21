@@ -35,6 +35,9 @@ export function LoadTestResponseView({ data, progress = 0, running = false }: Pr
             <Stat label="Avg Response" value={`${data.avgResponseTimeMs.toFixed(2)} ms`} />
             <Stat label="Min Response" value={`${data.minResponseTimeMs} ms`} />
             <Stat label="Max Response" value={`${data.maxResponseTimeMs} ms`} />
+            <Stat label="p50" value={`${data.p50ResponseTimeMs.toFixed(2)} ms`} />
+            <Stat label="p95" value={`${data.p95ResponseTimeMs.toFixed(2)} ms`} />
+            <Stat label="p99" value={`${data.p99ResponseTimeMs.toFixed(2)} ms`} />
             <Stat label="RPS" value={data.requestsPerSecond.toFixed(2)} />
           </div>
 

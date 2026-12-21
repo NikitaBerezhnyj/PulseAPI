@@ -14,3 +14,7 @@ export function executeLoadTest(
     concurrent
   });
 }
+
+export function cancelLoadTest() {
+  return invoke<void>("cancel_load_test");
+}

@@ -8,8 +8,8 @@ use crate::domain::models::HttpResponse;
 use crate::parser::http_file::{HttpFile, NamedRequest, RequestGroup};
 use indexmap::IndexMap;
 use std::fs;
-use std::sync::mpsc;
-use std::thread;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use tauri::{Manager, State};
 use uuid::Uuid;
 
@@ -399,43 +399,32 @@ pub async fn execute_load_test(
         concurrent,
     };
 
-    let (tx, rx) = mpsc::channel();
+    let cancel = Arc::new(AtomicBool::new(false));
+    *state.load_test_cancel.lock().unwrap() = Some(Arc::clone(&cancel));
+    let window = app_handle.get_window("main");
 
-    thread::spawn(move || {
-        let window = app_handle.get_window("main");
-
-        let result = run_load_test(
+    let result = tokio::task::spawn_blocking(move || {
+        run_load_test(
             request,
             config,
+            cancel,
             Some(move |p: LoadTestProgress| {
                 if let Some(ref w) = window {
                     let _ = w.emit("load-test-progress", &p);
-                    thread::sleep(std::time::Duration::from_millis(10));
                 }
             }),
-        );
+        )
+    })
+    .await
+    .map_err(|e| e.to_string())?;
 
-        if let Some(ref w) = app_handle.get_window("main") {
-            let _ = w.emit(
-                "load-test-progress",
-                &LoadTestProgress {
-                    completed: result.total_requests,
-                    successful: result.successful,
-                    failed: result.failed,
-                    elapsed_ms: result.total_duration.as_millis(),
-                    total_requests: result.total_requests as u128,
-                },
-            );
-            thread::sleep(std::time::Duration::from_millis(50));
-        }
+    *state.load_test_cancel.lock().unwrap() = None;
+    result
+}
 
-        let _ = tx.send(result);
-    });
-
-    let result = tokio::task::spawn_blocking(move || rx.recv().map_err(|e| e.to_string()))
-        .await
-        .map_err(|e| e.to_string())?
-        .map_err(|e| e.to_string())?;
-
-    Ok(result)
+#[tauri::command]
+pub fn cancel_load_test(state: State<AppState>) {
+    if let Some(flag) = state.load_test_cancel.lock().unwrap().as_ref() {
+        flag.store(true, Ordering::Relaxed);
+    }
 }
