@@ -194,6 +194,7 @@ pub fn create_request(
             name,
             comments: Vec::new(),
             checks: Vec::new(),
+            captures: Vec::new(),
             check_errors: Vec::new(),
             request,
         });

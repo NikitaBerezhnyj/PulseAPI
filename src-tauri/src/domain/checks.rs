@@ -39,6 +39,48 @@ pub struct CheckResult {
     pub message: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Capture {
+    pub name: String,
+    pub source: Target,
+    pub raw: String,
+}
+
+pub fn parse_capture(text: &str) -> Result<Capture, String> {
+    let raw = text.trim();
+    let text = raw.strip_prefix('#').map_or(raw, str::trim);
+    let spec = text.strip_prefix("capture:").unwrap_or(text).trim();
+    let (name, source) = spec
+        .split_once('=')
+        .ok_or_else(|| format!("expected 'name = source' in '{spec}'"))?;
+    let name = name.trim();
+    if name.is_empty() || !name.chars().all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.')) {
+        return Err(format!("invalid capture name '{name}'"));
+    }
+    let source = match parse_target(source.trim())? {
+        t @ (Target::Json(_) | Target::Header(_)) => t,
+        _ => return Err(format!("capture source must be json.<path> or header.<name>, got '{}'", source.trim())),
+    };
+    Ok(Capture {
+        name: name.to_string(),
+        source,
+        raw: raw.to_string(),
+    })
+}
+
+pub fn apply_captures(captures: &[Capture], response: &HttpResponse) -> Vec<(String, String)> {
+    captures
+        .iter()
+        .filter_map(|c| {
+            let value = actual_value(&c.source, response);
+            if value.is_none() {
+                eprintln!("warning: capture '{}' found no value", c.name);
+            }
+            value.map(|v| (c.name.clone(), v))
+        })
+        .collect()
+}
+
 pub fn parse_check(text: &str) -> Result<Check, String> {
     let raw = text.trim();
     let text = raw.strip_prefix('#').map_or(raw, str::trim);
@@ -357,5 +399,50 @@ mod checks {
         assert_eq!(r.actual.as_deref(), Some("201"));
         assert!(r.message.contains("status == 200"));
         assert!(r.message.contains("201"));
+    }
+
+    #[test]
+    fn parses_captures() {
+        let c = parse_capture("# capture: token = json.data.token").unwrap();
+        assert_eq!(c.name, "token");
+        assert_eq!(c.source, Target::Json("data.token".into()));
+        assert_eq!(c.raw, "# capture: token = json.data.token");
+        let c = parse_capture("# capture:  loc=header.Location").unwrap();
+        assert_eq!(c.source, Target::Header("Location".into()));
+        for bad in ["", "token", "= json.a", "a = status", "a = body", "a = nope.x", "a b = json.x"] {
+            assert!(parse_capture(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn applies_captures() {
+        let caps: Vec<Capture> = [
+            "a = json.data.id",
+            "b = json.data.name",
+            "c = json.data.ok",
+            "d = json.data.items",
+            "e = json.data.items[1]",
+            "f = header.x-rate",
+            "g = json.data.nope",
+            "h = header.x-missing",
+            "i = json.data.none",
+        ]
+        .iter()
+        .map(|s| parse_capture(s).unwrap())
+        .collect();
+        let got = apply_captures(&caps, &response());
+        let pairs: Vec<(&str, &str)> = got.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        assert_eq!(
+            pairs,
+            [
+                ("a", "42"),
+                ("b", "Ann"),
+                ("c", "true"),
+                ("d", r#"[{"id":"a"},{"id":"b"}]"#),
+                ("e", r#"{"id":"b"}"#),
+                ("f", "7"),
+                ("i", "null"),
+            ]
+        );
     }
 }

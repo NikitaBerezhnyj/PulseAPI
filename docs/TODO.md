@@ -57,7 +57,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: new `domain/checks.rs` (module `checks`): `Check { target, op, value }` per SPEC, `parse_check(&str)`, `evaluate(&Check, &HttpResponse) -> CheckResult { passed, actual, message }` including `json.<path>` with `[n]` indexes, `header.<name>` case-insensitive, numeric vs text comparison rules (numeric when both parse). Add `expects: Vec<String>` is not needed: store parsed `checks: Vec<Check>` on `NamedRequest`; the file parser reads `# expect: ...` lines and writes them back in original text form (keep the raw line so round-trip is exact). Tests for every target and op and for parse errors (a malformed expect line is kept as a plain comment and reported, not lost).
   - Done when: checks tests pass and parser round-trip tests still pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml checks`
-- [ ] feat: parse and apply captures
+- [x] feat: parse and apply captures
   - Do: `# capture: name = json.path` / `header.name` parsed like checks into `captures: Vec<Capture>` on `NamedRequest` (raw line kept for round-trip); function `apply_captures(&[Capture], &HttpResponse) -> Vec<(String,String)>` in `domain/checks.rs` (JSON scalars to text, objects/arrays to compact JSON, missing value = no capture and a warning). Tests.
   - Done when: capture tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml checks`

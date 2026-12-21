@@ -1,4 +1,4 @@
-use crate::domain::checks::{self, Check};
+use crate::domain::checks::{self, Capture, Check};
 use crate::domain::models::HttpRequest;
 use indexmap::IndexMap;
 use super::variables;
@@ -25,6 +25,7 @@ pub struct NamedRequest {
     pub name: String,
     pub comments: Vec<String>,
     pub checks: Vec<Check>,
+    pub captures: Vec<Capture>,
     pub check_errors: Vec<String>,
     pub request: HttpRequest,
 }
@@ -33,6 +34,7 @@ pub struct NamedRequest {
 struct Notes {
     comments: Vec<String>,
     checks: Vec<Check>,
+    captures: Vec<Capture>,
     check_errors: Vec<String>,
 }
 
@@ -124,6 +126,7 @@ impl HttpFile {
                         name: request_name,
                         comments: notes.comments,
                         checks: notes.checks,
+                        captures: notes.captures,
                         check_errors: notes.check_errors,
                         request,
                     };
@@ -266,6 +269,16 @@ impl HttpFile {
             }
             return;
         }
+        if directive.is_some_and(|d| d.starts_with("capture:")) {
+            match checks::parse_capture(line) {
+                Ok(capture) => notes.captures.push(capture),
+                Err(e) => {
+                    notes.check_errors.push(format!("{line}: {e}"));
+                    comments.push(line.to_string());
+                }
+            }
+            return;
+        }
         match directive {
             Some("@no-redirect") => settings.follow_redirects = false,
             Some(d) => match d
@@ -323,6 +336,10 @@ impl HttpFile {
                 }
                 for check in &named_req.checks {
                     result.push_str(&check.raw);
+                    result.push('\n');
+                }
+                for capture in &named_req.captures {
+                    result.push_str(&capture.raw);
                     result.push('\n');
                 }
                 let defaults = HttpRequest::default();
@@ -539,6 +556,7 @@ X-Trace: on
             name: name.to_string(),
             comments: Vec::new(),
             checks: Vec::new(),
+            captures: Vec::new(),
             check_errors: Vec::new(),
             request: HttpRequest::new("GET".to_string(), "https://x.test".to_string()),
         }
@@ -615,6 +633,18 @@ X-Trace: on
         assert_eq!(req.checks.len(), 1);
         assert_eq!(req.check_errors.len(), 1);
         assert!(req.check_errors[0].contains("unknown operator"));
+        assert_eq!(file.to_http_string(), src);
+    }
+
+    #[test]
+    fn capture_lines_are_parsed_and_written_back_verbatim() {
+        let src = "### A\n# capture: bad\n# expect: status == 200\n# capture: token = json.data.token\n# capture:  loc=header.Location\nGET https://x.test\n\n";
+        let file = HttpFile::parse(src);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.captures.len(), 2);
+        assert_eq!(req.captures[0].name, "token");
+        assert_eq!(req.comments, ["# capture: bad"]);
+        assert_eq!(req.check_errors.len(), 1);
         assert_eq!(file.to_http_string(), src);
     }
 }
