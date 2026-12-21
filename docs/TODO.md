@@ -27,7 +27,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## fix: non-blocking execution and response model
 
-- [ ] fix: run requests without blocking the app
+- [x] fix: run requests without blocking the app
   - Do: make `execute_request` an `async` command: clone the resolved request out of the `current_file` lock, drop the lock, run `execute` inside `tokio::task::spawn_blocking`. Same for any other command that waits on the network or disk for long. Add `tokio` features needed (`rt`, `macros`) if missing. No `println!` debug left in handlers (remove the one in `rename_group`).
   - Done when: it builds and no command holds the `AppState` mutex during network I/O (state this in docs/PROGRESS.md only if a surprise was found).
   - Check: `cargo check --manifest-path src-tauri/Cargo.toml`

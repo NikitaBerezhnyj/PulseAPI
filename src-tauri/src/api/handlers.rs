@@ -67,20 +67,27 @@ pub fn save_http_file(path: String, state: State<AppState>) -> Result<(), String
 }
 
 #[tauri::command]
-pub fn execute_request(request_id: Uuid, state: State<AppState>) -> Result<HttpResponse, String> {
-    let file = state.current_file.lock().unwrap();
-    let http_file = file.as_ref().ok_or("No file loaded")?;
+pub async fn execute_request(
+    request_id: Uuid,
+    state: State<'_, AppState>,
+) -> Result<HttpResponse, String> {
+    let request = {
+        let file = state.current_file.lock().unwrap();
+        let http_file = file.as_ref().ok_or("No file loaded")?;
 
-    let named_req = http_file
-        .groups
-        .iter()
-        .flat_map(|g| g.requests.iter())
-        .find(|r| r.id == request_id)
-        .ok_or("Request not found")?;
+        let named_req = http_file
+            .groups
+            .iter()
+            .flat_map(|g| g.requests.iter())
+            .find(|r| r.id == request_id)
+            .ok_or("Request not found")?;
 
-    let request = http_file.apply_variables(named_req.request.clone());
+        http_file.apply_variables(named_req.request.clone())
+    };
 
-    execute(request).map_err(|e| e.to_string())
+    tokio::task::spawn_blocking(move || execute(request).map_err(|e| e.to_string()))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -110,7 +117,6 @@ pub fn rename_group(
     state: State<AppState>,
 ) -> Result<(), String> {
     {
-        println!("Renaming group {:?} to {:?}", group_id, new_name);
         let mut file = state.current_file.lock().unwrap();
         let http_file = file.as_mut().ok_or("No file loaded")?;
 

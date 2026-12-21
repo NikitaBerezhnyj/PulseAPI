@@ -19,7 +19,7 @@ clap = { version = "4.0.32", features = ["derive"] }
 regex = "1.10"
 indicatif = "0.18.3"
 uuid = { version = "1.4", features = ["v4", "serde"] }
-tokio = { version = "1.0" }
+tokio = { version = "1.0", features = ["rt", "macros"] }
 indexmap = { version = "2", features = ["serde"] }
 
 [features]
