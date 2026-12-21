@@ -148,12 +148,20 @@ function RequestEditor({
     }
   };
 
+  if (!draft && !loadTestRunning) {
+    return (
+      <div className={styles.container}>
+        <p className={styles.empty}>Pick a request on the left, or create one with New request.</p>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
+      <div className={styles.bar}>
         <select
-          name="method"
-          id="method"
+          aria-label="Method"
+          className={styles.method}
           value={draft?.request.method ?? "GET"}
           disabled={!draft}
           onChange={e => {
@@ -174,38 +182,44 @@ function RequestEditor({
           placeholder="https://example.com"
           disabled={!draft}
         />
+        {sending && draft ? (
+          <button onClick={() => onCancel(draft)}>Cancel</button>
+        ) : (
+          <button
+            data-variant="primary"
+            disabled={!draft}
+            onClick={handleSend}
+            title="Send (Ctrl+Enter)"
+          >
+            Send
+          </button>
+        )}
         <button
-          data-variant="primary"
-          disabled={!draft || sending}
-          onClick={handleSend}
-          title="Send (Ctrl+Enter)"
+          className={styles.test}
+          disabled={!draft || loadTestRunning}
+          onClick={handleTest}
+          title={loadTestHint}
         >
-          {sending ? "Sending..." : "Send"}
-        </button>
-        <button disabled={!draft || loadTestRunning} onClick={handleTest} title={loadTestHint}>
           {loadTestRunning ? `Testing ${Math.round(loadTestProgress * 100)}%` : "Test"}
         </button>
         {loadTestRunning && <button onClick={onCancelTest}>Cancel test</button>}
-        <button disabled={!draft} onClick={handleCopyCurl} title="Copy request as curl command">
+        <button
+          data-variant="icon"
+          disabled={!draft}
+          onClick={handleCopyCurl}
+          title={copied ? "Copied" : "Copy as curl"}
+          aria-label={copied ? "Copied" : "Copy as curl"}
+        >
           {copied ? <Check size={14} /> : <Copy size={14} />}
-          <span>{copied ? "Copied" : "Copy as curl"}</span>
         </button>
-        {sending && draft && <button onClick={() => onCancel(draft)}>Cancel</button>}
       </div>
-      <div className={styles.editor}>
-        {!draft ? (
-          <div className={styles.emptyState}>
-            <h2>No active request selected</h2>
-            <p>Please select a request from the list or create a new one to start editing.</p>
-          </div>
-        ) : (
-          <RequestConfigPanel
-            request={draft}
-            variables={variables ?? []}
-            onChange={handleDraftChange}
-          />
-        )}
-      </div>
+      {draft && (
+        <RequestConfigPanel
+          request={draft}
+          variables={variables ?? []}
+          onChange={handleDraftChange}
+        />
+      )}
     </div>
   );
 }

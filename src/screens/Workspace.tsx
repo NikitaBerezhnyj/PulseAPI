@@ -359,7 +359,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
             onCopyCurl={handleCopyCurl}
             loadTestRunning={loadTestRunning}
             loadTestProgress={loadTestProgress}
-            loadTestHint={`Load test: ${loadTestConfig.totalRequests} requests, ${loadTestConfig.concurrent} concurrent, ${loadTestConfig.durationSecs}s (change in sidebar)`}
+            loadTestHint={`Load test: ${loadTestConfig.totalRequests} requests, ${loadTestConfig.concurrent} concurrent, ${loadTestConfig.durationSecs}s (change in Load test settings)`}
             onCancelTest={() => cancelLoadTest().catch(err => log(`Cancel failed: ${err}`, "error"))}
             editStateRef={editStateRef}
           />
