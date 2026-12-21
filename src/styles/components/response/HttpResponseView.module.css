@@ -17,7 +17,12 @@
     margin-left: auto;
 }
 
-.tab {
+.tablist {
+    display: flex;
+}
+
+.tab,
+.action {
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm);
@@ -32,6 +37,7 @@
 }
 
 .tab:hover,
+.action:hover,
 .active {
     background: none;
     color: var(--color-text);

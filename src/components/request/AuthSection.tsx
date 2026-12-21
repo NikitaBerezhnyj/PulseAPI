@@ -31,13 +31,14 @@ export function AuthSection({ request, variables, onChange }: AuthSectionProps) 
 
   return (
     <div className={styles.container}>
-      <div className={styles.modes}>
+      <div className={styles.modes} role="radiogroup" aria-label="Auth mode">
         {modes.map(m => (
           <button
             key={m.id}
             type="button"
             onClick={() => update({ mode: m.id })}
-            aria-pressed={auth.mode === m.id}
+            role="radio"
+            aria-checked={auth.mode === m.id}
           >
             {m.label}
           </button>

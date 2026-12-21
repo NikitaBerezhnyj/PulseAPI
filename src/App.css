@@ -126,7 +126,8 @@ button[data-variant="icon"]:where(:hover:not(:disabled)) {
   background-color: var(--color-surface-alt);
 }
 
-button[aria-pressed="true"] {
+button[aria-pressed="true"],
+button[role="radio"][aria-checked="true"] {
   background-color: var(--color-surface-alt);
   border-color: var(--color-border-hover);
 }

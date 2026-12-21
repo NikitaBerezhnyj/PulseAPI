@@ -118,16 +118,19 @@ export function BodySection({ request, onChange }: BodySectionProps) {
   return (
     <div className={styles.container}>
       <div className={styles.typeSelector}>
-        {bodyTypes.map(type => (
-          <button
-            key={type.id}
-            onClick={() => handleBodyTypeChange(type.id)}
-            aria-pressed={bodyType === type.id}
-            type="button"
-          >
-            {type.label}
-          </button>
-        ))}
+        <div role="radiogroup" aria-label="Body type" className={styles.types}>
+          {bodyTypes.map(type => (
+            <button
+              key={type.id}
+              onClick={() => handleBodyTypeChange(type.id)}
+              role="radio"
+              aria-checked={bodyType === type.id}
+              type="button"
+            >
+              {type.label}
+            </button>
+          ))}
+        </div>
         <button type="button" onClick={pickFile}>
           Body from file
         </button>

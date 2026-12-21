@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { Check, X } from "lucide-react";
 import { json } from "@codemirror/lang-json";
 import { xml } from "@codemirror/lang-xml";
@@ -14,7 +14,6 @@ interface Props {
 }
 
 type Tab = "body" | "headers" | "checks";
-
 
 const WRAP = EditorView.lineWrapping;
 
@@ -66,37 +65,59 @@ export function HttpResponseView({ data, report }: Props) {
   };
   const labels: Record<Tab, string> = { body: "Body", headers: "Headers", checks: "Checks" };
 
+  const handleArrows = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step) return;
+    const next = tabs[(tabs.indexOf(activeTab) + step + tabs.length) % tabs.length];
+    setTab(next);
+    e.currentTarget.querySelector<HTMLElement>(`#response-tab-${next}`)?.focus();
+  };
+
   return (
     <div className={styles.view}>
       <div className={styles.tabs}>
-        {tabs.map(t => (
-          <button
-            key={t}
-            type="button"
-            className={`${styles.tab} ${activeTab === t ? styles.active : ""}`}
-            onClick={() => setTab(t)}
-          >
-            {labels[t]}
-            {counts[t] !== null && (
-              <span className={`${styles.count} ${t === "checks" && failedChecks ? styles.failed : ""}`}>
-                {counts[t]}
-              </span>
-            )}
-          </button>
-        ))}
+        <div className={styles.tablist} role="tablist" onKeyDown={handleArrows}>
+          {tabs.map(t => (
+            <button
+              key={t}
+              id={`response-tab-${t}`}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t}
+              aria-controls="response-panel"
+              tabIndex={activeTab === t ? 0 : -1}
+              className={`${styles.tab} ${activeTab === t ? styles.active : ""}`}
+              onClick={() => setTab(t)}
+            >
+              {labels[t]}
+              {counts[t] !== null && (
+                <span
+                  className={`${styles.count} ${t === "checks" && failedChecks ? styles.failed : ""}`}
+                >
+                  {counts[t]}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
         {activeTab === "body" && !data.is_binary && (
           <div className={styles.actions}>
-            <button type="button" className={styles.tab} onClick={() => setPretty(p => !p)}>
+            <button type="button" className={styles.action} onClick={() => setPretty(p => !p)}>
               {pretty ? "Raw" : "Pretty"}
             </button>
-            <button type="button" className={styles.tab} onClick={copy}>
+            <button type="button" className={styles.action} onClick={copy}>
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
         )}
       </div>
 
-      <div className={styles.panel}>
+      <div
+        className={styles.panel}
+        id="response-panel"
+        role="tabpanel"
+        aria-labelledby={`response-tab-${activeTab}`}
+      >
         {activeTab === "body" &&
           (data.is_binary ? (
             <p className={styles.notice}>Binary response ({data.size} bytes), not shown.</p>
