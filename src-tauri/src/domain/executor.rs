@@ -28,7 +28,26 @@ impl From<ExecuteError> for String {
     }
 }
 
+pub fn build_client(req: &HttpRequest) -> Result<reqwest::blocking::Client, ExecuteError> {
+    reqwest::blocking::Client::builder()
+        .redirect(if req.follow_redirects {
+            reqwest::redirect::Policy::limited(10)
+        } else {
+            reqwest::redirect::Policy::none()
+        })
+        .build()
+        .map_err(|e| ExecuteError::NetworkError(e.to_string()))
+}
+
 pub fn execute(req: HttpRequest) -> Result<HttpResponse, ExecuteError> {
+    let client = build_client(&req)?;
+    execute_with_client(&client, req)
+}
+
+pub fn execute_with_client(
+    client: &reqwest::blocking::Client,
+    req: HttpRequest,
+) -> Result<HttpResponse, ExecuteError> {
     if !req.url.starts_with("http://") && !req.url.starts_with("https://") {
         return Err(ExecuteError::InvalidUrl(
             "URL must start with http:// or https://".to_string(),
@@ -36,15 +55,6 @@ pub fn execute(req: HttpRequest) -> Result<HttpResponse, ExecuteError> {
     }
 
     let start = Instant::now();
-
-    let client = reqwest::blocking::Client::builder()
-        .redirect(if req.follow_redirects {
-            reqwest::redirect::Policy::limited(10)
-        } else {
-            reqwest::redirect::Policy::none()
-        })
-        .build()
-        .map_err(|e| ExecuteError::NetworkError(e.to_string()))?;
 
     let method = req
         .method
