@@ -8,3 +8,5 @@ Facts for later sessions that the code does not show.
 - `npx eslint src` currently reports 2 errors in the unmodified code; fix only if a task touches those files.
 
 - Windows: with tauri features `["dialog-open"]` only, `cargo test` binaries crash with STATUS_ACCESS_VIOLATION (0xc0000005). Keeping the `shell-open` Cargo feature fixes it; the tauri.conf.json allowlist still has no `shell`, so it is disabled at runtime. Do not remove the feature.
+- tauri-build rejects the `shell-open` cargo feature unless the allowlist enables `shell.open`; tauri.conf.json sets `"open": "^$"` (regex that matches nothing) so the feature compiles but no URL can be opened. Removing either side breaks `cargo test` (build error or STATUS_ACCESS_VIOLATION).
+- Load test: success means status < 400; failed includes 4xx/5xx and transport errors, `errors` lists only transport errors. `cancel_load_test` sets a flag stored in `AppState.load_test_cancel`; the UI has `cancelLoadTest()` in `src/api/load-test.api.ts` but no button yet.
