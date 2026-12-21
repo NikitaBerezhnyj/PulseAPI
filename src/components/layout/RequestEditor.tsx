@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, type MutableRefObject } from "react";
 import styles from "../../styles/components/layout/RequestEditor.module.css";
 import { HttpMethod, IHttpRequest } from "../../types/http";
 import { VariableInput } from "../common/VariableInput";
@@ -19,6 +19,12 @@ interface RequestEditorProps {
   loadTestProgress: number;
   loadTestHint: string;
   onCancelTest: () => void;
+  editStateRef: MutableRefObject<EditState>;
+}
+
+export interface EditState {
+  dirty: boolean;
+  discard: () => void;
 }
 
 const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
@@ -38,7 +44,8 @@ function RequestEditor({
   loadTestRunning,
   loadTestProgress,
   loadTestHint,
-  onCancelTest
+  onCancelTest,
+  editStateRef
 }: RequestEditorProps) {
   const [draft, setDraft] = useState<IHttpRequest | null>(null);
   const [copied, setCopied] = useState(false);
@@ -52,8 +59,16 @@ function RequestEditor({
     debounceRef.current = null;
     const pending = pendingRef.current;
     pendingRef.current = null;
+    editStateRef.current.dirty = false;
     if (pending) onChangeRef.current(pending);
   }, []);
+
+  editStateRef.current.discard = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = null;
+    pendingRef.current = null;
+    editStateRef.current.dirty = false;
+  };
 
   useEffect(() => {
     setDraft(request);
@@ -63,10 +78,11 @@ function RequestEditor({
   const scheduleSave = useCallback(
     (updated: IHttpRequest) => {
       pendingRef.current = updated;
+      editStateRef.current.dirty = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(flush, 400);
     },
-    [flush]
+    [flush, editStateRef]
   );
 
   const handleDraftChange = useCallback(

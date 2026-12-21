@@ -153,7 +153,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: environment select in the workspace header or sidebar footer listing `get_environments` ("none", default, named), calling `set_environment`; `VariablesModal` shows three sections: file variables (editable as today), environment variables (read-only, labelled), run-time variables (read-only, with a clear button command `clear_runtime_variables`). `VariableInput` highlights unresolved names using the merged variable list.
   - Done when: build passes.
   - Check: `npm run build`
-- [ ] feat: reload when the file changes on disk
+- [x] feat: reload when the file changes on disk
   - Do: poll `check_file_changed` every 2 s while the workspace is open; when true and there is no pending edit (RequestEditor exposes a dirty flag or the debounce is idle) call `reload_file` and refresh requests, variables, environments; if an edit is pending, show a small "File changed on disk — Reload" notice instead.
   - Done when: build passes.
   - Check: `npm run build`

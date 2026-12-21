@@ -28,3 +28,19 @@
 .statusError p {
     color: var(--color-error);
 }
+
+.notice {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-error);
+    border-radius: 6px;
+    font-family: var(--font-family);
+    font-size: 13px;
+}

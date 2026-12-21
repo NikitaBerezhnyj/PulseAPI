@@ -10,13 +10,13 @@ import { useRequests } from "../hooks/useRequests";
 import { IHttpGroup } from "../types/groups";
 import { useGroups } from "../hooks/useGroups";
 import styles from "../styles/screens/Workspace.module.css";
-import RequestEditor from "../components/layout/RequestEditor";
+import RequestEditor, { type EditState } from "../components/layout/RequestEditor";
 import { ResponseViewer } from "../components/layout/ResponseViewer";
 import { useLoadTest } from "../hooks/useLoadTest";
 import { ResponseData } from "../types/response";
 import { LoadTestModal } from "../components/modals/LoadTestModal";
 import { useHotKey } from "../hooks/useHotKey";
-import { clearRecentFile } from "../api/file.api";
+import { checkFileChanged, clearRecentFile, reloadFile } from "../api/file.api";
 import { cancelLoadTest } from "../api/load-test.api";
 
 interface WorkspaceProps {
@@ -42,6 +42,8 @@ function Workspace({ onExit }: WorkspaceProps) {
   const sendTokensRef = useRef(new Map<string, object>());
   const [isImportCurlOpen, setIsImportCurlOpen] = useState(false);
   const loadTestIdRef = useRef<string | null>(null);
+  const editStateRef = useRef<EditState>({ dirty: false, discard: () => {} });
+  const [fileChanged, setFileChanged] = useState(false);
 
   const {
     variables,
@@ -102,6 +104,32 @@ function Workspace({ onExit }: WorkspaceProps) {
     loadRequests();
     loadVariables();
     loadScopes();
+  }, []);
+
+  const reloadFromDisk = async () => {
+    editStateRef.current.discard();
+    setFileChanged(false);
+    try {
+      await reloadFile();
+      await Promise.all([loadRequests(), loadVariables(), loadScopes()]);
+    } catch (err) {
+      log(`Failed to reload file: ${err}`, "error");
+    }
+  };
+  const reloadFromDiskRef = useRef(reloadFromDisk);
+  reloadFromDiskRef.current = reloadFromDisk;
+
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        if (!(await checkFileChanged())) return;
+        if (editStateRef.current.dirty) setFileChanged(true);
+        else await reloadFromDiskRef.current();
+      } catch (err) {
+        log(`Failed to check file: ${err}`, "error");
+      }
+    }, 2000);
+    return () => clearInterval(timer);
   }, []);
 
   const allVariableNames = [
@@ -330,6 +358,7 @@ function Workspace({ onExit }: WorkspaceProps) {
             loadTestProgress={loadTestProgress}
             loadTestHint={`Load test: ${loadTestConfig.totalRequests} requests, ${loadTestConfig.concurrent} concurrent, ${loadTestConfig.durationSecs}s (change in sidebar)`}
             onCancelTest={() => cancelLoadTest().catch(err => log(`Cancel failed: ${err}`, "error"))}
+            editStateRef={editStateRef}
           />
           <div ref={responseRef} style={{ display: isResponseVisible ? "block" : "none" }}>
             <ResponseViewer response={(activeRequestId && responses.get(activeRequestId)) || null} />
@@ -363,6 +392,12 @@ function Workspace({ onExit }: WorkspaceProps) {
           setIsLoadTestModalOpen(false);
         }}
       />
+      {fileChanged && (
+        <div className={styles.notice}>
+          <p>File changed on disk</p>
+          <button onClick={reloadFromDisk}>Reload</button>
+        </div>
+      )}
       {loadTestError && (
         <div className={styles.error}>
           <p>Load Test Error: {loadTestError}</p>

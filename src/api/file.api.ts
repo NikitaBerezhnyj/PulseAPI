@@ -36,3 +36,11 @@ export function removeRecentFile(path: string) {
 export function createHttpFile(path: string) {
   return invoke<void>("create_http_file", { path });
 }
+
+export function checkFileChanged() {
+  return invoke<boolean>("check_file_changed");
+}
+
+export function reloadFile() {
+  return invoke<void>("reload_file");
+}
