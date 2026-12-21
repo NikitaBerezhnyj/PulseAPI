@@ -23,26 +23,31 @@ function RequestEditor({ request, variables, onChange, onSend, onTest }: Request
   const [draft, setDraft] = useState<IHttpRequest | null>(null);
   const [action, setAction] = useState("send");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRef = useRef<IHttpRequest | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  useEffect(() => {
+  const flush = useCallback(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = null;
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    if (pending) onChangeRef.current(pending);
+  }, []);
+
+  useEffect(() => {
     setDraft(request);
-  }, [request?.id]);
+    return flush;
+  }, [request?.id, flush]);
 
-  const scheduleSave = useCallback((updated: IHttpRequest) => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      onChangeRef.current(updated);
-    }, 400);
-  }, []);
-
-  useEffect(() => {
-    return () => {
+  const scheduleSave = useCallback(
+    (updated: IHttpRequest) => {
+      pendingRef.current = updated;
       if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, []);
+      debounceRef.current = setTimeout(flush, 400);
+    },
+    [flush]
+  );
 
   const handleDraftChange = useCallback(
     (updated: IHttpRequest) => {
@@ -77,8 +82,7 @@ function RequestEditor({ request, variables, onChange, onSend, onTest }: Request
   const handleOnActionButtonPress = () => {
     if (!draft) return;
 
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    onChangeRef.current(draft);
+    flush();
     if (action === "send") {
       onSend(draft);
     } else {
