@@ -23,12 +23,24 @@
     gap: var(--space-sm);
 }
 
+.toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    cursor: pointer;
+}
+
 .checkbox {
     width: 14px;
     height: 14px;
-    justify-self: center;
     cursor: pointer;
     accent-color: var(--color-accent);
+}
+
+/* the global inset ring is invisible on a checked accent box */
+.checkbox:focus-visible {
+    outline-offset: 2px;
 }
 
 .keyInput {

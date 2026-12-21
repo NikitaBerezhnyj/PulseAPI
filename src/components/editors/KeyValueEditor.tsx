@@ -55,13 +55,15 @@ export function KeyValueEditor({
       <div className={styles.rows}>
         {pairs.map(pair => (
           <div key={pair.id} className={styles.row}>
-            <input
-              type="checkbox"
-              aria-label="Enabled"
-              checked={pair.enabled}
-              onChange={e => updatePair(pair.id, "enabled", e.target.checked)}
-              className={styles.checkbox}
-            />
+            <label className={styles.toggle}>
+              <input
+                type="checkbox"
+                aria-label="Enabled"
+                checked={pair.enabled}
+                onChange={e => updatePair(pair.id, "enabled", e.target.checked)}
+                className={styles.checkbox}
+              />
+            </label>
             <input
               type="text"
               value={pair.key}
