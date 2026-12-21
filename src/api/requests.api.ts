@@ -19,7 +19,12 @@ export function renameRequest(requestId: string, newName: string) {
 }
 
 export function updateRequest(requestId: string, request: IHttpRequest) {
-  return invoke<void>("update_request", { requestId, request: request.request });
+  return invoke<void>("update_request", {
+    requestId,
+    request: request.request,
+    checks: request.checks.map(c => c.raw),
+    captures: request.captures.map(c => c.raw)
+  });
 }
 
 export function moveRequest(

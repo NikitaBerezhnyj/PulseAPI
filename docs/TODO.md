@@ -126,7 +126,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: request editor tools
 
-- [ ] feat: checks and captures editor
+- [x] feat: checks and captures editor
   - Do: a `Checks` tab in `RequestConfigPanel` with rows for expect (target select, op select, value input) and capture (name, source) editing; changes are written to the request as the raw directive lines through `update_request` (extend the `HttpRequest` JSON with `checks`/`captures` raw line arrays as the backend defines them; adjust `src/types/http.ts` and `update_request` accordingly). A malformed line is shown as an error row, not dropped.
   - Done when: build passes and edits persist to the file via the existing autosave.
   - Check: `npm run build`
