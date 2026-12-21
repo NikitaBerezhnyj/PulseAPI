@@ -48,10 +48,10 @@ Both come from `@fontsource/*` and cover Cyrillic, since request and group names
 
 | Token              | Size | Use                                                    |
 | ------------------ | ---- | ------------------------------------------------------ |
-| `--font-size-sm`   | 12px | minimum: meta, methods, column labels, status strip    |
-| `--font-size-md`   | 13px | default for UI and code                                |
-| `--font-size-lg`   | 14px | URL field, section headings                            |
-| `--font-size-xl`   | 16px | modal titles                                           |
+| `--font-size-sm`   | 13px | minimum: meta, methods, column labels, status strip    |
+| `--font-size-md`   | 14px | default for UI and code                                |
+| `--font-size-lg`   | 15px | URL field, section headings                            |
+| `--font-size-xl`   | 17px | modal titles                                           |
 | `--font-size-xxl`  | 20px | status code in load test results, empty state headings |
 | `--font-size-xxxl` | 28px | Home title, load test key numbers                      |
 
@@ -60,7 +60,7 @@ Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45,
 ## Spacing, radius, depth
 
 - Spacing steps: 2, 4, 8, 12, 16, 24, 32 (`--space-xs` â€¦ `--space-xxxl`). Inside a control 4â€“8, between controls 8, around a region 12â€“16, between sections 24.
-- Control height 28px; request bar controls 32px. Rows 28px. Hit targets never under 24Ã—24.
+- Control height 32px (`--control-height`); request bar controls 36px in a 56px bar. Rows 34px (`--row-height`). Hit targets never under 28Ã—28.
 - Radius: 2px tags and drag ghosts, 4px controls, 6px menus and modals. Nothing rounder, no pills.
 - Regions are separated by 1px lines and the ground/raised step, not by cards. No cards inside panels. Shadows only on things that float (menus, modals, toasts, drag ghost).
 
@@ -94,9 +94,9 @@ Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45,
 
 Three regions separated by lines.
 
-1. **Sidebar**, raised, 280px (resizable 220â€“480). Top: file name in mono, the save state (Saved, Saving…, Not saved in error colour) and a Close file icon button. Then quiet actions (new request, new group, import curl), the request tree, and a footer with Variables and Load test settings. The context menu is keyboard-operable (arrows, Home, End, Esc) and offers Move to… for every other group, since drag is not the only way. Deleting a request or group shows a toast with Undo for 8 seconds.
+1. **Sidebar**, raised, 300px (resizable 240â€“480). Top: file name in mono, the save state (Saved, Saving…, Not saved in error colour) and a Close file icon button. Then New request (full width) with a More menu (new group, import curl), search, the request tree, and a footer of three text rows: Variables, Load test settings and Keyboard shortcuts (Ctrl+/ opens the list). The context menu is keyboard-operable (arrows, Home, End, Esc) and offers Move to… for every other group, since drag is not the only way. Deleting a request or group shows a toast with Undo for 8 seconds.
 2. **Request**, ground. A 48px request bar: method select (mono), URL (mono 14, takes the width), environment select (mono, only when environment files exist), Send (primary), Load test (quiet), Copy as curl (icon). While sending, Cancel takes Send's place. Below it the tabs (Params, Headers, Auth, Body, Checks) and the editor.
-3. **Response**, ground, under the request by default (40% height) with a toggle that moves it to the right (50% width); the choice is remembered. Ctrl+` hides it.
+3. **Response**, ground, under the request, a real split, not an overlay. It opens at half the window height (resizable, up to 85%) and has an Enlarge button in its strip. A request-bar button and Ctrl+` show or hide it.
 
 Without a selected request the request region says to pick one on the left or create one.
 
