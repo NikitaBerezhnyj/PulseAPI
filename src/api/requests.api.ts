@@ -1,12 +1,13 @@
 import { invoke } from "@tauri-apps/api/tauri";
-import type { IHttpRequest, IHttpResponse } from "../types/http";
+import type { IHttpRequest } from "../types/http";
+import type { IRunReport } from "../types/run";
 
 export function getAllRequests() {
   return invoke<IHttpRequest[]>("get_all_requests");
 }
 
 export function executeRequest(requestId: string) {
-  return invoke<IHttpResponse>("execute_request", { requestId });
+  return invoke<IRunReport>("execute_request", { requestId });
 }
 
 export function createRequest(groupId: string | null, name: string, method: string, url: string) {
@@ -31,4 +32,16 @@ export function moveRequest(
 
 export function deleteRequest(requestId: string) {
   return invoke<void>("delete_request", { requestId });
+}
+
+export function getRuntimeVariables() {
+  return invoke<Record<string, string>>("get_runtime_variables");
+}
+
+export function getEnvironments() {
+  return invoke<string[]>("get_environments");
+}
+
+export function setEnvironment(name: string | null) {
+  return invoke<void>("set_environment", { name });
 }

@@ -53,19 +53,19 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: checks, captures and environments
 
-- [ ] feat: parse and evaluate response checks
+- [x] feat: parse and evaluate response checks
   - Do: new `domain/checks.rs` (module `checks`): `Check { target, op, value }` per SPEC, `parse_check(&str)`, `evaluate(&Check, &HttpResponse) -> CheckResult { passed, actual, message }` including `json.<path>` with `[n]` indexes, `header.<name>` case-insensitive, numeric vs text comparison rules (numeric when both parse). Add `expects: Vec<String>` is not needed: store parsed `checks: Vec<Check>` on `NamedRequest`; the file parser reads `# expect: ...` lines and writes them back in original text form (keep the raw line so round-trip is exact). Tests for every target and op and for parse errors (a malformed expect line is kept as a plain comment and reported, not lost).
   - Done when: checks tests pass and parser round-trip tests still pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml checks`
-- [ ] feat: parse and apply captures
+- [x] feat: parse and apply captures
   - Do: `# capture: name = json.path` / `header.name` parsed like checks into `captures: Vec<Capture>` on `NamedRequest` (raw line kept for round-trip); function `apply_captures(&[Capture], &HttpResponse) -> Vec<(String,String)>` in `domain/checks.rs` (JSON scalars to text, objects/arrays to compact JSON, missing value = no capture and a warning). Tests.
   - Done when: capture tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml checks`
-- [ ] feat: environment files and variable precedence
+- [x] feat: environment files and variable precedence
   - Do: new `parser/env.rs` (module `env`): `discover(http_path) -> Vec<String>` names of `<stem>.env` ("default") and `<stem>.<name>.env`; `load(http_path, name: Option<&str>) -> IndexMap<String,String>` parsing `KEY=value` lines, `#` comments, optional quotes; tests using `std::env::temp_dir()` files. A `VariableScope` type (in `parser/variables.rs`) layering runtime > cli > env > file variables and resolving requests with it; test precedence.
   - Done when: env and variables tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml env`
-- [ ] feat: shared request runner
+- [x] feat: shared request runner
   - Do: new `domain/runner.rs` (module `runner`): `run_request(named, &mut VariableScope, &Client) -> RunReport { response or error, checks: Vec<CheckResult>, captured: Vec<(String,String)>, unresolved: Vec<String> }` which resolves variables, reads a body-from-file (`< ./path`, relative to the HTTP file directory; the path comes from a `base_dir` argument), executes, evaluates checks, stores captures in the scope. `execute_request` GUI command returns the report (camelCase-compatible with new `src/types/run.ts`) and keeps run-time variables in `AppState` (cleared when another file is loaded); add `get_runtime_variables` and `set_environment(name: Option<String>)` / `get_environments` commands. The UI keeps working: `useRequests.execute` returns the response part for now. Tests with a local `TcpListener`: capture in request 1 used in request 2, a failing check, an unresolved variable, a body-from-file.
   - Done when: runner tests pass, tsc clean.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml runner`

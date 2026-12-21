@@ -1,13 +1,16 @@
 use crate::api::recent;
 use crate::api::state::AppState;
-use crate::domain::executor::execute;
+use crate::domain::executor::build_client;
 use crate::domain::load_test::LoadTestProgress;
 use crate::domain::load_test::{run_load_test, LoadTestConfig, LoadTestResult};
 use crate::domain::models::HttpRequest;
-use crate::domain::models::HttpResponse;
+use crate::domain::runner::{run_request, RunReport};
+use crate::parser::env;
+use crate::parser::variables::VariableScope;
 use crate::parser::http_file::{HttpFile, NamedRequest, RequestGroup};
 use indexmap::IndexMap;
 use std::fs;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tauri::{Manager, State};
@@ -24,6 +27,11 @@ fn auto_save(state: &State<AppState>) -> Result<(), String> {
     Ok(())
 }
 
+fn reset_run_state(state: &State<AppState>) {
+    state.runtime_variables.lock().unwrap().clear();
+    *state.environment.lock().unwrap() = None;
+}
+
 #[tauri::command]
 pub fn load_http_file(
     path: String,
@@ -34,6 +42,7 @@ pub fn load_http_file(
     let http_file = HttpFile::parse(&content);
     *state.current_file.lock().unwrap() = Some(http_file);
     *state.current_path.lock().unwrap() = Some(path.clone());
+    reset_run_state(&state);
 
     recent::save_recent_path(&app_handle, &path);
 
@@ -49,6 +58,7 @@ pub fn restore_recent_file(app_handle: tauri::AppHandle, state: State<AppState>)
 
     *state.current_file.lock().unwrap() = Some(http_file);
     *state.current_path.lock().unwrap() = Some(path.clone());
+    reset_run_state(&state);
 
     Some(path)
 }
@@ -70,24 +80,68 @@ pub fn save_http_file(path: String, state: State<AppState>) -> Result<(), String
 pub async fn execute_request(
     request_id: Uuid,
     state: State<'_, AppState>,
-) -> Result<HttpResponse, String> {
-    let request = {
+) -> Result<RunReport, String> {
+    let (named, mut scope, base_dir) = {
         let file = state.current_file.lock().unwrap();
         let http_file = file.as_ref().ok_or("No file loaded")?;
-
-        let named_req = http_file
+        let named = http_file
             .groups
             .iter()
             .flat_map(|g| g.requests.iter())
             .find(|r| r.id == request_id)
-            .ok_or("Request not found")?;
+            .ok_or("Request not found")?
+            .clone();
 
-        http_file.apply_variables(named_req.request.clone())
+        let path = state.current_path.lock().unwrap().clone().map(PathBuf::from);
+        let environment = state.environment.lock().unwrap().clone();
+        let scope = VariableScope {
+            file: http_file.variables.clone(),
+            env: path
+                .as_deref()
+                .map(|p| env::load(p, environment.as_deref()))
+                .unwrap_or_default(),
+            cli: IndexMap::new(),
+            runtime: state.runtime_variables.lock().unwrap().clone(),
+        };
+        let base_dir = path
+            .as_deref()
+            .and_then(Path::parent)
+            .map(Path::to_path_buf)
+            .unwrap_or_default();
+        (named, scope, base_dir)
     };
 
-    tokio::task::spawn_blocking(move || execute(request).map_err(|e| e.to_string()))
-        .await
-        .map_err(|e| e.to_string())?
+    let client = build_client(&named.request).map_err(|e| e.to_string())?;
+    let (report, runtime) = tokio::task::spawn_blocking(move || {
+        let report = run_request(&named, &mut scope, &client, &base_dir);
+        (report, scope.runtime)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+
+    *state.runtime_variables.lock().unwrap() = runtime;
+    Ok(report)
+}
+
+#[tauri::command]
+pub fn get_runtime_variables(state: State<AppState>) -> IndexMap<String, String> {
+    state.runtime_variables.lock().unwrap().clone()
+}
+
+#[tauri::command]
+pub fn get_environments(state: State<AppState>) -> Vec<String> {
+    state
+        .current_path
+        .lock()
+        .unwrap()
+        .as_deref()
+        .map(|p| env::discover(Path::new(p)))
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn set_environment(name: Option<String>, state: State<AppState>) {
+    *state.environment.lock().unwrap() = name;
 }
 
 #[tauri::command]
@@ -193,6 +247,9 @@ pub fn create_request(
             id: request_id,
             name,
             comments: Vec::new(),
+            checks: Vec::new(),
+            captures: Vec::new(),
+            check_errors: Vec::new(),
             request,
         });
     }
