@@ -10,9 +10,9 @@
 
 .header {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-md);
-    padding: var(--space-lg);
+    padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
 }
 
 .saveState {
@@ -20,6 +20,10 @@
     margin-left: auto;
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
+}
+
+.close {
+    flex-shrink: 0;
 }
 
 .saveFailed {

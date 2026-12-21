@@ -3,7 +3,7 @@ import RequestList from "../sidebar/RequestList";
 import styles from "../../styles/components/layout/Sidebar.module.css";
 import { IHttpGroup } from "../../types/groups";
 import { IHttpRequest } from "../../types/http";
-import { Download, FilePlus, FolderPlus } from "lucide-react";
+import { Download, FilePlus, FolderPlus, X } from "lucide-react";
 import { useResizable } from "../../hooks/useResizable";
 import type { SaveState } from "./RequestEditor";
 
@@ -99,6 +99,15 @@ function Sidebar({
         >
           {SAVE_LABEL[saveState]}
         </span>
+        <button
+          data-variant="icon"
+          className={styles.close}
+          title="Close file"
+          aria-label="Close file"
+          onClick={onExit}
+        >
+          <X size={14} />
+        </button>
       </div>
       <div className={styles.actionBar}>
         <div className={styles.actions}>
@@ -143,7 +152,6 @@ function Sidebar({
         <div className={styles.actions}>
           <button onClick={onVariablesOpen}>Variables</button>
           <button onClick={onLoadTestOpen}>Load test settings</button>
-          <button onClick={onExit}>Close file</button>
         </div>
       </div>
       <div
