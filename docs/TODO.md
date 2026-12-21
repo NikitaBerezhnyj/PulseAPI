@@ -20,7 +20,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: move variable handling into `src-tauri/src/parser/variables.rs` (module `variables`): `{{name}}` / `{{ name }}` with names of letters, digits, `_`, `-`, `.`; values may reference other variables (depth limit 5, cycle-safe); return the list of unresolved names alongside the result. `@name = value` values may be quoted; a value containing `"` must be written so it re-parses to the same value. Keep `HttpFile::apply_variables` working (it may call the new module). Unit tests for each rule.
   - Done when: all rules above are covered by passing tests and existing parser tests still pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml variables`
-- [ ] fix: create requests in files without an ungrouped group
+- [x] fix: create requests in files without an ungrouped group
   - Do: `create_request(None, ..)` and `move_request(.., None)` must create the unnamed group on demand and place it first in `groups` (so it re-parses identically). Extract the "find or create ungrouped group" logic into a `HttpFile` method with unit tests (empty file, file starting with a group banner).
   - Done when: tests show creating a root request in an empty file and in a banner-first file works and round-trips.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`

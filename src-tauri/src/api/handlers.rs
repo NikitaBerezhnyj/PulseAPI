@@ -178,11 +178,7 @@ pub fn create_request(
                 .iter_mut()
                 .find(|g| g.id == id)
                 .ok_or("Group not found")?,
-            None => http_file
-                .groups
-                .iter_mut()
-                .find(|g| g.name.is_none())
-                .ok_or("Ungrouped group not found")?,
+            None => http_file.ungrouped_mut(),
         };
 
         let request = HttpRequest::new(method, url);
@@ -278,14 +274,14 @@ pub fn move_request(
             source_group.requests.remove(pos)
         };
 
-        let target_group = http_file
-            .groups
-            .iter_mut()
-            .find(|g| match to_group_id {
-                Some(id) => g.id == id,
-                None => g.name.is_none(),
-            })
-            .ok_or("Target group not found")?;
+        let target_group = match to_group_id {
+            Some(id) => http_file
+                .groups
+                .iter_mut()
+                .find(|g| g.id == id)
+                .ok_or("Target group not found")?,
+            None => http_file.ungrouped_mut(),
+        };
 
         target_group.requests.push(request);
         target_group
