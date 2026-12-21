@@ -16,7 +16,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: parse `# @timeout <seconds>` and `# @no-redirect` into `HttpRequest.timeout` / `follow_redirects`; write them only when they differ from defaults (30 s, follow). Document in docs/GLOSSARY.md already (Directive). Tests in module `parser`.
   - Done when: a request with `# @timeout 5` and `# @no-redirect` round-trips and the parsed struct has timeout 5 s and follow_redirects false.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`
-- [ ] fix: variable syntax and quoting
+- [x] fix: variable syntax and quoting
   - Do: move variable handling into `src-tauri/src/parser/variables.rs` (module `variables`): `{{name}}` / `{{ name }}` with names of letters, digits, `_`, `-`, `.`; values may reference other variables (depth limit 5, cycle-safe); return the list of unresolved names alongside the result. `@name = value` values may be quoted; a value containing `"` must be written so it re-parses to the same value. Keep `HttpFile::apply_variables` working (it may call the new module). Unit tests for each rule.
   - Done when: all rules above are covered by passing tests and existing parser tests still pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml variables`

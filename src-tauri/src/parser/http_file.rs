@@ -1,6 +1,6 @@
 use crate::domain::models::HttpRequest;
 use indexmap::IndexMap;
-use regex::Regex;
+use super::variables;
 use serde::Serialize;
 use std::time::Duration;
 use uuid::Uuid;
@@ -42,7 +42,7 @@ impl HttpFile {
                 let parts: Vec<&str> = line[1..].splitn(2, '=').collect();
                 if parts.len() == 2 {
                     let key = parts[0].trim().to_string();
-                    let value = parts[1].trim().trim_matches('"').to_string();
+                    let value = variables::parse_value(parts[1]);
                     variables.insert(key, value);
                 }
                 i += 1;
@@ -243,17 +243,7 @@ impl HttpFile {
     }
 
     pub fn replace_variables(&self, text: &str) -> String {
-        let re = Regex::new(r"\{\{(\w+)\}\}").unwrap();
-
-        re.replace_all(text, |caps: &regex::Captures| {
-            let var_name = &caps[1];
-
-            self.variables
-                .get(var_name)
-                .cloned()
-                .unwrap_or_else(|| caps[0].to_string())
-        })
-        .to_string()
+        variables::resolve(text, &self.variables).text
     }
 
     pub fn apply_variables(&self, mut request: HttpRequest) -> HttpRequest {
@@ -274,7 +264,7 @@ impl HttpFile {
         let mut result = String::new();
 
         for (key, value) in &self.variables {
-            result.push_str(&format!("@{} = \"{}\"\n", key, value));
+            result.push_str(&format!("@{} = {}\n", key, variables::format_value(value)));
         }
 
         if !self.variables.is_empty() {
