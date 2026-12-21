@@ -339,6 +339,8 @@ pub fn rename_request(
 pub fn update_request(
     request_id: Uuid,
     request: HttpRequest,
+    checks: Vec<String>,
+    captures: Vec<String>,
     state: State<AppState>,
 ) -> Result<(), String> {
     {
@@ -349,6 +351,7 @@ pub fn update_request(
         for group in &mut http_file.groups {
             if let Some(named_req) = group.requests.iter_mut().find(|r| r.id == request_id) {
                 named_req.request = request;
+                named_req.set_directives(&checks, &captures);
                 found = true;
                 break;
             }
@@ -567,6 +570,6 @@ pub fn import_curl(
         request.url.clone(),
         state.clone(),
     )?;
-    update_request(id, request, state)?;
+    update_request(id, request, Vec::new(), Vec::new(), state)?;
     Ok(id)
 }

@@ -30,6 +30,36 @@ pub struct NamedRequest {
     pub request: HttpRequest,
 }
 
+impl NamedRequest {
+    pub fn set_directives(&mut self, checks: &[String], captures: &[String]) {
+        self.comments.retain(|c| {
+            let d = c.trim().strip_prefix('#').map(str::trim);
+            !d.is_some_and(|d| d.starts_with("expect:") || d.starts_with("capture:"))
+        });
+        self.checks.clear();
+        self.captures.clear();
+        self.check_errors.clear();
+        for line in checks {
+            match checks::parse_check(line) {
+                Ok(check) => self.checks.push(check),
+                Err(e) => self.reject(line, e),
+            }
+        }
+        for line in captures {
+            match checks::parse_capture(line) {
+                Ok(capture) => self.captures.push(capture),
+                Err(e) => self.reject(line, e),
+            }
+        }
+    }
+
+    fn reject(&mut self, line: &str, error: String) {
+        let line = line.trim();
+        self.check_errors.push(format!("{line}: {error}"));
+        self.comments.push(line.to_string());
+    }
+}
+
 #[derive(Default)]
 struct Notes {
     comments: Vec<String>,
@@ -548,6 +578,24 @@ X-Trace: on
         let again = &HttpFile::parse(&saved).groups[0].requests[0];
         assert_eq!(again.request.timeout, Some(Duration::from_secs(5)));
         assert!(!again.request.follow_redirects);
+    }
+
+    #[test]
+    fn set_directives_keeps_malformed_lines_as_comments() {
+        let mut req = root_request("R");
+        req.comments.push("# note".into());
+        req.set_directives(
+            &["# expect: status == 200".into(), "# expect: status".into()],
+            &["# capture: id = json.id".into()],
+        );
+        assert_eq!(req.checks.len(), 1);
+        assert_eq!(req.captures.len(), 1);
+        assert_eq!(req.check_errors.len(), 1);
+        assert_eq!(req.comments, vec!["# note", "# expect: status"]);
+
+        req.set_directives(&["# expect: status == 201".into()], &[]);
+        assert_eq!(req.comments, vec!["# note"]);
+        assert!(req.check_errors.is_empty() && req.captures.is_empty());
     }
 
     fn root_request(name: &str) -> NamedRequest {
