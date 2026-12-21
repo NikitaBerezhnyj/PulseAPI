@@ -1,0 +1,120 @@
+# PulseAPI design
+
+Values live in `src/styles/variables.css`. This file says what they mean and how to use them.
+
+## Concept: the file, annotated
+
+PulseAPI is a view of an `.http` file that lives in Git. Two voices, never mixed:
+
+- **The file speaks mono.** Anything that is, or will be, text in the file or on the wire: method, URL, header names and values, bodies, variable names and values, check and capture lines, request and response data, file paths.
+- **The app speaks sans.** Labels, buttons, tabs, menus, messages, group and request names.
+
+The surface is flat warm graphite with bone text. One signal pink marks what runs (Send) and where you are (active request, active tab, focus). Everything else is quiet, so a failed check is the loudest thing after Send.
+
+Assumed scene: a developer with the app next to an editor and a terminal for hours, mostly dark surroundings. Dark theme only.
+
+## Palette
+
+| Role | Token | Value | Use |
+|---|---|---|---|
+| ground | `--color-bg` | `#181512` | window, editor and response background |
+| raised | `--color-surface` | `#211d19` | sidebar, inputs, modals, menus |
+| raised, hover | `--color-surface-alt` | `#2b2621` | hover, selected row, chips, `code` |
+| line | `--color-border` | `#3b352f` | 1px dividers and input borders |
+| line, hover | `--color-border-hover` | `#574f46` | input and button border on hover, scrollbar thumb |
+| text | `--color-text` | `#ebe4d6` | content |
+| muted | `--color-text-muted` | `#aba193` | labels, meta, inactive tabs, placeholders, methods |
+| disabled | `--color-text-disabled` | `#6f675c` | disabled controls and gutters only, never information |
+| accent | `--color-accent` (`-hover`, `-active`) | `#ff7fb2` | Send, active item, active tab, focus ring, caret, links |
+| on accent | `--color-on-accent` | `#2a0f1c` | text and icons on an accent fill |
+| success | `--color-success` | `#93bd86` | 2xx, passed check |
+| warning | `--color-warning` | `#dba94a` | 3xx, 4xx, unresolved variable, file changed on disk |
+| error | `--color-error` | `#f07a5c` | 5xx, transport error, failed check, destructive action |
+
+Contrast on ground / raised / hover: text 14.4 / 13.2 / 11.8, muted 7.1 / 6.6 / 5.9, accent 7.7 / 7.1 / 6.4, error 6.6 / 6.1 / 5.5; on-accent on accent 7.5.
+
+Pink is used because no status needs that hue. Status colour never appears without a word, number or icon beside it. Tints are made with `color-mix(in srgb, var(--color-…) 12%, transparent)`; no literal colours outside `variables.css`. Modal backdrop is `--color-backdrop`.
+
+### Method treatment
+
+Methods are uppercase mono 12px, weight 600, no fill, no border, in a fixed 7ch column so names align. All use `--color-text-muted`; `DELETE` alone uses `--color-error`. The word identifies the method, not the hue.
+
+## Typography
+
+- UI: **Golos Text** (`--font-family`), weights 400, 500, 600.
+- File: **JetBrains Mono** (`--font-family-mono`), weights 400, 600.
+
+Both come from `@fontsource/*` and cover Cyrillic, since request and group names are user text. Import any new weight in `main.tsx` before using it.
+
+| Token | Size | Use |
+|---|---|---|
+| `--font-size-sm` | 12px | minimum: meta, methods, column labels, status strip |
+| `--font-size-md` | 13px | default for UI and code |
+| `--font-size-lg` | 14px | URL field, section headings |
+| `--font-size-xl` | 16px | modal titles |
+| `--font-size-xxl` | 20px | status code in load test results, empty state headings |
+| `--font-size-xxxl` | 28px | Home title, load test key numbers |
+
+Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45, code 1.6. Numbers that change or line up use `font-variant-numeric: tabular-nums`. No uppercase or letter-spaced labels except methods, which are uppercase in the file.
+
+## Spacing, radius, depth
+
+- Spacing steps: 2, 4, 8, 12, 16, 24, 32 (`--space-xs` … `--space-xxxl`). Inside a control 4–8, between controls 8, around a region 12–16, between sections 24.
+- Control height 28px; request bar controls 32px. Rows 28px. Hit targets never under 24×24.
+- Radius: 2px tags and drag ghosts, 4px controls, 6px menus and modals. Nothing rounder, no pills.
+- Regions are separated by 1px lines and the ground/raised step, not by cards. No cards inside panels. Shadows only on things that float (menus, modals, toasts, drag ghost).
+
+## Motion
+
+- `--transition-fast` 100ms for colour and border on hover and press.
+- `--transition-normal` 160ms for menus, toasts and modals: fade with a 4px rise, ease-out. `--transition-slow` 220ms for showing or moving the response panel.
+- Nothing moves on hover, nothing scales or bounces. Panel resizing and switching requests are instant.
+- One moving thing: while a request is in flight, a 2px accent bar runs along the top edge of the response panel.
+- `prefers-reduced-motion`: transitions off, the in-flight bar stays static.
+
+## Components
+
+**Buttons.** One primary per view: `data-variant="primary"` (accent fill, on-accent text, weight 600). Send in the workspace, the confirming action in a modal, Open on Home. Everything else is quiet: raised fill, 1px line, text colour; hover lightens line and fill. Icon-only buttons have no border or fill until hover and always have a `title`. Destructive actions are quiet with error text. Disabled is 50% opacity. No lift, no shadow.
+
+**Focus.** 2px accent outline on `:focus-visible` for every control; `outline: none` is allowed only with an equal replacement. Inputs also turn their border accent.
+
+**Inputs.** Raised fill, 1px line, 4px radius; mono when the value belongs to the file. Placeholder is muted. Invalid: error border and a message below that says how to fix it. An unresolved `{{var}}` is warning colour with a dotted underline; a resolved one is accent.
+
+**Tabs.** A text row on a 1px line: muted, active is text colour with a 2px accent underline. No boxes or fills. A count follows the label as muted mono (`Headers 3`); the Checks count turns error when something failed.
+
+**Status strip.** One 32px mono line at the top of the response: status code and reason (coloured by class, weight 600), time, size, content type, check result (`3/4 passed`), then quiet actions (pretty/raw, copy) at the right. Items are separated by 16px, no boxes. It truncates the content type first.
+
+**Lists.** Request rows: method column, name, 28px high. Active row: raised hover fill and accent name; no side stripe. Row actions appear on hover and on keyboard focus.
+
+**States.** Empty: one sentence saying what belongs here and the action or shortcut that fills it, left-aligned where the content will appear. Loading: muted text in place. Error: error colour, the raw message in mono, and what to do next. Copy is plain, no slogans.
+
+## Layouts
+
+### Workspace
+
+Three regions separated by lines.
+
+1. **Sidebar**, raised, 280px (resizable 220–480). Top: file name in mono. Then quiet actions (new request, new group, import curl), the request tree, and a footer with the environment select, Variables, Load test settings and Close file.
+2. **Request**, ground. A 48px request bar: method select (mono), URL (mono 14, takes the width), Send (primary), Test (quiet), Copy as curl (icon). While sending, Cancel takes Send's place. Below it the tabs (Params, Headers, Auth, Body, Checks) and the editor.
+3. **Response**, ground, under the request by default (40% height) with a toggle that moves it to the right (50% width); the choice is remembered. Ctrl+` hides it.
+
+Without a selected request the request region says to pick one on the left or create one.
+
+### Response panel
+
+Status strip, then tabs Body / Headers / Checks, then content filling the rest; only the content scrolls.
+
+- Body: read-only CodeMirror themed from tokens, edge to edge. Binary bodies show a one-line notice with the size.
+- Headers: two mono columns, names muted, hairline row dividers, duplicates kept.
+- Checks: one row per check: pass/fail icon, the `expect` line in mono, the actual value at the right. Failed rows first get a 12% error tint. Captured variables and unresolved names follow as plain lists.
+- Empty: "Send the request to see its response." with Ctrl+Enter. Error: message in place of the strip and body.
+- Load test: the strip shows progress or totals. Then, top to bottom: requests/sec, succeeded and failed as large mono numbers in one row; a percentile table (min, avg, p50, p95, p99, max); horizontal bars per status code labelled with code and count; transport errors list.
+
+### Home
+
+Not a centred card. A left-aligned column, max 640px, 32px from the top and left.
+
+- Header row: "PulseAPI", then Open file (primary) and New file (quiet).
+- Recent files are the main content: each row has the file name (mono, text) over its folder (mono 12, muted), a remove button on hover or focus. Missing files are muted and marked "missing".
+- With no recent files: one sentence on `.http` files and a three-line mono sample.
+- The whole window is the drop target; while dragging, a dashed accent inset outline and "Drop to open".
