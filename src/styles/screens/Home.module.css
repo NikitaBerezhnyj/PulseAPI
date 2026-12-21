@@ -34,11 +34,56 @@
     color: var(--color-text);
 }
 
-.subtitle {
-    font-size: var(--font-size-lg);
-    color: var(--color-text-muted);
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-md);
+}
 
-    margin: 0 0 var(--space-xxl) 0;
+.hint {
+    color: var(--color-text-muted);
+    margin: var(--space-lg) 0;
+}
+
+.recentList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    max-width: 480px;
+}
+
+.recentItem {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.recentPath {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--color-text);
+    cursor: pointer;
+    padding: var(--space-sm);
+}
+
+.recentPath:disabled {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+    cursor: default;
+}
+
+.removeButton {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
 }
 
 .openButton {

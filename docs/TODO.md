@@ -145,7 +145,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: home and environment ui
 
-- [ ] feat: home screen with recent files, new file and drop
+- [x] feat: home screen with recent files, new file and drop
   - Do: Home lists recent files (`get_recent_files`), missing ones marked and removable, Open and New file (save dialog → `create_http_file`), and accepts a dropped `.http` file (Tauri file-drop event). Remove the random slogan system (`constants/subtitles.ts`, `utils/randomSubtitle.ts`) and the random URL placeholder (`utils/randomUrl.ts`, `constants/urls.ts`) if unused; use a fixed neutral placeholder. Home layout is functional now; styling comes with the redesign.
   - Done when: build passes.
   - Check: `npm run build`

@@ -19,3 +19,20 @@ export function clearRecentFile() {
 export function relativePath(path: string) {
   return invoke<string>("relative_path", { path });
 }
+
+export interface RecentFile {
+  path: string;
+  exists: boolean;
+}
+
+export function getRecentFiles() {
+  return invoke<RecentFile[]>("get_recent_files");
+}
+
+export function removeRecentFile(path: string) {
+  return invoke<void>("remove_recent_file", { path });
+}
+
+export function createHttpFile(path: string) {
+  return invoke<void>("create_http_file", { path });
+}
