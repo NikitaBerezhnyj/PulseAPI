@@ -111,6 +111,10 @@ function Workspace({ onExit }: WorkspaceProps) {
           avgResponseTimeMs: 0,
           minResponseTimeMs: 0,
           maxResponseTimeMs: 0,
+          p50ResponseTimeMs: 0,
+          p95ResponseTimeMs: 0,
+          p99ResponseTimeMs: 0,
+          cancelled: false,
           requestsPerSecond: 0,
           errors: [],
           statusCodes: {}

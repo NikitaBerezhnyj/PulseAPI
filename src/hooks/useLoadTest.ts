@@ -39,9 +39,13 @@ export function useLoadTest() {
       avgResponseTimeMs: durationToMs(result.avg_response_time),
       minResponseTimeMs: durationToMs(result.min_response_time),
       maxResponseTimeMs: durationToMs(result.max_response_time),
+      p50ResponseTimeMs: durationToMs(result.p50_response_time),
+      p95ResponseTimeMs: durationToMs(result.p95_response_time),
+      p99ResponseTimeMs: durationToMs(result.p99_response_time),
       requestsPerSecond: result.requests_per_second,
       errors: result.errors,
-      statusCodes: result.status_codes
+      statusCodes: result.status_codes,
+      cancelled: result.cancelled
     };
   }
 

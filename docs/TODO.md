@@ -42,7 +42,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## fix: load test accuracy
 
-- [ ] fix: load test statistics and execution
+- [x] fix: load test statistics and execution
   - Do: in `domain/load_test.rs`: build one `reqwest::blocking::Client` shared by all workers (extract client building from `executor.rs` so both use it, `execute_with_client`); success = got a response with status < 400, other statuses and errors counted as failed (status codes map still records every status); rps = completed / total time; add p50/p95/p99 computed by a pure function `summarize(durations)` (module `stats`, unit tests: empty, one, many, nearest-rank); validate `concurrent >= 1` and `total_requests >= 1` returning an error instead of panicking; remove the 10 ms sleep from the worker callback and throttle progress emission to at most one per 50 ms plus a final one; add an `Arc<AtomicBool>` cancel flag checked before each request. Result gets `p50_response_time`, `p95_response_time`, `p99_response_time`, `cancelled`. Update `execute_load_test` to return `Result`, add a `cancel_load_test` command and register it, and update CLI output (percentiles, validation error) and the types and mapper (`src/types/load-test.ts`, `useLoadTest.ts`, `LoadTestResponseView.tsx` to show p50/p95/p99).
   - Done when: stats tests pass, `-c 0` exits with an error message, tsc clean.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml stats`
