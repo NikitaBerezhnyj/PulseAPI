@@ -19,7 +19,9 @@ export interface IHttpRequest {
 
 export interface IHttpResponse {
   status: number;
-  headers: Record<string, string>;
+  headers: [string, string][];
   body: string;
+  is_binary: boolean;
   time_ms: number;
+  size: number;
 }

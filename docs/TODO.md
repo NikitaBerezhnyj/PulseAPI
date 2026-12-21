@@ -31,7 +31,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: make `execute_request` an `async` command: clone the resolved request out of the `current_file` lock, drop the lock, run `execute` inside `tokio::task::spawn_blocking`. Same for any other command that waits on the network or disk for long. Add `tokio` features needed (`rt`, `macros`) if missing. No `println!` debug left in handlers (remove the one in `rename_group`).
   - Done when: it builds and no command holds the `AppState` mutex during network I/O (state this in docs/PROGRESS.md only if a surprise was found).
   - Check: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] fix: response model matches the UI
+- [x] fix: response model matches the UI
   - Do: change `HttpResponse` to serialize `time_ms` (number), `size` (bytes, from raw bytes), `headers` as an ordered list of `[name, value]` pairs with duplicates kept, `body` as lossy UTF-8 and `is_binary` (true when the bytes are not valid UTF-8). Update `executor.rs`, CLI printing and `src/types/http.ts`, and every frontend place that reads headers (`HttpResponseView.tsx`, `ResponseViewer.tsx`) so the response time and headers display. Add a `runner`-independent unit test in module `executor` using a local `TcpListener` that serves a response with two `Set-Cookie` headers.
   - Done when: the duplicate-header test passes and `tsc` is clean.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml executor`
