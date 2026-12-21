@@ -193,6 +193,8 @@ pub fn create_request(
             id: request_id,
             name,
             comments: Vec::new(),
+            checks: Vec::new(),
+            check_errors: Vec::new(),
             request,
         });
     }

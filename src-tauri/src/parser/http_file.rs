@@ -1,3 +1,4 @@
+use crate::domain::checks::{self, Check};
 use crate::domain::models::HttpRequest;
 use indexmap::IndexMap;
 use super::variables;
@@ -23,7 +24,16 @@ pub struct NamedRequest {
     pub id: Uuid,
     pub name: String,
     pub comments: Vec<String>,
+    pub checks: Vec<Check>,
+    pub check_errors: Vec<String>,
     pub request: HttpRequest,
+}
+
+#[derive(Default)]
+struct Notes {
+    comments: Vec<String>,
+    checks: Vec<Check>,
+    check_errors: Vec<String>,
 }
 
 impl HttpFile {
@@ -108,11 +118,13 @@ impl HttpFile {
                 let request_name = line.trim_start_matches('#').trim().to_string();
                 i += 1;
 
-                if let Some((request, comments)) = Self::parse_single_request(&lines, &mut i) {
+                if let Some((request, notes)) = Self::parse_single_request(&lines, &mut i) {
                     let named = NamedRequest {
                         id: Uuid::new_v4(),
                         name: request_name,
-                        comments,
+                        comments: notes.comments,
+                        checks: notes.checks,
+                        check_errors: notes.check_errors,
                         request,
                     };
 
@@ -161,12 +173,12 @@ impl HttpFile {
     fn parse_single_request(
         lines: &[&str],
         i: &mut usize,
-    ) -> Option<(HttpRequest, Vec<String>)> {
-        let mut comments = Vec::new();
+    ) -> Option<(HttpRequest, Notes)> {
+        let mut notes = Notes::default();
         let mut settings = HttpRequest::default();
         while *i < lines.len() && (lines[*i].trim().is_empty() || Self::is_comment(lines[*i])) {
             if !lines[*i].trim().is_empty() {
-                Self::take_comment(lines[*i], &mut comments, &mut settings);
+                Self::take_comment(lines[*i], &mut notes, &mut settings);
             }
             *i += 1;
         }
@@ -206,7 +218,7 @@ impl HttpFile {
             } else if line.trim().is_empty() {
                 in_body = true;
             } else if Self::is_comment(line) {
-                Self::take_comment(line, &mut comments, &mut settings);
+                Self::take_comment(line, &mut notes, &mut settings);
             } else if let Some((key, value)) = line.split_once(':') {
                 headers.insert(key.trim().to_string(), value.trim().to_string());
             } else {
@@ -236,13 +248,24 @@ impl HttpFile {
                 timeout: settings.timeout,
                 follow_redirects: settings.follow_redirects,
             },
-            comments,
+            notes,
         ))
     }
 
-    fn take_comment(line: &str, comments: &mut Vec<String>, settings: &mut HttpRequest) {
+    fn take_comment(line: &str, notes: &mut Notes, settings: &mut HttpRequest) {
         let line = line.trim();
+        let comments = &mut notes.comments;
         let directive = line.strip_prefix('#').map(str::trim);
+        if directive.is_some_and(|d| d.starts_with("expect:")) {
+            match checks::parse_check(line) {
+                Ok(check) => notes.checks.push(check),
+                Err(e) => {
+                    notes.check_errors.push(format!("{line}: {e}"));
+                    comments.push(line.to_string());
+                }
+            }
+            return;
+        }
         match directive {
             Some("@no-redirect") => settings.follow_redirects = false,
             Some(d) => match d
@@ -296,6 +319,10 @@ impl HttpFile {
                 result.push_str(&format!("### {}\n", named_req.name));
                 for comment in &named_req.comments {
                     result.push_str(comment);
+                    result.push('\n');
+                }
+                for check in &named_req.checks {
+                    result.push_str(&check.raw);
                     result.push('\n');
                 }
                 let defaults = HttpRequest::default();
@@ -511,6 +538,8 @@ X-Trace: on
             id: Uuid::new_v4(),
             name: name.to_string(),
             comments: Vec::new(),
+            checks: Vec::new(),
+            check_errors: Vec::new(),
             request: HttpRequest::new("GET".to_string(), "https://x.test".to_string()),
         }
     }
@@ -560,5 +589,32 @@ X-Trace: on
         let req = &file.groups[0].requests[0];
         assert_eq!(req.comments, ["# @timeout soon"]);
         assert_eq!(req.request.timeout, Some(Duration::from_secs(30)));
+    }
+
+    #[test]
+    fn expect_lines_are_parsed_and_written_back_verbatim() {
+        let src = "### A\n# note\n# expect: status == 200\n# expect:   json.data.id  >=  \"3\"\nGET https://x.test\n\n";
+        let file = HttpFile::parse(src);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.checks.len(), 2);
+        assert_eq!(req.checks[0].target, checks::Target::Status);
+        assert_eq!(req.comments, ["# note"]);
+        assert!(req.check_errors.is_empty());
+        assert_eq!(
+            file.to_http_string(),
+            "### A\n# note\n# expect: status == 200\n# expect:   json.data.id  >=  \"3\"\nGET https://x.test\n\n"
+        );
+    }
+
+    #[test]
+    fn malformed_expect_is_kept_as_comment_and_reported() {
+        let src = "### A\n# expect: status ~ 200\n# expect: status == 200\nGET https://x.test\n\n";
+        let file = HttpFile::parse(src);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.comments, ["# expect: status ~ 200"]);
+        assert_eq!(req.checks.len(), 1);
+        assert_eq!(req.check_errors.len(), 1);
+        assert!(req.check_errors[0].contains("unknown operator"));
+        assert_eq!(file.to_http_string(), src);
     }
 }
