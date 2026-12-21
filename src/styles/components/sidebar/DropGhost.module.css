@@ -18,3 +18,7 @@
     font-weight: var(--font-weight-lg);
     color: var(--color-text-muted);
 }
+
+.delete {
+    color: var(--color-error);
+}

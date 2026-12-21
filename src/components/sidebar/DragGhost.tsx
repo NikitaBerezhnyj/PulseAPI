@@ -24,7 +24,9 @@ function DragGhost({ dragState, groups }: { dragState: DragState; groups: IHttpG
         top: pos.y - 10
       }}
     >
-      <span className={styles.method}>{req.request.method}</span>
+      <span className={`${styles.method} ${req.request.method === "DELETE" ? styles.delete : ""}`}>
+        {req.request.method}
+      </span>
       {req.name}
     </div>
   );

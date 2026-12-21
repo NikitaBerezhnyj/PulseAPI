@@ -175,6 +175,12 @@ select {
   transition: border-color var(--transition-fast);
 }
 
+input:where(:hover:not(:disabled)),
+textarea:where(:hover:not(:disabled)),
+select:where(:hover:not(:disabled)) {
+  border-color: var(--color-border-hover);
+}
+
 input:focus,
 textarea:focus,
 select:focus {

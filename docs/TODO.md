@@ -166,7 +166,7 @@ Every task here starts by loading the `impeccable` skill (and `antialgorithm` fo
   - Do: use impeccable (shape/teach flow, non-interactive: decide yourself, do not ask) to write `docs/DESIGN.md`: concept, palette with named roles (ground, raised, text, muted, accent, success, warning, error and method treatment), typography (two bundled faces via `@fontsource/*`, scale with a 12px minimum), spacing, radius, motion, component rules (buttons: one primary, rest quiet; inputs; tabs; status strip), and the layout decisions for workspace, response panel and Home. Then rewrite `src/styles/variables.css` with the new tokens (remove `--font-size-sm: 8px` and the Swagger method colours), import fonts in `main.tsx`, and make `App.css` global styles neutral (no global blue `button`). The app must still build; screens are restyled in the next tasks.
   - Done when: DESIGN.md exists, tokens replaced, build passes.
   - Check: `npm run build`
-- [ ] style: workspace shell, sidebar and request editor
+- [x] style: workspace shell, sidebar and request editor
   - Do: restyle `Sidebar`, `RequestList`/`GroupItem`/`RequestItem`, `RequestEditor`, `RequestConfigPanel`, editors, `VariableInput`, `KeyValueEditor`, `DropdownButton` per DESIGN.md. Method as mono text with restrained tint, one accent for Send and active item, real focus rings (remove `outline: none` without replacement), hover/active/disabled states, drag-and-drop ghosts. Replace the empty states with designed ones. Use impeccable's critique/polish on the result.
   - Done when: build passes; no hard-coded colours outside tokens (grep the CSS).
   - Check: `npm run build`
