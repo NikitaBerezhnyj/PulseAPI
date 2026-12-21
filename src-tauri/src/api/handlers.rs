@@ -164,13 +164,13 @@ pub async fn execute_request(
         (named, scope, base_dir)
     };
 
-    let client = build_client(&named.request).map_err(|e| e.to_string())?;
     let (report, runtime) = tokio::task::spawn_blocking(move || {
+        let client = build_client(&named.request).map_err(|e| e.to_string())?;
         let report = run_request(&named, &mut scope, &client, &base_dir);
-        (report, scope.runtime)
+        Ok::<_, String>((report, scope.runtime))
     })
     .await
-    .map_err(|e| e.to_string())?;
+    .map_err(|e| e.to_string())??;
 
     *state.runtime_variables.lock().unwrap() = runtime;
     Ok(report)
