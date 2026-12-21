@@ -297,7 +297,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
   if (loading) {
     return (
       <div className={styles.status}>
-        <p>Loading...</p>
+        <p>Loading file…</p>
       </div>
     );
   }
@@ -307,6 +307,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
       <div className={`${styles.status} ${styles.statusError}`}>
         <h2>Error</h2>
         <p>{requestsError}</p>
+        <button onClick={onExit}>Back to start</button>
       </div>
     );
   }
@@ -315,7 +316,8 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
     return (
       <div className={styles.status}>
         <h2>No requests loaded</h2>
-        <p>Try opening a file again</p>
+        <p>Open the file again from the start screen.</p>
+        <button onClick={onExit}>Back to start</button>
       </div>
     );
   }

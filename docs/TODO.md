@@ -174,7 +174,7 @@ Every task here starts by loading the `impeccable` skill (and `antialgorithm` fo
   - Do: restyle the response panel and tabs, status strip, Checks list, CodeMirror theme (replace one-dark with a theme made from the tokens), and `LoadTestResponseView` (a proper results layout: key numbers, percentile row, status code bars, errors). Reconsider the panel placement (side-by-side option or a toggle between bottom and right) if DESIGN.md calls for it.
   - Done when: build passes.
   - Check: `npm run build`
-- [ ] style: home screen, modals and system states
+- [x] style: home screen, modals and system states
   - Do: redesign Home (recent files as the main content, not a centred card with a button), modals (Variables, Load test, Import curl), Loading and Error screens, toasts/notices (file changed, copy confirmation), scrollbars. Apply impeccable's audit for accessibility (contrast, focus order, hit sizes, reduced motion) and fix findings.
   - Done when: build passes and `npm run lint` reports no new errors in changed files.
   - Check: `npm run build`
