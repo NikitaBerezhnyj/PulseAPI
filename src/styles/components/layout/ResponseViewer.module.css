@@ -98,22 +98,24 @@
     font-weight: var(--font-weight-lg);
 }
 
-.status200,
-.status201,
-.status204 {
+.status2xx {
     color: var(--color-success);
 }
 
-.status400,
-.status401,
-.status403,
-.status404 {
+.status3xx {
+    color: var(--color-accent);
+}
+
+.status4xx {
     color: var(--color-warning);
 }
 
-.status500,
-.status503 {
+.status5xx {
     color: var(--color-error);
+}
+
+.statusOther {
+    color: var(--color-text-muted);
 }
 
 .time {

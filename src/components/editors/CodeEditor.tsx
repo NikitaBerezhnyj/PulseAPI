@@ -75,7 +75,7 @@ const fontExtension = EditorView.theme({
 
 interface CodeEditorProps {
   value: string;
-  onChange: (value: string) => void;
+  onChange?: (value: string) => void;
   extensions?: Extension[];
   readOnly?: boolean;
   placeholder?: string;

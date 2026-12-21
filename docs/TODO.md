@@ -119,7 +119,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: response panel
 
-- [ ] feat: tabbed response panel with highlighted body
+- [x] feat: tabbed response panel with highlighted body
   - Do: rebuild `ResponseViewer`/`HttpResponseView`: tabs Body / Headers / Checks (Checks tab lists each check pass/fail with actual value, captured variables, unresolved variable warnings from the run report; tab hidden if the request has none). Body: read-only CodeMirror with language by content type (json, xml, plain), Pretty/Raw toggle, Copy button, binary notice when `is_binary`. Status colour for every class (2xx, 3xx, 4xx, 5xx, other) via CSS classes, not a list of exact codes. Header strip shows status, time (`formatDuration`), size (`formatSize`), content type. Wire the run report from `execute_request` into this panel (change `useRequests.execute` to return the report). Keep the panel position as is; layout comes with the redesign.
   - Done when: build passes and the Checks tab renders data from a report object.
   - Check: `npm run build`

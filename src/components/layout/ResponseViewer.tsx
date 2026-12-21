@@ -1,8 +1,8 @@
-import { useMemo } from "react";
 import { useResizable } from "../../hooks/useResizable";
 import { ResponseData } from "../../types/response";
 import styles from "../../styles/components/layout/ResponseViewer.module.css";
 import { HttpResponseView } from "../response/HttpResponseView";
+import { formatDuration, formatSize } from "../../utils/format";
 import { LoadTestResponseView } from "../response/LoadTestResponseView";
 
 interface ResponseViewerProps {
@@ -20,31 +20,6 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
     maxSize: 600,
     defaultSize: 250
   });
-
-  const parsedBody = useMemo(() => {
-    if (!response || response.type !== "http") return null;
-    try {
-      return JSON.parse(response.data.body);
-    } catch {
-      return response.data.body;
-    }
-  }, [response]);
-
-  const formatDuration = (ms: number): string => {
-    if (ms < 1000) {
-      return `${Math.round(ms)} ms`;
-    }
-
-    if (ms < 60_000) {
-      return `${(ms / 1000).toFixed(2)} s`;
-    }
-
-    const seconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(seconds / 60);
-    const restSeconds = seconds % 60;
-
-    return `${minutes} m ${restSeconds} s`;
-  };
 
   if (!response) {
     return (
@@ -90,7 +65,7 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
       : undefined;
 
   const statusClass =
-    response.type === "http" ? (styles[`status${response.data.status}`] ?? "") : "";
+    response.type === "http" ? (styles[`status${Math.floor(response.data.status / 100)}xx`] ?? styles.statusOther) : "";
 
   return (
     <div className={styles.panel} style={{ height }}>
@@ -108,7 +83,9 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
               <>
                 <span className={`${styles.status} ${statusClass}`}>{response.data.status}</span>
 
-                <span className={styles.time}>{response.data.time_ms} ms</span>
+                <span className={styles.time}>{formatDuration(response.data.time_ms)}</span>
+
+                <span className={styles.time}>{formatSize(response.data.size)}</span>
 
                 {contentType && <span className={styles.type}>{contentType}</span>}
               </>
@@ -131,7 +108,7 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
         </div>
 
         {response.type === "http" ? (
-          <HttpResponseView data={response.data} parsedBody={parsedBody} />
+          <HttpResponseView data={response.data} report={response.report} />
         ) : (
           <LoadTestResponseView
             data={response.data}
