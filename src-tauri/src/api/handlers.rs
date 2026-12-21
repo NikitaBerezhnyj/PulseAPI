@@ -14,7 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use tauri::{Manager, State};
+use tauri::{Emitter, Manager, State};
 use uuid::Uuid;
 
 fn auto_save(state: &State<AppState>) -> Result<(), String> {
@@ -531,7 +531,7 @@ pub async fn execute_load_test(
 
     let cancel = Arc::new(AtomicBool::new(false));
     *state.load_test_cancel.lock().unwrap() = Some(Arc::clone(&cancel));
-    let window = app_handle.get_window("main");
+    let window = app_handle.get_webview_window("main");
 
     let result = tokio::task::spawn_blocking(move || {
         run_load_test(

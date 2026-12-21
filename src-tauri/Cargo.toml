@@ -8,10 +8,10 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [build-dependencies]
-tauri-build = { version = "1", features = [] }
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "1", features = ["dialog-open", "dialog-save", "shell-open"] }
+tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.13.1", features = ["json", "blocking"] }
@@ -21,6 +21,7 @@ indicatif = "0.18.3"
 uuid = { version = "1.4", features = ["v4", "serde"] }
 tokio = { version = "1.0", features = ["rt", "macros"] }
 indexmap = { version = "2", features = ["serde"] }
+tauri-plugin-dialog = "2"
 
 [features]
 # This feature is used for production builds or when a dev server is not specified, DO NOT REMOVE!!

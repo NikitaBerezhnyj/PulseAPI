@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { open, save } from "@tauri-apps/api/dialog";
-import { listen } from "@tauri-apps/api/event";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import {
   RecentFile,
   createHttpFile,
@@ -45,8 +45,9 @@ function Home({ onFileLoaded }: HomeProps) {
   }, [refreshRecent]);
 
   useEffect(() => {
-    const unlisten = listen<string[]>("tauri://file-drop", event => {
-      const file = event.payload.find(p => p.toLowerCase().endsWith(".http"));
+    const unlisten = getCurrentWebview().onDragDropEvent(event => {
+      if (event.payload.type !== "drop") return;
+      const file = event.payload.paths.find(p => p.toLowerCase().endsWith(".http"));
       if (file) openPath(file);
     });
     return () => {

@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/tauri";
+import { invoke } from "@tauri-apps/api/core";
 
 export function loadHttpFile(path: string) {
   return invoke<void>("load_http_file", { path });

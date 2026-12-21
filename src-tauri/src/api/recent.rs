@@ -1,3 +1,4 @@
+use tauri::Manager;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -45,8 +46,9 @@ fn push_path(list: &mut Vec<String>, path: &str) {
 
 fn get_recent_file_path(app_handle: &tauri::AppHandle) -> Option<PathBuf> {
     app_handle
-        .path_resolver()
+        .path()
         .app_data_dir()
+        .ok()
         .map(|dir| dir.join(RECENT_FILE_NAME))
 }
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { open } from "@tauri-apps/api/dialog";
+import { open } from "@tauri-apps/plugin-dialog";
 import { relativePath } from "../../api/file.api";
 import { withContentType } from "../../utils/auth";
 import styles from "../../styles/components/request/BodySection.module.css";
