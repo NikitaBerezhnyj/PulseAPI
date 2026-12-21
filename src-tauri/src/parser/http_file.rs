@@ -139,6 +139,20 @@ impl HttpFile {
         HttpFile { variables, groups }
     }
 
+    pub fn ungrouped_mut(&mut self) -> &mut RequestGroup {
+        if self.groups.first().is_none_or(|g| g.name.is_some()) {
+            self.groups.insert(
+                0,
+                RequestGroup {
+                    id: Uuid::new_v4(),
+                    name: None,
+                    requests: Vec::new(),
+                },
+            );
+        }
+        &mut self.groups[0]
+    }
+
     fn is_comment(line: &str) -> bool {
         let line = line.trim();
         (line.starts_with('#') && !line.starts_with("###")) || line.starts_with("//")
@@ -490,6 +504,48 @@ X-Trace: on
         let again = &HttpFile::parse(&saved).groups[0].requests[0];
         assert_eq!(again.request.timeout, Some(Duration::from_secs(5)));
         assert!(!again.request.follow_redirects);
+    }
+
+    fn root_request(name: &str) -> NamedRequest {
+        NamedRequest {
+            id: Uuid::new_v4(),
+            name: name.to_string(),
+            comments: Vec::new(),
+            request: HttpRequest::new("GET".to_string(), "https://x.test".to_string()),
+        }
+    }
+
+    #[test]
+    fn ungrouped_is_created_in_empty_file_and_round_trips() {
+        let mut file = HttpFile::parse("");
+        file.ungrouped_mut().requests.push(root_request("Root"));
+
+        let again = HttpFile::parse(&file.to_http_string());
+        assert_eq!(again.groups.len(), 1);
+        assert_eq!(again.groups[0].name, None);
+        assert_eq!(again.groups[0].requests[0].name, "Root");
+    }
+
+    #[test]
+    fn ungrouped_is_created_first_in_banner_first_file() {
+        let src = "### ==================================\n### ============= Users =============\n### ==================================\n### List\nGET https://x.test/users\n\n";
+        let mut file = HttpFile::parse(src);
+        file.ungrouped_mut().requests.push(root_request("Root"));
+
+        let again = HttpFile::parse(&file.to_http_string());
+        assert_eq!(again.groups.len(), 2);
+        assert_eq!(again.groups[0].name, None);
+        assert_eq!(again.groups[0].requests[0].name, "Root");
+        assert_eq!(again.groups[1].name.as_deref(), Some("Users"));
+        assert_eq!(again.groups[1].requests[0].name, "List");
+    }
+
+    #[test]
+    fn ungrouped_reuses_existing_first_group() {
+        let mut file = HttpFile::parse(FIXTURE);
+        let id = file.groups[0].id;
+        assert_eq!(file.ungrouped_mut().id, id);
+        assert_eq!(file.groups.len(), 2);
     }
 
     #[test]
