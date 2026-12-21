@@ -50,3 +50,11 @@ export function getEnvironments() {
 export function setEnvironment(name: string | null) {
   return invoke<void>("set_environment", { name });
 }
+
+export function requestToCurl(requestId: string) {
+  return invoke<string>("request_to_curl", { requestId });
+}
+
+export function importCurl(command: string, groupId: string | null, name: string) {
+  return invoke<string>("import_curl", { command, groupId, name });
+}

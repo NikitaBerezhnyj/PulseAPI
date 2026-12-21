@@ -4,6 +4,7 @@ import { DropdownButton } from "../common/DropdownButton";
 import { HttpMethod, IHttpRequest } from "../../types/http";
 import { VariableInput } from "../common/VariableInput";
 import { getRandomUrl } from "../../utils/randomUrl";
+import { Check, Copy } from "lucide-react";
 import { RequestConfigPanel } from "../request/RequestConfigPanel";
 
 interface RequestEditorProps {
@@ -14,6 +15,7 @@ interface RequestEditorProps {
   onTest: (request: IHttpRequest) => void;
   sending: boolean;
   onCancel: (request: IHttpRequest) => void;
+  onCopyCurl: (request: IHttpRequest) => Promise<void>;
 }
 
 const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
@@ -21,9 +23,10 @@ const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HE
 const isHttpMethod = (value: string): value is HttpMethod =>
   HTTP_METHODS.includes(value as HttpMethod);
 
-function RequestEditor({ request, variables, onChange, onSend, onTest, sending, onCancel }: RequestEditorProps) {
+function RequestEditor({ request, variables, onChange, onSend, onTest, sending, onCancel, onCopyCurl }: RequestEditorProps) {
   const [draft, setDraft] = useState<IHttpRequest | null>(null);
   const [action, setAction] = useState("send");
+  const [copied, setCopied] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRef = useRef<IHttpRequest | null>(null);
   const onChangeRef = useRef(onChange);
@@ -92,6 +95,18 @@ function RequestEditor({ request, variables, onChange, onSend, onTest, sending, 
     }
   };
 
+  const handleCopyCurl = async () => {
+    if (!draft) return;
+    flush();
+    try {
+      await onCopyCurl(draft);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>
@@ -128,6 +143,14 @@ function RequestEditor({ request, variables, onChange, onSend, onTest, sending, 
           onChange={value => setAction(value)}
           onClick={handleOnActionButtonPress}
         />
+        <button
+          disabled={!draft}
+          onClick={handleCopyCurl}
+          title="Copy request as curl command"
+        >
+          {copied ? <Check size={14} /> : <Copy size={14} />}
+          <span>{copied ? "Copied" : "Copy as curl"}</span>
+        </button>
         {sending && draft && <button onClick={() => onCancel(draft)}>Cancel</button>}
       </div>
       <div className={styles.editor}>

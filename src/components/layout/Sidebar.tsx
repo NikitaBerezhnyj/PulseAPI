@@ -3,12 +3,13 @@ import RequestList from "../sidebar/RequestList";
 import styles from "../../styles/components/layout/Sidebar.module.css";
 import { IHttpGroup } from "../../types/groups";
 import { IHttpRequest } from "../../types/http";
-import { HeartPulse, LogOut, FlaskConical, Variable, Menu, Plus } from "lucide-react";
+import { HeartPulse, LogOut, FlaskConical, Variable, Menu, Plus, Download } from "lucide-react";
 import { useResizable } from "../../hooks/useResizable";
 
 interface SidebarProps {
   requestsGroups: IHttpGroup[];
   onCreateGroup: () => void;
+  onImportCurl: () => void;
   onGroupRename: (group: IHttpGroup, newName: string) => void;
   onGroupDelete: (group: IHttpGroup) => void;
   newlyCreatedGroupId: string | null;
@@ -30,6 +31,7 @@ function Sidebar({
   onRequestClick,
   onCreateRequest,
   onCreateGroup,
+  onImportCurl,
   onGroupRename,
   onGroupDelete,
   newlyCreatedGroupId,
@@ -135,6 +137,14 @@ function Sidebar({
           >
             <Plus size={14} />
             <span>Group</span>
+          </button>
+          <button
+            className={styles.secondaryAction}
+            title="Import request from a curl command"
+            onClick={onImportCurl}
+          >
+            <Download size={14} />
+            <span>curl</span>
           </button>
         </div>
         <input

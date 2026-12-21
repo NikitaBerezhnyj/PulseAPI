@@ -134,7 +134,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: `Auth` tab: None / Bearer token / Basic (user, password) that reads and writes the `Authorization` header (detect existing header on open, `VariableInput` for values). When the body type is JSON/XML and no `Content-Type` header exists, add the matching one. A "Body from file" control (dialog open, stores `< ./relative/path` relative to the HTTP file; backend command `relative_path(path)` may be added) in `BodySection`.
   - Done when: build passes.
   - Check: `npm run build`
-- [ ] feat: copy as curl and import curl
+- [x] feat: copy as curl and import curl
   - Do: `Copy as curl` button in the request header (uses `request_to_curl`, writes to the clipboard, small confirmation); `Import curl` entry next to "new request" in the sidebar opening a small modal with a textarea, calling `import_curl`, then selecting the new request. API wrappers in `src/api/`.
   - Done when: build passes.
   - Check: `npm run build`

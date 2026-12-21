@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { log } from "../api/log.api";
+import ImportCurlModal from "../components/modals/ImportCurlModal";
+import { requestToCurl } from "../api/requests.api";
 import Sidebar from "../components/layout/Sidebar";
 import VariablesModal from "../components/modals/VariablesModal";
 import { IHttpRequest } from "../types/http";
@@ -37,6 +39,7 @@ function Workspace({ onExit }: WorkspaceProps) {
 
   const responseRef = useRef<HTMLDivElement>(null);
   const sendTokensRef = useRef(new Map<string, object>());
+  const [isImportCurlOpen, setIsImportCurlOpen] = useState(false);
   const loadTestIdRef = useRef<string | null>(null);
 
   const {
@@ -55,6 +58,7 @@ function Workspace({ onExit }: WorkspaceProps) {
     error: requestsError,
     load: loadRequests,
     create: createRequest,
+    importFromCurl,
     rename: renameRequest,
     update: updateRequest,
     move: moveRequest,
@@ -155,6 +159,21 @@ function Workspace({ onExit }: WorkspaceProps) {
       setNewlyCreatedRequestId(newRequestId);
     } catch (err) {
       log(`Failed to create request in workspace: ${err}`, "error");
+    }
+  };
+
+  const handleImportCurl = async (command: string) => {
+    const id = await importFromCurl(command);
+    setActiveRequestId(id);
+  };
+
+  const handleCopyCurl = async (request: IHttpRequest) => {
+    try {
+      await updateRequest(request);
+      await navigator.clipboard.writeText(await requestToCurl(request.id));
+    } catch (err) {
+      log(`Failed to copy curl: ${err}`, "error");
+      throw err;
     }
   };
 
@@ -259,6 +278,7 @@ function Workspace({ onExit }: WorkspaceProps) {
         <Sidebar
           requestsGroups={requests}
           onCreateGroup={handleCreateGroup}
+          onImportCurl={() => setIsImportCurlOpen(true)}
           onGroupRename={renameGroup}
           onGroupDelete={deleteGroup}
           newlyCreatedGroupId={newlyCreatedGroupId}
@@ -283,12 +303,18 @@ function Workspace({ onExit }: WorkspaceProps) {
             onTest={handleExecuteLoadTest}
             sending={activeRequestId !== null && sendingIds.has(activeRequestId)}
             onCancel={handleCancelRequest}
+            onCopyCurl={handleCopyCurl}
           />
           <div ref={responseRef} style={{ display: isResponseVisible ? "block" : "none" }}>
             <ResponseViewer response={(activeRequestId && responses.get(activeRequestId)) || null} />
           </div>
         </div>
       </section>
+      <ImportCurlModal
+        isOpen={isImportCurlOpen}
+        onClose={() => setIsImportCurlOpen(false)}
+        onImport={handleImportCurl}
+      />
       <VariablesModal
         isOpen={isVariablesModalOpen}
         onClose={() => setIsVariablesModalOpen(false)}
