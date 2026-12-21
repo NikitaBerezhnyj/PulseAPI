@@ -65,6 +65,28 @@ pub fn restore_recent_file(app_handle: tauri::AppHandle, state: State<AppState>)
 }
 
 #[tauri::command]
+pub fn get_recent_files(app_handle: tauri::AppHandle) -> Vec<recent::RecentFile> {
+    recent::list_recent(&app_handle)
+}
+
+#[tauri::command]
+pub fn remove_recent_file(app_handle: tauri::AppHandle, path: String) {
+    recent::remove_recent_path(&app_handle, &path);
+}
+
+#[tauri::command]
+pub fn create_http_file(
+    path: String,
+    app_handle: tauri::AppHandle,
+    state: State<AppState>,
+) -> Result<(), String> {
+    if !Path::new(&path).exists() {
+        fs::write(&path, "").map_err(|e| e.to_string())?;
+    }
+    load_http_file(path, app_handle, state)
+}
+
+#[tauri::command]
 pub fn clear_recent_file(app_handle: tauri::AppHandle) {
     recent::clear_recent_path(&app_handle);
 }

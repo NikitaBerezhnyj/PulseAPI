@@ -97,7 +97,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: recent files and external changes
 
-- [ ] feat: recent files list and new file command
+- [x] feat: recent files list and new file command
   - Do: `api/recent.rs` stores up to 8 recent paths (most recent first, deduplicated, backwards-compatible with the old single `last_path` JSON). Commands: `get_recent_files() -> Vec<{path, exists}>`, `remove_recent_file(path)`, `create_http_file(path)` (creates an empty file if absent, loads it, adds to recent). Keep `restore_recent_file` and `clear_recent_file` behaviour (restore opens the newest existing). Put the pure list logic (push, dedupe, cap, migrate) in a function with unit tests (module `recent`).
   - Done when: recent tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml recent`
