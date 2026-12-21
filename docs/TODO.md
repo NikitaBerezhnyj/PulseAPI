@@ -108,7 +108,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## fix: editor and response state
 
-- [ ] fix: do not lose edits and keep the open request fresh
+- [x] fix: do not lose edits and keep the open request fresh
   - Do: `RequestEditor` flushes a pending debounced save (calls onChange with the latest draft) when `request.id` changes and on unmount, instead of cancelling it. `useRequests.update` updates local state for that request instead of reloading all groups; rename updates the open request in Workspace (`activeRequest` is derived from the id and the current groups, not a stale copy). Remove the `setTimeout(100)` hack in Home only if safe.
   - Done when: type check passes; describe in the commit how the flush works.
   - Check: `npx tsc --noEmit`

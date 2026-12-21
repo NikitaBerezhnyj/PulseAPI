@@ -21,7 +21,7 @@ interface WorkspaceProps {
 }
 
 function Workspace({ onExit }: WorkspaceProps) {
-  const [activeRequest, setActiveRequest] = useState<IHttpRequest | null>(null);
+  const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
   const [response, setResponse] = useState<ResponseData | null>(null);
   const [newlyCreatedRequestId, setNewlyCreatedRequestId] = useState<string | null>(null);
   const [newlyCreatedGroupId, setNewlyCreatedGroupId] = useState<string | null>(null);
@@ -132,6 +132,9 @@ function Workspace({ onExit }: WorkspaceProps) {
     }
   }, [loadTestRunning, loadTestResult, loadTestProgress]);
 
+  const activeRequest =
+    requests?.flatMap(g => g.requests).find(r => r.id === activeRequestId) ?? null;
+
   const handleCreateGroup = async () => {
     try {
       const newGroupId = await createGroup("New Group");
@@ -231,7 +234,7 @@ function Workspace({ onExit }: WorkspaceProps) {
           newlyCreatedGroupId={newlyCreatedGroupId}
           onGroupEditComplete={() => setNewlyCreatedGroupId(null)}
           onCreateRequest={handleCreateRequest}
-          onRequestClick={(request: IHttpRequest) => setActiveRequest(request)}
+          onRequestClick={(request: IHttpRequest) => setActiveRequestId(request.id)}
           onRequestRename={renameRequest}
           onRequestDelete={deleteRequest}
           onMoveRequest={handleMoveRequest}

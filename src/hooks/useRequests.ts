@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { IHttpGroup } from "../types/groups";
 import { IHttpRequest } from "../types/http";
 import { log } from "../api/log.api";
@@ -16,6 +16,18 @@ export function useRequests() {
   const [requests, setRequests] = useState<IHttpGroup[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const requestsRef = useRef(requests);
+  requestsRef.current = requests;
+
+  const patchRequest = useCallback((id: string, patch: (r: IHttpRequest) => IHttpRequest) => {
+    setRequests(
+      groups =>
+        groups?.map(g => ({
+          ...g,
+          requests: g.requests.map(r => (r.id === id ? patch(r) : r))
+        })) ?? null
+    );
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,26 +82,30 @@ export function useRequests() {
     async (request: IHttpRequest, newName: string) => {
       try {
         await renameRequest(request.id.toString(), newName);
-        await reload();
+        patchRequest(request.id, r => ({ ...r, name: newName }));
       } catch (err) {
         log("Failed to rename request", "error");
         throw err;
       }
     },
-    [reload]
+    [patchRequest]
   );
 
   const update = useCallback(
     async (request: IHttpRequest) => {
       try {
-        await updateRequest(request.id.toString(), request);
-        await reload();
+        const current = requestsRef.current
+          ?.flatMap(g => g.requests)
+          .find(r => r.id === request.id);
+        const toSave = current ? { ...request, name: current.name } : request;
+        await updateRequest(request.id.toString(), toSave);
+        patchRequest(request.id, () => toSave);
       } catch (err) {
         log(`Failed to update request: ${err}`, "error");
         throw err;
       }
     },
-    [reload]
+    [patchRequest]
   );
 
   const move = useCallback(
