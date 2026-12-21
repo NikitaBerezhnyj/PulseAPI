@@ -107,10 +107,37 @@ button {
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
+button[data-variant="icon"] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: var(--space-sm);
+  color: var(--color-text-muted);
+  background: none;
+  border-color: transparent;
+}
+
+button[data-variant="icon"]:where(:hover:not(:disabled)) {
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+}
+
+button[aria-pressed="true"] {
+  background-color: var(--color-surface-alt);
+  border-color: var(--color-border-hover);
+}
+
 /* :where keeps these below the specificity of CSS module classes */
 button:where(:hover:not(:disabled)) {
   background-color: var(--color-surface-alt);
   border-color: var(--color-border-hover);
+}
+
+button:where(:active:not(:disabled)) {
+  background-color: var(--color-border);
 }
 
 button[data-variant="primary"] {
@@ -153,6 +180,18 @@ select:focus {
   border-color: var(--color-border-focus);
 }
 
+/* inside the border, so scroll containers do not clip the ring */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: -1px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+select:disabled,
 input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
