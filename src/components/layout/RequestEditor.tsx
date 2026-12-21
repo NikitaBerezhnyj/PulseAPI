@@ -174,7 +174,12 @@ function RequestEditor({
           placeholder="https://example.com"
           disabled={!draft}
         />
-        <button disabled={!draft || sending} onClick={handleSend} title="Send (Ctrl+Enter)">
+        <button
+          data-variant="primary"
+          disabled={!draft || sending}
+          onClick={handleSend}
+          title="Send (Ctrl+Enter)"
+        >
           {sending ? "Sending..." : "Send"}
         </button>
         <button disabled={!draft || loadTestRunning} onClick={handleTest} title={loadTestHint}>

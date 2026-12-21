@@ -60,7 +60,7 @@ function ImportCurlModal({ isOpen, onClose, onImport }: ImportCurlModalProps) {
         {error && <div className={styles.error}>{error}</div>}
         <div className={styles.footer}>
           <button onClick={onClose}>Cancel</button>
-          <button onClick={handleImport} disabled={!command.trim()}>
+          <button data-variant="primary" onClick={handleImport} disabled={!command.trim()}>
             Import
           </button>
         </div>

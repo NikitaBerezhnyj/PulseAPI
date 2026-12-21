@@ -271,11 +271,11 @@
 
 .saveButton {
     background: var(--color-success);
-    color: white;
+    color: var(--color-bg);
 }
 
 .saveButton:hover {
-    background: #33a03e;
+    background: color-mix(in srgb, var(--color-success) 85%, white);
 }
 
 .cancelButton {

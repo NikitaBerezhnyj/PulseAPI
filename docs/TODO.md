@@ -162,7 +162,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 Every task here starts by loading the `impeccable` skill (and `antialgorithm` for open choices). Read docs/SPEC.md "Redesign" for the constraints.
 
-- [ ] docs: define the design direction and tokens
+- [x] docs: define the design direction and tokens
   - Do: use impeccable (shape/teach flow, non-interactive: decide yourself, do not ask) to write `docs/DESIGN.md`: concept, palette with named roles (ground, raised, text, muted, accent, success, warning, error and method treatment), typography (two bundled faces via `@fontsource/*`, scale with a 12px minimum), spacing, radius, motion, component rules (buttons: one primary, rest quiet; inputs; tabs; status strip), and the layout decisions for workspace, response panel and Home. Then rewrite `src/styles/variables.css` with the new tokens (remove `--font-size-sm: 8px` and the Swagger method colours), import fonts in `main.tsx`, and make `App.css` global styles neutral (no global blue `button`). The app must still build; screens are restyled in the next tasks.
   - Done when: DESIGN.md exists, tokens replaced, build passes.
   - Check: `npm run build`

@@ -33,8 +33,6 @@ Content-Type: application/json
 ### Health check (GET echo)
 GET {{httpBin}}/get
 
-
-
 ### POST echo
 POST {{httpBin}}/post
 Content-Type: application/json

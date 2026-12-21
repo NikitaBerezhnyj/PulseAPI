@@ -15,21 +15,21 @@ Assumed scene: a developer with the app next to an editor and a terminal for hou
 
 ## Palette
 
-| Role | Token | Value | Use |
-|---|---|---|---|
-| ground | `--color-bg` | `#181512` | window, editor and response background |
-| raised | `--color-surface` | `#211d19` | sidebar, inputs, modals, menus |
-| raised, hover | `--color-surface-alt` | `#2b2621` | hover, selected row, chips, `code` |
-| line | `--color-border` | `#3b352f` | 1px dividers and input borders |
-| line, hover | `--color-border-hover` | `#574f46` | input and button border on hover, scrollbar thumb |
-| text | `--color-text` | `#ebe4d6` | content |
-| muted | `--color-text-muted` | `#aba193` | labels, meta, inactive tabs, placeholders, methods |
-| disabled | `--color-text-disabled` | `#6f675c` | disabled controls and gutters only, never information |
-| accent | `--color-accent` (`-hover`, `-active`) | `#ff7fb2` | Send, active item, active tab, focus ring, caret, links |
-| on accent | `--color-on-accent` | `#2a0f1c` | text and icons on an accent fill |
-| success | `--color-success` | `#93bd86` | 2xx, passed check |
-| warning | `--color-warning` | `#dba94a` | 3xx, 4xx, unresolved variable, file changed on disk |
-| error | `--color-error` | `#f07a5c` | 5xx, transport error, failed check, destructive action |
+| Role          | Token                                  | Value     | Use                                                     |
+| ------------- | -------------------------------------- | --------- | ------------------------------------------------------- |
+| ground        | `--color-bg`                           | `#181512` | window, editor and response background                  |
+| raised        | `--color-surface`                      | `#211d19` | sidebar, inputs, modals, menus                          |
+| raised, hover | `--color-surface-alt`                  | `#2b2621` | hover, selected row, chips, `code`                      |
+| line          | `--color-border`                       | `#3b352f` | 1px dividers and input borders                          |
+| line, hover   | `--color-border-hover`                 | `#574f46` | input and button border on hover, scrollbar thumb       |
+| text          | `--color-text`                         | `#ebe4d6` | content                                                 |
+| muted         | `--color-text-muted`                   | `#aba193` | labels, meta, inactive tabs, placeholders, methods      |
+| disabled      | `--color-text-disabled`                | `#6f675c` | disabled controls and gutters only, never information   |
+| accent        | `--color-accent` (`-hover`, `-active`) | `#ff7fb2` | Send, active item, active tab, focus ring, caret, links |
+| on accent     | `--color-on-accent`                    | `#2a0f1c` | text and icons on an accent fill                        |
+| success       | `--color-success`                      | `#93bd86` | 2xx, passed check                                       |
+| warning       | `--color-warning`                      | `#dba94a` | 3xx, 4xx, unresolved variable, file changed on disk     |
+| error         | `--color-error`                        | `#f07a5c` | 5xx, transport error, failed check, destructive action  |
 
 Contrast on ground / raised / hover: text 14.4 / 13.2 / 11.8, muted 7.1 / 6.6 / 5.9, accent 7.7 / 7.1 / 6.4, error 6.6 / 6.1 / 5.5; on-accent on accent 7.5.
 
@@ -46,14 +46,14 @@ Methods are uppercase mono 12px, weight 600, no fill, no border, in a fixed 7ch 
 
 Both come from `@fontsource/*` and cover Cyrillic, since request and group names are user text. Import any new weight in `main.tsx` before using it.
 
-| Token | Size | Use |
-|---|---|---|
-| `--font-size-sm` | 12px | minimum: meta, methods, column labels, status strip |
-| `--font-size-md` | 13px | default for UI and code |
-| `--font-size-lg` | 14px | URL field, section headings |
-| `--font-size-xl` | 16px | modal titles |
-| `--font-size-xxl` | 20px | status code in load test results, empty state headings |
-| `--font-size-xxxl` | 28px | Home title, load test key numbers |
+| Token              | Size | Use                                                    |
+| ------------------ | ---- | ------------------------------------------------------ |
+| `--font-size-sm`   | 12px | minimum: meta, methods, column labels, status strip    |
+| `--font-size-md`   | 13px | default for UI and code                                |
+| `--font-size-lg`   | 14px | URL field, section headings                            |
+| `--font-size-xl`   | 16px | modal titles                                           |
+| `--font-size-xxl`  | 20px | status code in load test results, empty state headings |
+| `--font-size-xxxl` | 28px | Home title, load test key numbers                      |
 
 Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45, code 1.6. Numbers that change or line up use `font-variant-numeric: tabular-nums`. No uppercase or letter-spaced labels except methods, which are uppercase in the file.
 
