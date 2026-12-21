@@ -24,6 +24,7 @@ fn auto_save(state: &State<AppState>) -> Result<(), String> {
     if let (Some(path), Some(file)) = (path.as_ref(), file.as_ref()) {
         let content = file.to_http_string();
         fs::write(path, content).map_err(|e| e.to_string())?;
+        *state.file_mtime.lock().unwrap() = recent::read_mtime(path);
     }
     Ok(())
 }
@@ -43,6 +44,7 @@ pub fn load_http_file(
     let http_file = HttpFile::parse(&content);
     *state.current_file.lock().unwrap() = Some(http_file);
     *state.current_path.lock().unwrap() = Some(path.clone());
+    *state.file_mtime.lock().unwrap() = recent::read_mtime(&path);
     reset_run_state(&state);
 
     recent::save_recent_path(&app_handle, &path);
@@ -59,9 +61,32 @@ pub fn restore_recent_file(app_handle: tauri::AppHandle, state: State<AppState>)
 
     *state.current_file.lock().unwrap() = Some(http_file);
     *state.current_path.lock().unwrap() = Some(path.clone());
+    *state.file_mtime.lock().unwrap() = recent::read_mtime(&path);
     reset_run_state(&state);
 
     Some(path)
+}
+
+#[tauri::command]
+pub fn get_recent_files(app_handle: tauri::AppHandle) -> Vec<recent::RecentFile> {
+    recent::list_recent(&app_handle)
+}
+
+#[tauri::command]
+pub fn remove_recent_file(app_handle: tauri::AppHandle, path: String) {
+    recent::remove_recent_path(&app_handle, &path);
+}
+
+#[tauri::command]
+pub fn create_http_file(
+    path: String,
+    app_handle: tauri::AppHandle,
+    state: State<AppState>,
+) -> Result<(), String> {
+    if !Path::new(&path).exists() {
+        fs::write(&path, "").map_err(|e| e.to_string())?;
+    }
+    load_http_file(path, app_handle, state)
 }
 
 #[tauri::command]
@@ -74,7 +99,34 @@ pub fn save_http_file(path: String, state: State<AppState>) -> Result<(), String
     let file = state.current_file.lock().unwrap();
     let content = file.as_ref().ok_or("No file loaded")?.to_http_string();
 
-    fs::write(&path, content).map_err(|e| e.to_string())
+    fs::write(&path, content).map_err(|e| e.to_string())?;
+    if state.current_path.lock().unwrap().as_deref() == Some(path.as_str()) {
+        *state.file_mtime.lock().unwrap() = recent::read_mtime(&path);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn check_file_changed(state: State<AppState>) -> bool {
+    let path = state.current_path.lock().unwrap();
+    let Some(path) = path.as_deref() else {
+        return false;
+    };
+    recent::mtime_changed(*state.file_mtime.lock().unwrap(), recent::read_mtime(path))
+}
+
+#[tauri::command]
+pub fn reload_file(state: State<AppState>) -> Result<(), String> {
+    let path = state
+        .current_path
+        .lock()
+        .unwrap()
+        .clone()
+        .ok_or("No file loaded")?;
+    let content = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    *state.current_file.lock().unwrap() = Some(HttpFile::parse(&content));
+    *state.file_mtime.lock().unwrap() = recent::read_mtime(&path);
+    Ok(())
 }
 
 #[tauri::command]
