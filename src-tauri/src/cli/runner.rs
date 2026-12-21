@@ -48,6 +48,7 @@ pub fn try_run_cli() -> bool {
                 std::process::exit(1);
             }
         },
+        CliMode::Run(run_args) => std::process::exit(crate::cli::run::run_file(&run_args)),
         CliMode::Help => {
             print_help();
         }
@@ -245,6 +246,9 @@ USAGE:
 
   List requests of a file:
     pulseapi list <file.http>
+
+  Run the requests of a file (exit code 1 if anything fails):
+    pulseapi run <file.http> [--name <text> | --index <n>] [--env <name>] [--var k=v]... [--fail-fast]
 
   Load test:
     pulseapi load-test <METHOD> <URL> [OPTIONS]
