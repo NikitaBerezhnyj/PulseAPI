@@ -130,7 +130,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: a `Checks` tab in `RequestConfigPanel` with rows for expect (target select, op select, value input) and capture (name, source) editing; changes are written to the request as the raw directive lines through `update_request` (extend the `HttpRequest` JSON with `checks`/`captures` raw line arrays as the backend defines them; adjust `src/types/http.ts` and `update_request` accordingly). A malformed line is shown as an error row, not dropped.
   - Done when: build passes and edits persist to the file via the existing autosave.
   - Check: `npm run build`
-- [ ] feat: auth tab and body helpers
+- [x] feat: auth tab and body helpers
   - Do: `Auth` tab: None / Bearer token / Basic (user, password) that reads and writes the `Authorization` header (detect existing header on open, `VariableInput` for values). When the body type is JSON/XML and no `Content-Type` header exists, add the matching one. A "Body from file" control (dialog open, stores `< ./relative/path` relative to the HTTP file; backend command `relative_path(path)` may be added) in `BodySection`.
   - Done when: build passes.
   - Check: `npm run build`
