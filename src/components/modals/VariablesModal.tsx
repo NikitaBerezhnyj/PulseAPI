@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Plus, Pencil, Trash2, Check } from "lucide-react";
 import styles from "../../styles/components/modals/VariablesModal.module.css";
-import { useHotKey } from "../../hooks/useHotKey";
+import { useDialog } from "../../hooks/useDialog";
 
 interface VariablesModalProps {
   isOpen: boolean;
@@ -61,16 +61,7 @@ function VariablesModal({
   const [newValue, setNewValue] = useState("");
   const [editValue, setEditValue] = useState("");
 
-  useHotKey(
-    {
-      Escape: e => {
-        e.preventDefault();
-        onClose();
-      }
-    },
-    undefined,
-    isOpen
-  );
+  const dialog = useDialog(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -148,18 +139,30 @@ function VariablesModal({
 
   return (
     <div className={styles.overlay} onClick={handleOverlayClick}>
-      <div className={styles.modal}>
+      <div
+        ref={dialog.ref}
+        onKeyDown={dialog.onKeyDown}
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="variables-title"
+      >
         <div className={styles.header}>
-          <h2>Variables</h2>
-          <button className={styles.closeButton} onClick={onClose} title="Close">
+          <h2 id="variables-title">Variables</h2>
+          <button
+            className={styles.closeButton}
+            onClick={onClose}
+            title="Close"
+            aria-label="Close"
+          >
             <X size={20} />
           </button>
         </div>
 
         {error && (
-          <div className={styles.error}>
+          <div className={styles.error} role="alert">
             <span>{error}</span>
-            <button onClick={onClearError}>
+            <button onClick={onClearError} title="Dismiss" aria-label="Dismiss">
               <X size={14} />
             </button>
           </div>

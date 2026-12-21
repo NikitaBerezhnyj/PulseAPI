@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Check } from "lucide-react";
 import styles from "../../styles/components/modals/LoadTestModal.module.css";
-import { useHotKey } from "../../hooks/useHotKey";
+import { useDialog } from "../../hooks/useDialog";
 
 interface LoadTestConfig {
   totalRequests: number;
@@ -20,16 +20,7 @@ export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTe
   const [values, setValues] = useState<LoadTestConfig>(initialValues);
   const [isSaving, setIsSaving] = useState(false);
 
-  useHotKey(
-    {
-      Escape: e => {
-        e.preventDefault();
-        onClose();
-      }
-    },
-    undefined,
-    isOpen
-  );
+  const dialog = useDialog(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -65,10 +56,22 @@ export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTe
 
   return (
     <div className={styles.overlay} onClick={handleOverlayClick}>
-      <div className={styles.modal}>
+      <div
+        ref={dialog.ref}
+        onKeyDown={dialog.onKeyDown}
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="load-test-title"
+      >
         <div className={styles.header}>
-          <h2>Load Test Settings</h2>
-          <button className={styles.closeButton} onClick={onClose} title="Close">
+          <h2 id="load-test-title">Load test settings</h2>
+          <button
+            className={styles.closeButton}
+            onClick={onClose}
+            title="Close"
+            aria-label="Close"
+          >
             <X size={20} />
           </button>
         </div>
@@ -76,8 +79,9 @@ export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTe
         <div className={styles.content}>
           <div className={styles.variablesList}>
             <div className={styles.field}>
-              <label>Total requests</label>
+              <label htmlFor="load-total">Total requests</label>
               <input
+                id="load-total"
                 type="number"
                 min={1}
                 className={styles.variableInput}
@@ -88,8 +92,9 @@ export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTe
             </div>
 
             <div className={styles.field}>
-              <label>Duration (seconds)</label>
+              <label htmlFor="load-duration">Duration (seconds)</label>
               <input
+                id="load-duration"
                 type="number"
                 min={1}
                 className={styles.variableInput}
@@ -100,8 +105,9 @@ export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTe
             </div>
 
             <div className={styles.field}>
-              <label>Concurrent users</label>
+              <label htmlFor="load-concurrent">Concurrent users</label>
               <input
+                id="load-concurrent"
                 type="number"
                 min={1}
                 className={styles.variableInput}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import styles from "../../styles/components/modals/ImportCurlModal.module.css";
-import { useHotKey } from "../../hooks/useHotKey";
+import { useDialog } from "../../hooks/useDialog";
 
 interface ImportCurlModalProps {
   isOpen: boolean;
@@ -13,16 +13,7 @@ function ImportCurlModal({ isOpen, onClose, onImport }: ImportCurlModalProps) {
   const [command, setCommand] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  useHotKey(
-    {
-      Escape: e => {
-        e.preventDefault();
-        onClose();
-      }
-    },
-    undefined,
-    isOpen
-  );
+  const dialog = useDialog(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -44,20 +35,32 @@ function ImportCurlModal({ isOpen, onClose, onImport }: ImportCurlModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={styles.modal}>
+      <div
+        ref={dialog.ref}
+        onKeyDown={dialog.onKeyDown}
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="import-curl-title"
+      >
         <div className={styles.header}>
-          <h2>Import curl</h2>
-          <button onClick={onClose} title="Close">
+          <h2 id="import-curl-title">Import curl</h2>
+          <button onClick={onClose} title="Close" aria-label="Close">
             <X size={20} />
           </button>
         </div>
         <textarea
+          aria-label="curl command"
           value={command}
           onChange={e => setCommand(e.target.value)}
           placeholder={"curl -X POST https://api.example.com/items -H 'Content-Type: application/json' -d '{}'"}
           autoFocus
         />
-        {error && <div className={styles.error}>{error}</div>}
+        {error && (
+          <div className={styles.error} role="alert">
+            {error}
+          </div>
+        )}
         <div className={styles.footer}>
           <button onClick={onClose}>Cancel</button>
           <button data-variant="primary" onClick={handleImport} disabled={!command.trim()}>
