@@ -9,7 +9,7 @@ PulseAPI is a view of an `.http` file that lives in Git. Two voices, never mixed
 - **The file speaks mono.** Anything that is, or will be, text in the file or on the wire: method, URL, header names and values, bodies, variable names and values, check and capture lines, request and response data, file paths.
 - **The app speaks sans.** Labels, buttons, tabs, menus, messages, group and request names.
 
-The surface is flat cool slate with near-white text. One signal blue marks what runs (Send) and where you are (active request, active tab, focus). Everything else is quiet, so a failed check is the loudest thing after Send.
+The surface is flat violet-tinted ink with cool near-white text. One signal lime marks what runs (Send) and where you are (active request, active tab, focus). Everything else is quiet, so a failed check is the loudest thing after Send.
 
 Assumed scene: a developer with the app next to an editor and a terminal for hours, mostly dark surroundings. Dark theme only.
 
@@ -17,27 +17,27 @@ Assumed scene: a developer with the app next to an editor and a terminal for hou
 
 | Role          | Token                                  | Value     | Use                                                     |
 | ------------- | -------------------------------------- | --------- | ------------------------------------------------------- |
-| ground        | `--color-bg`                           | `#0f1115` | window, editor and response background                  |
-| raised        | `--color-surface`                      | `#161a20` | sidebar, inputs, modals, menus                          |
-| raised, hover | `--color-surface-alt`                  | `#1e242c` | hover, selected row, chips, `code`                      |
-| line          | `--color-border`                       | `#2a313b` | 1px dividers and input borders                          |
-| line, hover   | `--color-border-hover`                 | `#3d4756` | input and button border on hover, scrollbar thumb       |
-| text          | `--color-text`                         | `#e6e9ee` | content                                                 |
-| muted         | `--color-text-muted`                   | `#9aa4b2` | labels, meta, inactive tabs, placeholders, methods      |
-| disabled      | `--color-text-disabled`                | `#5d6775` | disabled controls and gutters only, never information   |
-| accent        | `--color-accent` (`-hover`, `-active`) | `#5b9bff` | Send, active item, active tab, focus ring, caret, links |
-| on accent     | `--color-on-accent`                    | `#07111f` | text and icons on an accent fill                        |
-| success       | `--color-success`                      | `#4cc38a` | 2xx, passed check                                       |
-| warning       | `--color-warning`                      | `#e0a93b` | 3xx, 4xx, unresolved variable, file changed on disk     |
-| error         | `--color-error`                        | `#f0626b` | 5xx, transport error, failed check, destructive action  |
+| ground        | `--color-bg`                           | `#0d0e14` | window, editor and response background                  |
+| raised        | `--color-surface`                      | `#14161f` | sidebar, inputs, modals, menus                          |
+| raised, hover | `--color-surface-alt`                  | `#1c1f2b` | hover, selected row, chips, `code`                      |
+| line          | `--color-border`                       | `#292d3d` | 1px dividers and input borders                          |
+| line, hover   | `--color-border-hover`                 | `#3d4358` | input and button border on hover, scrollbar thumb       |
+| text          | `--color-text`                         | `#eaebf3` | content                                                 |
+| muted         | `--color-text-muted`                   | `#a1a6bd` | labels, meta, inactive tabs, placeholders, methods      |
+| disabled      | `--color-text-disabled`                | `#5c627b` | disabled controls and gutters only, never information   |
+| accent        | `--color-accent` (`-hover`, `-active`) | `#c6f26b` | Send, active item, active tab, focus ring, caret, links |
+| on accent     | `--color-on-accent`                    | `#12160a` | text and icons on an accent fill                        |
+| success       | `--color-success`                      | `#3fd7a0` | 2xx, passed check                                       |
+| warning       | `--color-warning`                      | `#f2b04c` | 3xx, 4xx, unresolved variable, file changed on disk     |
+| error         | `--color-error`                        | `#ff6b7d` | 5xx, transport error, failed check, destructive action  |
 
 Contrast on ground / raised / hover: text 14.4 / 13.2 / 11.8, muted 7.1 / 6.6 / 5.9, accent 7.7 / 7.1 / 6.4, error 6.6 / 6.1 / 5.5; on-accent on accent 7.5.
 
-Blue is used because no status needs that hue. Status colour never appears without a word, number or icon beside it. Tints are made with `color-mix(in srgb, var(--color-…) 12%, transparent)`; no literal colours outside `variables.css`. Modal backdrop is `--color-backdrop`.
+Lime is used because no status needs that hue (success is a bluer mint). Status colour never appears without a word, number or icon beside it. Tints are made with `color-mix(in srgb, var(--color-…) 12%, transparent)`; no literal colours outside `variables.css`. Modal backdrop is `--color-backdrop`.
 
 ### Method treatment
 
-Methods are uppercase mono 12px, weight 600, no fill, no border, in a fixed 7ch column so names align. All use `--color-text-muted`; `DELETE` alone uses `--color-error`. The word identifies the method, not the hue.
+Methods are chips: uppercase mono 11px, weight 600, a 1px border and a 12% tint of the method hue, in a fixed 7ch column so names align. Hues are `--method-get` blue, `--method-post` green, `--method-put` amber, `--method-patch` violet, `--method-delete` red, anything else muted. The word still carries the meaning; the hue only helps the eye find it.
 
 ## Typography
 

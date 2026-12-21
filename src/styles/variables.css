@@ -1,23 +1,29 @@
 :root {
     color-scheme: dark;
 
-    --color-bg: #0f1115;
-    --color-surface: #161a20;
-    --color-surface-alt: #1e242c;
-    --color-border: #2a313b;
-    --color-border-hover: #3d4756;
-    --color-text: #e6e9ee;
-    --color-text-muted: #9aa4b2;
-    --color-text-disabled: #5d6775;
-    --color-accent: #5b9bff;
-    --color-accent-hover: #7bb0ff;
-    --color-accent-active: #4685e8;
-    --color-on-accent: #07111f;
+    --color-bg: #0d0e14;
+    --color-surface: #14161f;
+    --color-surface-alt: #1c1f2b;
+    --color-border: #292d3d;
+    --color-border-hover: #3d4358;
+    --color-text: #eaebf3;
+    --color-text-muted: #a1a6bd;
+    --color-text-disabled: #5c627b;
+    --color-accent: #c6f26b;
+    --color-accent-hover: #d8f98f;
+    --color-accent-active: #aee04d;
+    --color-on-accent: #12160a;
     --color-border-focus: var(--color-accent);
-    --color-success: #4cc38a;
-    --color-warning: #e0a93b;
-    --color-error: #f0626b;
-    --color-backdrop: rgba(5, 7, 10, 0.7);
+    --color-success: #3fd7a0;
+    --color-warning: #f2b04c;
+    --color-error: #ff6b7d;
+    --method-get: #7db4ff;
+    --method-post: #3fd7a0;
+    --method-put: #f2b04c;
+    --method-patch: #c3a1ff;
+    --method-delete: #ff6b7d;
+    --method-other: var(--color-text-muted);
+    --color-backdrop: rgba(6, 7, 12, 0.72);
 
     --font-family: "Golos Text", sans-serif;
     --font-family-mono: "JetBrains Mono", monospace;
