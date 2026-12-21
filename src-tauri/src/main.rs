@@ -53,6 +53,8 @@ fn main() {
             api::handlers::cancel_load_test,
             api::handlers::restore_recent_file,
             api::handlers::clear_recent_file,
+            api::handlers::request_to_curl,
+            api::handlers::import_curl,
             api::log::log,
         ])
         .run(tauri::generate_context!())

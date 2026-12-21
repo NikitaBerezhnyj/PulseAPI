@@ -90,7 +90,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: curl import and export
 
-- [ ] feat: convert requests to and from curl
+- [x] feat: convert requests to and from curl
   - Do: new `domain/curl.rs` (module `curl`): `to_curl(&HttpRequest) -> String` (POSIX quoting, `-X`, `-H`, `-d`, `-L` or `--max-redirs`-free default, `-m` timeout) and `from_curl(&str) -> Result<HttpRequest,String>` handling line continuations `\`, single/double quotes, `-X/--request`, `-H/--header`, `-d/--data/--data-raw/--data-binary`, `-u user:pass` (as Basic Authorization header), `-L`, `--compressed`/`-s`/`-k` ignored, and implicit POST when data is given. Round-trip tests. Commands `request_to_curl(request_id)` and `import_curl(command, group_id: Option<Uuid>, name: String) -> Uuid` that creates the request (reuses create + update logic) and autosaves.
   - Done when: curl tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml curl`

@@ -1,5 +1,6 @@
 use crate::api::recent;
 use crate::api::state::AppState;
+use crate::domain::curl;
 use crate::domain::executor::build_client;
 use crate::domain::load_test::LoadTestProgress;
 use crate::domain::load_test::{run_load_test, LoadTestConfig, LoadTestResult};
@@ -484,4 +485,36 @@ pub fn cancel_load_test(state: State<AppState>) {
     if let Some(flag) = state.load_test_cancel.lock().unwrap().as_ref() {
         flag.store(true, Ordering::Relaxed);
     }
+}
+
+#[tauri::command]
+pub fn request_to_curl(request_id: Uuid, state: State<AppState>) -> Result<String, String> {
+    let file = state.current_file.lock().unwrap();
+    let http_file = file.as_ref().ok_or("No file loaded")?;
+    let named = http_file
+        .groups
+        .iter()
+        .flat_map(|g| g.requests.iter())
+        .find(|r| r.id == request_id)
+        .ok_or("Request not found")?;
+    Ok(curl::to_curl(&named.request))
+}
+
+#[tauri::command]
+pub fn import_curl(
+    command: String,
+    group_id: Option<Uuid>,
+    name: String,
+    state: State<AppState>,
+) -> Result<Uuid, String> {
+    let request = curl::from_curl(&command)?;
+    let id = create_request(
+        group_id,
+        name,
+        request.method.clone(),
+        request.url.clone(),
+        state.clone(),
+    )?;
+    update_request(id, request, state)?;
+    Ok(id)
 }
