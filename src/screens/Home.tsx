@@ -26,9 +26,7 @@ function Home({ onFileLoaded }: HomeProps) {
 
       await loadHttpFile(selected);
 
-      setTimeout(() => {
-        onFileLoaded();
-      }, 100);
+      onFileLoaded();
     } catch (error) {
       log(`Failed to load file: ${error}`, "error");
     }

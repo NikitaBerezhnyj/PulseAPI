@@ -108,11 +108,11 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## fix: editor and response state
 
-- [ ] fix: do not lose edits and keep the open request fresh
+- [x] fix: do not lose edits and keep the open request fresh
   - Do: `RequestEditor` flushes a pending debounced save (calls onChange with the latest draft) when `request.id` changes and on unmount, instead of cancelling it. `useRequests.update` updates local state for that request instead of reloading all groups; rename updates the open request in Workspace (`activeRequest` is derived from the id and the current groups, not a stale copy). Remove the `setTimeout(100)` hack in Home only if safe.
   - Done when: type check passes; describe in the commit how the flush works.
   - Check: `npx tsc --noEmit`
-- [ ] fix: show send errors and in-flight state
+- [x] fix: show send errors and in-flight state
   - Do: Workspace keeps `responses` per request id (`Map<string, ResponseData | ErrorState>`); a failed Send stores `{type:"error", message}` shown in the response panel (visible, not console only). While a Send is in flight show a busy state on the button and a Cancel that ignores the late result. Switching requests shows that request's last response (or the empty state). Add `src/types/response.ts` union member for errors. Make Loading and Error screens of Workspace minimal but styled with existing tokens (a proper design comes later).
   - Done when: type check and build pass.
   - Check: `npm run build`

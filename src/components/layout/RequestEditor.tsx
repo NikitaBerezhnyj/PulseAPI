@@ -12,6 +12,8 @@ interface RequestEditorProps {
   onChange: (request: IHttpRequest) => void;
   onSend: (request: IHttpRequest) => void;
   onTest: (request: IHttpRequest) => void;
+  sending: boolean;
+  onCancel: (request: IHttpRequest) => void;
 }
 
 const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
@@ -19,30 +21,35 @@ const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HE
 const isHttpMethod = (value: string): value is HttpMethod =>
   HTTP_METHODS.includes(value as HttpMethod);
 
-function RequestEditor({ request, variables, onChange, onSend, onTest }: RequestEditorProps) {
+function RequestEditor({ request, variables, onChange, onSend, onTest, sending, onCancel }: RequestEditorProps) {
   const [draft, setDraft] = useState<IHttpRequest | null>(null);
   const [action, setAction] = useState("send");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRef = useRef<IHttpRequest | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  useEffect(() => {
+  const flush = useCallback(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = null;
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    if (pending) onChangeRef.current(pending);
+  }, []);
+
+  useEffect(() => {
     setDraft(request);
-  }, [request?.id]);
+    return flush;
+  }, [request?.id, flush]);
 
-  const scheduleSave = useCallback((updated: IHttpRequest) => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      onChangeRef.current(updated);
-    }, 400);
-  }, []);
-
-  useEffect(() => {
-    return () => {
+  const scheduleSave = useCallback(
+    (updated: IHttpRequest) => {
+      pendingRef.current = updated;
       if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, []);
+      debounceRef.current = setTimeout(flush, 400);
+    },
+    [flush]
+  );
 
   const handleDraftChange = useCallback(
     (updated: IHttpRequest) => {
@@ -77,8 +84,7 @@ function RequestEditor({ request, variables, onChange, onSend, onTest }: Request
   const handleOnActionButtonPress = () => {
     if (!draft) return;
 
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    onChangeRef.current(draft);
+    flush();
     if (action === "send") {
       onSend(draft);
     } else {
@@ -113,8 +119,8 @@ function RequestEditor({ request, variables, onChange, onSend, onTest }: Request
           disabled={!draft}
         />
         <DropdownButton
-          disabled={!draft}
-          label={action === "send" ? "Send" : "Test"}
+          disabled={!draft || sending}
+          label={sending ? "Sending..." : action === "send" ? "Send" : "Test"}
           options={[
             { label: "Send", value: "send" },
             { label: "Test", value: "test" }
@@ -122,6 +128,7 @@ function RequestEditor({ request, variables, onChange, onSend, onTest }: Request
           onChange={value => setAction(value)}
           onClick={handleOnActionButtonPress}
         />
+        {sending && draft && <button onClick={() => onCancel(draft)}>Cancel</button>}
       </div>
       <div className={styles.editor}>
         {!draft ? (
