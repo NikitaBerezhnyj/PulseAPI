@@ -2,6 +2,7 @@ use crate::domain::models::HttpRequest;
 use indexmap::IndexMap;
 use regex::Regex;
 use serde::Serialize;
+use std::time::Duration;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize)]
@@ -148,9 +149,10 @@ impl HttpFile {
         i: &mut usize,
     ) -> Option<(HttpRequest, Vec<String>)> {
         let mut comments = Vec::new();
+        let mut settings = HttpRequest::default();
         while *i < lines.len() && (lines[*i].trim().is_empty() || Self::is_comment(lines[*i])) {
             if !lines[*i].trim().is_empty() {
-                comments.push(lines[*i].trim().to_string());
+                Self::take_comment(lines[*i], &mut comments, &mut settings);
             }
             *i += 1;
         }
@@ -190,7 +192,7 @@ impl HttpFile {
             } else if line.trim().is_empty() {
                 in_body = true;
             } else if Self::is_comment(line) {
-                comments.push(line.trim().to_string());
+                Self::take_comment(line, &mut comments, &mut settings);
             } else if let Some((key, value)) = line.split_once(':') {
                 headers.insert(key.trim().to_string(), value.trim().to_string());
             } else {
@@ -217,10 +219,27 @@ impl HttpFile {
                 url,
                 headers,
                 body,
-                ..Default::default()
+                timeout: settings.timeout,
+                follow_redirects: settings.follow_redirects,
             },
             comments,
         ))
+    }
+
+    fn take_comment(line: &str, comments: &mut Vec<String>, settings: &mut HttpRequest) {
+        let line = line.trim();
+        let directive = line.strip_prefix('#').map(str::trim);
+        match directive {
+            Some("@no-redirect") => settings.follow_redirects = false,
+            Some(d) => match d
+                .strip_prefix("@timeout ")
+                .and_then(|n| n.trim().parse::<u64>().ok())
+            {
+                Some(secs) => settings.timeout = Some(Duration::from_secs(secs)),
+                None => comments.push(line.to_string()),
+            },
+            None => comments.push(line.to_string()),
+        }
     }
 
     pub fn replace_variables(&self, text: &str) -> String {
@@ -274,6 +293,15 @@ impl HttpFile {
                 for comment in &named_req.comments {
                     result.push_str(comment);
                     result.push('\n');
+                }
+                let defaults = HttpRequest::default();
+                if let Some(t) = named_req.request.timeout {
+                    if Some(t) != defaults.timeout {
+                        result.push_str(&format!("# @timeout {}\n", t.as_secs()));
+                    }
+                }
+                if !named_req.request.follow_redirects {
+                    result.push_str("# @no-redirect\n");
                 }
                 result.push_str(&format!(
                     "{} {}\n",
@@ -456,5 +484,35 @@ X-Trace: on
     #[test]
     fn commented_multi_paragraph_request_round_trips_unchanged() {
         assert_eq!(HttpFile::parse(COMMENTED).to_http_string(), COMMENTED);
+    }
+
+    #[test]
+    fn timeout_and_no_redirect_directives_round_trip() {
+        let src = "### A\n# note\n# @timeout 5\n# @no-redirect\nGET https://x.test\n\n";
+        let file = HttpFile::parse(src);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.request.timeout, Some(Duration::from_secs(5)));
+        assert!(!req.request.follow_redirects);
+        assert_eq!(req.comments, ["# note"]);
+
+        let saved = file.to_http_string();
+        assert_eq!(saved, "### A\n# note\n# @timeout 5\n# @no-redirect\nGET https://x.test\n\n");
+        let again = &HttpFile::parse(&saved).groups[0].requests[0];
+        assert_eq!(again.request.timeout, Some(Duration::from_secs(5)));
+        assert!(!again.request.follow_redirects);
+    }
+
+    #[test]
+    fn defaults_are_not_written() {
+        let saved = HttpFile::parse("### A\n# @timeout 30\nGET https://x.test\n").to_http_string();
+        assert_eq!(saved, "### A\nGET https://x.test\n\n");
+    }
+
+    #[test]
+    fn invalid_timeout_stays_a_plain_comment() {
+        let file = HttpFile::parse("### A\n# @timeout soon\nGET https://x.test\n");
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.comments, ["# @timeout soon"]);
+        assert_eq!(req.request.timeout, Some(Duration::from_secs(30)));
     }
 }

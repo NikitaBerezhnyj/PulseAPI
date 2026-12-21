@@ -12,7 +12,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: in `parse_single_request` keep blank lines that occur inside a body (only trailing blanks trimmed). Lines starting with `#` (not `###`) or `//` before or inside the header block of a request are comments: store them in a new `comments: Vec<String>` on `NamedRequest` and write them back before the request line; they must not become headers or body. A body line containing `:` when no headers precede must stay body once a blank line separated it. Add parser tests for each case.
   - Done when: a request with a multi-paragraph body and two comment lines survives a round-trip unchanged.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`
-- [ ] feat: persist timeout and redirect settings in http files
+- [x] feat: persist timeout and redirect settings in http files
   - Do: parse `# @timeout <seconds>` and `# @no-redirect` into `HttpRequest.timeout` / `follow_redirects`; write them only when they differ from defaults (30 s, follow). Document in docs/GLOSSARY.md already (Directive). Tests in module `parser`.
   - Done when: a request with `# @timeout 5` and `# @no-redirect` round-trips and the parsed struct has timeout 5 s and follow_redirects false.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`
