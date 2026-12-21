@@ -1,16 +1,11 @@
-.panel {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
 
+.panel {
+    position: relative;
     display: flex;
     flex-direction: column;
 
     background: var(--color-bg);
     border-top: 1px solid var(--color-border);
-
-    z-index: var(--z-dropdown);
 }
 
 .resizer {
@@ -39,7 +34,7 @@
     align-items: center;
     gap: var(--space-xl);
     min-width: 0;
-    height: 32px;
+    height: 36px;
     padding: 0 var(--space-xl);
 
     font-family: var(--font-family-mono);
@@ -47,6 +42,11 @@
     color: var(--color-text-muted);
     white-space: nowrap;
     border-bottom: 1px solid var(--color-border);
+}
+
+.stripActions {
+    display: flex;
+    margin-left: auto;
 }
 
 .status {

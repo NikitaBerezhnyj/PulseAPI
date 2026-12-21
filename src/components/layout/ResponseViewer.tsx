@@ -1,3 +1,4 @@
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useResizable } from "../../hooks/useResizable";
 import { ResponseData } from "../../types/response";
 import styles from "../../styles/components/layout/ResponseViewer.module.css";
@@ -10,16 +11,20 @@ interface ResponseViewerProps {
 }
 
 export function ResponseViewer({ response }: ResponseViewerProps) {
+  const maxHeight = Math.round(window.innerHeight * 0.85);
+  const defaultHeight = Math.round(window.innerHeight * 0.5);
   const {
     size: height,
     isResizing,
-    handleMouseDown
+    handleMouseDown,
+    nudge
   } = useResizable({
     direction: "vertical",
-    minSize: 120,
-    maxSize: 600,
-    defaultSize: 250
+    minSize: 160,
+    maxSize: maxHeight,
+    defaultSize: defaultHeight
   });
+  const maximized = height >= maxHeight;
 
   const resizer = (
     <div
@@ -66,7 +71,20 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
   return (
     <div className={styles.panel} style={{ height }}>
       {resizer}
-      <div className={styles.strip}>{strip}</div>
+      <div className={styles.strip}>
+        {strip}
+        <div className={styles.stripActions}>
+          <button
+            type="button"
+            data-variant="icon"
+            title={maximized ? "Restore response size" : "Enlarge response"}
+            aria-label={maximized ? "Restore response size" : "Enlarge response"}
+            onClick={() => nudge(maximized ? defaultHeight - maxHeight : maxHeight)}
+          >
+            {maximized ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          </button>
+        </div>
+      </div>
       {response.type === "http" ? (
         <HttpResponseView data={response.data} report={response.report} />
       ) : (

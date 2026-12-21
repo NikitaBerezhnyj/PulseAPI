@@ -3,7 +3,17 @@ import RequestList from "../sidebar/RequestList";
 import styles from "../../styles/components/layout/Sidebar.module.css";
 import { IHttpGroup } from "../../types/groups";
 import { IHttpRequest } from "../../types/http";
-import { Download, FilePlus, FolderPlus, X } from "lucide-react";
+import {
+  Braces,
+  Download,
+  FilePlus,
+  FolderPlus,
+  Gauge,
+  Keyboard,
+  MoreHorizontal,
+  X
+} from "lucide-react";
+import { ContextMenu, type MenuPoint } from "../sidebar/ContextMenu";
 import { useResizable } from "../../hooks/useResizable";
 import type { SaveState } from "./RequestEditor";
 
@@ -33,6 +43,7 @@ interface SidebarProps {
   saveState: SaveState;
   onVariablesOpen: () => void;
   onLoadTestOpen: () => void;
+  onShortcutsOpen: () => void;
   onExit: () => void;
 }
 
@@ -54,17 +65,19 @@ function Sidebar({
   saveState,
   onVariablesOpen,
   onLoadTestOpen,
+  onShortcutsOpen,
   onExit,
   newlyCreatedRequestId,
   onRequestEditComplete
 }: SidebarProps) {
   const [search, setSearch] = useState("");
+  const [moreMenu, setMoreMenu] = useState<MenuPoint | null>(null);
 
   const { size, isResizing, handleMouseDown, nudge } = useResizable({
     direction: "horizontal",
-    minSize: 220,
+    minSize: 240,
     maxSize: 480,
-    defaultSize: 280
+    defaultSize: 300
   });
 
   const query = search.trim().toLowerCase();
@@ -110,18 +123,23 @@ function Sidebar({
         </button>
       </div>
       <div className={styles.actionBar}>
-        <div className={styles.actions}>
-          <button onClick={() => onCreateRequest()}>
-            <FilePlus size={14} />
+        <div className={styles.primaryRow}>
+          <button className={styles.newRequest} onClick={() => onCreateRequest()}>
+            <FilePlus size={16} />
             New request
           </button>
-          <button onClick={onCreateGroup}>
-            <FolderPlus size={14} />
-            New group
-          </button>
-          <button title="Import request from a curl command" onClick={onImportCurl}>
-            <Download size={14} />
-            Import curl
+          <button
+            data-variant="icon"
+            className={styles.more}
+            title="More: new group, import curl"
+            aria-label="More actions"
+            aria-haspopup="menu"
+            onClick={e => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setMoreMenu({ x: rect.left, y: rect.bottom });
+            }}
+          >
+            <MoreHorizontal size={16} />
           </button>
         </div>
         <input
@@ -149,18 +167,37 @@ function Sidebar({
         onRequestEditComplete={onRequestEditComplete}
       />
       <div className={styles.footer}>
-        <div className={styles.actions}>
-          <button onClick={onVariablesOpen}>Variables</button>
-          <button onClick={onLoadTestOpen}>Load test settings</button>
-        </div>
+        <button className={styles.footerRow} onClick={onVariablesOpen}>
+          <Braces size={16} />
+          Variables
+        </button>
+        <button className={styles.footerRow} onClick={onLoadTestOpen}>
+          <Gauge size={16} />
+          Load test settings
+        </button>
+        <button className={styles.footerRow} onClick={onShortcutsOpen}>
+          <Keyboard size={16} />
+          Keyboard shortcuts
+          <kbd>Ctrl+/</kbd>
+        </button>
       </div>
+      {moreMenu && (
+        <ContextMenu
+          at={moreMenu}
+          onClose={() => setMoreMenu(null)}
+          items={[
+            { label: "New group", icon: <FolderPlus size={14} />, onSelect: onCreateGroup },
+            { label: "Import curl", icon: <Download size={14} />, onSelect: onImportCurl }
+          ]}
+        />
+      )}
       <div
         className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
         role="separator"
         aria-orientation="vertical"
         aria-label="Resize sidebar"
         aria-valuenow={size}
-        aria-valuemin={220}
+        aria-valuemin={240}
         aria-valuemax={480}
         tabIndex={0}
         onMouseDown={handleMouseDown}

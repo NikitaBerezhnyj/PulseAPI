@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback, type MutableRefObject } from 
 import styles from "../../styles/components/layout/RequestEditor.module.css";
 import { HttpMethod, IHttpRequest } from "../../types/http";
 import { VariableInput } from "../common/VariableInput";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, PanelBottom } from "lucide-react";
 import { RequestConfigPanel } from "../request/RequestConfigPanel";
 import { useHotKey } from "../../hooks/useHotKey";
 
@@ -24,6 +24,8 @@ interface RequestEditorProps {
   loadTestHint: string;
   onCancelTest: () => void;
   editStateRef: MutableRefObject<EditState>;
+  responseVisible: boolean;
+  onToggleResponse: () => void;
 }
 
 export type SaveState = "saved" | "saving" | "failed";
@@ -55,7 +57,9 @@ function RequestEditor({
   loadTestProgress,
   loadTestHint,
   onCancelTest,
-  editStateRef
+  editStateRef,
+  responseVisible,
+  onToggleResponse
 }: RequestEditorProps) {
   const [draft, setDraft] = useState<IHttpRequest | null>(null);
   const [copied, setCopied] = useState(false);
@@ -247,6 +251,15 @@ function RequestEditor({
           aria-label={copied ? "Copied" : "Copy as curl"}
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
+        </button>
+        <button
+          data-variant="icon"
+          onClick={onToggleResponse}
+          title={`${responseVisible ? "Hide" : "Show"} response (Ctrl+\`)`}
+          aria-label={`${responseVisible ? "Hide" : "Show"} response`}
+          aria-pressed={responseVisible}
+        >
+          <PanelBottom size={14} />
         </button>
       </div>
       {draft && (

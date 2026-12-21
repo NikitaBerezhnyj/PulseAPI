@@ -15,6 +15,7 @@ import { ResponseViewer } from "../components/layout/ResponseViewer";
 import { useLoadTest } from "../hooks/useLoadTest";
 import { ResponseData } from "../types/response";
 import { LoadTestModal } from "../components/modals/LoadTestModal";
+import ShortcutsModal from "../components/modals/ShortcutsModal";
 import { useHotKey } from "../hooks/useHotKey";
 import { checkFileChanged, clearRecentFile, reloadFile } from "../api/file.api";
 import { cancelLoadTest } from "../api/load-test.api";
@@ -32,6 +33,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
   const [newlyCreatedGroupId, setNewlyCreatedGroupId] = useState<string | null>(null);
   const [isVariablesModalOpen, setIsVariablesModalOpen] = useState(false);
   const [isLoadTestModalOpen, setIsLoadTestModalOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isResponseVisible, setIsResponseVisible] = useState(false);
   const [loadTestConfig, setLoadTestConfig] = useState({
     totalRequests: 100,
@@ -96,6 +98,12 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
   } = useLoadTest();
 
   useHotKey({
+    "/": e => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        setIsShortcutsOpen(true);
+      }
+    },
     "`": e => {
       if (e.ctrlKey) {
         e.preventDefault();
@@ -382,6 +390,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
           saveState={saveState}
           onVariablesOpen={handleOnVariables}
           onLoadTestOpen={handleOnLoadTest}
+          onShortcutsOpen={() => setIsShortcutsOpen(true)}
           onExit={handleExit}
           newlyCreatedRequestId={newlyCreatedRequestId}
           onRequestEditComplete={() => setNewlyCreatedRequestId(null)}
@@ -407,8 +416,14 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
               cancelLoadTest().catch(err => log(`Cancel failed: ${err}`, "error"))
             }
             editStateRef={editStateRef}
+            responseVisible={isResponseVisible}
+            onToggleResponse={() => setIsResponseVisible(prev => !prev)}
           />
-          <div ref={responseRef} style={{ display: isResponseVisible ? "block" : "none" }}>
+          <div
+            ref={responseRef}
+            className={styles.response}
+            style={{ display: isResponseVisible ? "block" : "none" }}
+          >
             <ResponseViewer
               response={(activeRequestId && responses.get(activeRequestId)) || null}
             />
@@ -433,6 +448,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
         error={variablesError}
         onClearError={clearVariablesError}
       />
+      <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
       <LoadTestModal
         isOpen={isLoadTestModalOpen}
         onClose={() => setIsLoadTestModalOpen(false)}
