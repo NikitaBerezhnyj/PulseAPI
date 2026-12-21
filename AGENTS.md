@@ -1,6 +1,6 @@
 # PulseAPI
 
-Lightweight Postman alternative: a Tauri 1 desktop app (React + TypeScript UI, Rust core) and a curl-like CLI, both working on plain `.http` files that live in Git. Product details are in docs/SPEC.md, the plan in docs/TODO.md, discoveries in docs/PROGRESS.md, terms in docs/GLOSSARY.md, decisions in docs/adr/.
+Lightweight Postman alternative: a Tauri 2 desktop app (React + TypeScript UI, Rust core) and a curl-like CLI, both working on plain `.http` files that live in Git. Product details are in docs/SPEC.md, the plan in docs/TODO.md, discoveries in docs/PROGRESS.md, terms in docs/GLOSSARY.md, decisions in docs/adr/.
 
 ## Commands
 - Install: `npm install`

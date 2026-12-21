@@ -48,7 +48,7 @@ Done through the impeccable skill: shape first, write `docs/DESIGN.md`, then imp
 - Dev/prod switcher beyond choosing among discovered env files.
 
 ## Technical decisions
-- Tauri 1 + Rust + `reqwest` (blocking, run in `spawn_blocking`) stays; no rewrite. Shared engine in `domain/` used by CLI and GUI.
+- Tauri 2 + Rust + `reqwest` (blocking, run in `spawn_blocking`) stays; no rewrite. Shared engine in `domain/` used by CLI and GUI.
 - `indexmap` (serde) for ordered headers/variables: needed for stable saves.
 - File watching by polling mtime from the UI, no extra dependency.
 - Tauri allowlist reduced to what the UI uses (dialog, and shell-open only if used), CSP set.

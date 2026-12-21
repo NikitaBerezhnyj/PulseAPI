@@ -36,7 +36,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Done when: the duplicate-header test passes and `tsc` is clean.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml executor`
 - [x] chore: tighten tauri config and align versions
-  - Do: set version `1.0.0` in package.json and tauri.conf.json (Cargo.toml is already 1.0.0). In tauri.conf.json allowlist keep only what the UI uses (grep `@tauri-apps/api` imports: dialog; keep `shell.open` only if used), remove `fs` and `http`, and drop the matching `fs-all`/`http-all` features from Cargo.toml. Set a restrictive CSP (self, plus `ipc:`/`asset` needs of Tauri 1, inline styles for CodeMirror). Do not run the GUI; check the build only.
+  - Do: set version `1.0.0` in package.json and tauri.conf.json (Cargo.toml is already 1.0.0). In tauri.conf.json allowlist keep only what the UI uses (grep `@tauri-apps/api` imports: dialog; keep `shell.open` only if used), remove `fs` and `http`, and drop the matching `fs-all`/`http-all` features from Cargo.toml. Set a restrictive CSP (self, plus `ipc:`/`asset` needs of Tauri 2, inline styles for CodeMirror). Do not run the GUI; check the build only.
   - Done when: cargo and frontend build pass with the reduced config.
   - Check: `cargo check --manifest-path src-tauri/Cargo.toml`
 
