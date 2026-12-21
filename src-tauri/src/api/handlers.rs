@@ -29,9 +29,10 @@ fn auto_save(state: &State<AppState>) -> Result<(), String> {
     Ok(())
 }
 
-fn reset_run_state(state: &State<AppState>) {
+fn reset_session_state(state: &State<AppState>) {
     state.runtime_variables.lock().unwrap().clear();
     *state.environment.lock().unwrap() = None;
+    *state.last_removed.lock().unwrap() = None;
 }
 
 #[tauri::command]
@@ -45,7 +46,7 @@ pub fn load_http_file(
     *state.current_file.lock().unwrap() = Some(http_file);
     *state.current_path.lock().unwrap() = Some(path.clone());
     *state.file_mtime.lock().unwrap() = recent::read_mtime(&path);
-    reset_run_state(&state);
+    reset_session_state(&state);
 
     recent::save_recent_path(&app_handle, &path);
 
@@ -62,7 +63,7 @@ pub fn restore_recent_file(app_handle: tauri::AppHandle, state: State<AppState>)
     *state.current_file.lock().unwrap() = Some(http_file);
     *state.current_path.lock().unwrap() = Some(path.clone());
     *state.file_mtime.lock().unwrap() = recent::read_mtime(&path);
-    reset_run_state(&state);
+    reset_session_state(&state);
 
     Some(path)
 }
@@ -126,6 +127,7 @@ pub fn reload_file(state: State<AppState>) -> Result<(), String> {
     let content = fs::read_to_string(&path).map_err(|e| e.to_string())?;
     *state.current_file.lock().unwrap() = Some(HttpFile::parse(&content));
     *state.file_mtime.lock().unwrap() = recent::read_mtime(&path);
+    *state.last_removed.lock().unwrap() = None;
     Ok(())
 }
 
@@ -266,14 +268,8 @@ pub fn delete_group(group_id: Uuid, state: State<AppState>) -> Result<(), String
     {
         let mut file = state.current_file.lock().unwrap();
         let http_file = file.as_mut().ok_or("No file loaded")?;
-
-        let group_index = http_file
-            .groups
-            .iter()
-            .position(|g| g.id == group_id)
-            .ok_or("Group not found")?;
-
-        http_file.groups.remove(group_index);
+        let removed = http_file.remove_group(group_id).ok_or("Group not found")?;
+        *state.last_removed.lock().unwrap() = Some(removed);
     }
 
     auto_save(&state)?;
@@ -434,19 +430,28 @@ pub fn delete_request(request_id: Uuid, state: State<AppState>) -> Result<(), St
     {
         let mut file = state.current_file.lock().unwrap();
         let http_file = file.as_mut().ok_or("No file loaded")?;
+        let removed = http_file
+            .remove_request(request_id)
+            .ok_or("Request not found")?;
+        *state.last_removed.lock().unwrap() = Some(removed);
+    }
 
-        let mut found = false;
-        for group in &mut http_file.groups {
-            if let Some(pos) = group.requests.iter().position(|r| r.id == request_id) {
-                group.requests.remove(pos);
-                found = true;
-                break;
-            }
-        }
+    auto_save(&state)?;
+    Ok(())
+}
 
-        if !found {
-            return Err("Request not found".to_string());
-        }
+#[tauri::command]
+pub fn undo_delete(state: State<AppState>) -> Result<(), String> {
+    {
+        let mut file = state.current_file.lock().unwrap();
+        let http_file = file.as_mut().ok_or("No file loaded")?;
+        let removed = state
+            .last_removed
+            .lock()
+            .unwrap()
+            .take()
+            .ok_or("Nothing to undo")?;
+        http_file.restore(removed);
     }
 
     auto_save(&state)?;

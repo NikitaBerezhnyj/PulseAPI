@@ -48,6 +48,7 @@ fn main() {
             api::handlers::rename_request,
             api::handlers::move_request,
             api::handlers::delete_request,
+            api::handlers::undo_delete,
             api::handlers::add_variable,
             api::handlers::update_variable,
             api::handlers::delete_variable,

@@ -1,4 +1,4 @@
-use crate::parser::http_file::HttpFile;
+use crate::parser::http_file::{HttpFile, Removed};
 use indexmap::IndexMap;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
@@ -12,4 +12,5 @@ pub struct AppState {
     pub file_mtime: Mutex<Option<SystemTime>>,
     pub environment: Mutex<Option<String>>,
     pub load_test_cancel: Mutex<Option<Arc<AtomicBool>>>,
+    pub last_removed: Mutex<Option<Removed>>,
 }

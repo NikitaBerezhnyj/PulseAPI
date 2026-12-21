@@ -30,6 +30,19 @@ pub struct NamedRequest {
     pub request: HttpRequest,
 }
 
+#[derive(Debug, Clone)]
+pub enum Removed {
+    Request {
+        group_id: Uuid,
+        index: usize,
+        request: NamedRequest,
+    },
+    Group {
+        index: usize,
+        group: RequestGroup,
+    },
+}
+
 impl NamedRequest {
     pub fn set_directives(&mut self, checks: &[String], captures: &[String]) {
         self.comments.retain(|c| {
@@ -196,6 +209,48 @@ impl HttpFile {
             );
         }
         &mut self.groups[0]
+    }
+
+    pub fn remove_request(&mut self, id: Uuid) -> Option<Removed> {
+        self.groups.iter_mut().find_map(|group| {
+            let index = group.requests.iter().position(|r| r.id == id)?;
+            Some(Removed::Request {
+                group_id: group.id,
+                index,
+                request: group.requests.remove(index),
+            })
+        })
+    }
+
+    pub fn remove_group(&mut self, id: Uuid) -> Option<Removed> {
+        let index = self.groups.iter().position(|g| g.id == id)?;
+        Some(Removed::Group {
+            index,
+            group: self.groups.remove(index),
+        })
+    }
+
+    pub fn restore(&mut self, removed: Removed) {
+        match removed {
+            Removed::Request {
+                group_id,
+                index,
+                request,
+            } => {
+                let at = match self.groups.iter().position(|g| g.id == group_id) {
+                    Some(i) => i,
+                    None => {
+                        self.ungrouped_mut();
+                        0
+                    }
+                };
+                let group = &mut self.groups[at];
+                group.requests.insert(index.min(group.requests.len()), request);
+            }
+            Removed::Group { index, group } => {
+                self.groups.insert(index.min(self.groups.len()), group);
+            }
+        }
     }
 
     fn is_comment(line: &str) -> bool {
@@ -694,5 +749,34 @@ X-Trace: on
         assert_eq!(req.comments, ["# capture: bad"]);
         assert_eq!(req.check_errors.len(), 1);
         assert_eq!(file.to_http_string(), src);
+    }
+
+    #[test]
+    fn restoring_a_removed_request_brings_back_the_exact_file() {
+        let mut file = HttpFile::parse(FIXTURE);
+        let before = file.to_http_string();
+        let id = file.groups[1].requests[0].id;
+        let removed = file.remove_request(id).unwrap();
+        assert_ne!(file.to_http_string(), before);
+        file.restore(removed);
+        assert_eq!(file.to_http_string(), before);
+    }
+
+    #[test]
+    fn restoring_a_removed_group_brings_back_the_exact_file() {
+        let mut file = HttpFile::parse(FIXTURE);
+        let before = file.to_http_string();
+        let id = file.groups[1].id;
+        let removed = file.remove_group(id).unwrap();
+        assert_ne!(file.to_http_string(), before);
+        file.restore(removed);
+        assert_eq!(file.to_http_string(), before);
+    }
+
+    #[test]
+    fn removing_an_unknown_id_changes_nothing() {
+        let mut file = HttpFile::parse(FIXTURE);
+        assert!(file.remove_request(Uuid::new_v4()).is_none());
+        assert!(file.remove_group(Uuid::new_v4()).is_none());
     }
 }
