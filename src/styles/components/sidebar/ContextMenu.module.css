@@ -23,6 +23,15 @@
     text-align: left;
 }
 
+.item:hover,
+.item:focus-visible {
+    background: var(--color-surface-alt);
+}
+
+.item:active {
+    background: var(--color-border);
+}
+
 .danger {
     color: var(--color-error);
 }
