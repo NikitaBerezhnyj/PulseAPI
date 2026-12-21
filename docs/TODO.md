@@ -35,7 +35,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: change `HttpResponse` to serialize `time_ms` (number), `size` (bytes, from raw bytes), `headers` as an ordered list of `[name, value]` pairs with duplicates kept, `body` as lossy UTF-8 and `is_binary` (true when the bytes are not valid UTF-8). Update `executor.rs`, CLI printing and `src/types/http.ts`, and every frontend place that reads headers (`HttpResponseView.tsx`, `ResponseViewer.tsx`) so the response time and headers display. Add a `runner`-independent unit test in module `executor` using a local `TcpListener` that serves a response with two `Set-Cookie` headers.
   - Done when: the duplicate-header test passes and `tsc` is clean.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml executor`
-- [ ] chore: tighten tauri config and align versions
+- [x] chore: tighten tauri config and align versions
   - Do: set version `1.0.0` in package.json and tauri.conf.json (Cargo.toml is already 1.0.0). In tauri.conf.json allowlist keep only what the UI uses (grep `@tauri-apps/api` imports: dialog; keep `shell.open` only if used), remove `fs` and `http`, and drop the matching `fs-all`/`http-all` features from Cargo.toml. Set a restrictive CSP (self, plus `ipc:`/`asset` needs of Tauri 1, inline styles for CodeMirror). Do not run the GUI; check the build only.
   - Done when: cargo and frontend build pass with the reduced config.
   - Check: `cargo check --manifest-path src-tauri/Cargo.toml`
