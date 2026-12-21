@@ -7,6 +7,9 @@ interface VariablesModalProps {
   isOpen: boolean;
   onClose: () => void;
   variables: Record<string, string>;
+  envVariables: Record<string, string>;
+  runtimeVariables: Record<string, string>;
+  onClearRuntime: () => void;
   onAdd: (key: string, value: string) => Promise<void>;
   onUpdate: (key: string, value: string) => Promise<void>;
   onDelete: (key: string) => Promise<void>;
@@ -20,10 +23,32 @@ interface VariableItem {
   isEditing: boolean;
 }
 
+function ReadOnlyList({ items, empty }: { items: Record<string, string>; empty: string }) {
+  const entries = Object.entries(items);
+  if (entries.length === 0) return <p className={styles.readOnlyEmpty}>{empty}</p>;
+  return (
+    <>
+      {entries.map(([key, value]) => (
+        <div key={key} className={styles.variableItem}>
+          <div className={styles.variableKey}>
+            <span>{key}</span>
+          </div>
+          <div className={styles.variableValue}>
+            <span>{value || <em className={styles.empty}>empty</em>}</span>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function VariablesModal({
   isOpen,
   onClose,
   variables,
+  envVariables,
+  runtimeVariables,
+  onClearRuntime,
   onAdd,
   onUpdate,
   onDelete,
@@ -125,7 +150,7 @@ function VariablesModal({
     <div className={styles.overlay} onClick={handleOverlayClick}>
       <div className={styles.modal}>
         <div className={styles.header}>
-          <h2>Environment Variables</h2>
+          <h2>Variables</h2>
           <button className={styles.closeButton} onClick={onClose} title="Close">
             <X size={20} />
           </button>
@@ -142,10 +167,11 @@ function VariablesModal({
 
         <div className={styles.content}>
           <div className={styles.variablesList}>
+            <h3 className={styles.sectionTitle}>File variables</h3>
             {variablesList.length === 0 && !isAdding && (
               <div className={styles.emptyState}>
                 <p>No variables yet</p>
-                <span>Add your first environment variable</span>
+                <span>Add your first file variable</span>
               </div>
             )}
 
@@ -246,6 +272,22 @@ function VariablesModal({
                 </div>
               </div>
             )}
+
+            <h3 className={styles.sectionTitle}>Environment variables (read-only)</h3>
+            <ReadOnlyList items={envVariables} empty="No environment variables" />
+
+            <h3 className={styles.sectionTitle}>
+              <span>Run-time variables (read-only)</span>
+              <button
+                className={styles.deleteButton}
+                onClick={onClearRuntime}
+                disabled={Object.keys(runtimeVariables).length === 0}
+                title="Clear run-time variables"
+              >
+                <Trash2 size={14} />
+              </button>
+            </h3>
+            <ReadOnlyList items={runtimeVariables} empty="No run-time variables" />
           </div>
         </div>
 

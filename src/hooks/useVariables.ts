@@ -1,9 +1,20 @@
 import { useState, useCallback } from "react";
 import { log } from "../api/log.api";
+import {
+  getEnvironments,
+  setEnvironment,
+  getEnvironmentVariables,
+  getRuntimeVariables,
+  clearRuntimeVariables
+} from "../api/environment.api";
 import { getAllVariables, addVariable, updateVariable, deleteVariable } from "../api/variables.api";
 
 export function useVariables() {
   const [variables, setVariables] = useState<Record<string, string>>({});
+  const [envVariables, setEnvVariables] = useState<Record<string, string>>({});
+  const [runtimeVariables, setRuntimeVariables] = useState<Record<string, string>>({});
+  const [environments, setEnvironments] = useState<string[]>([]);
+  const [environment, setEnvironmentName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -22,6 +33,43 @@ export function useVariables() {
       setLoading(false);
     }
   }, []);
+
+  const loadScopes = useCallback(async () => {
+    try {
+      const [env, runtime, names] = await Promise.all([
+        getEnvironmentVariables(),
+        getRuntimeVariables(),
+        getEnvironments()
+      ]);
+      setEnvVariables(env);
+      setRuntimeVariables(runtime);
+      setEnvironments(names);
+    } catch (err) {
+      log(`Failed to load environment variables: ${err}`, "error");
+    }
+  }, []);
+
+  const selectEnvironment = useCallback(
+    async (name: string | null) => {
+      try {
+        await setEnvironment(name);
+        setEnvironmentName(name);
+        await loadScopes();
+      } catch (err) {
+        log(`Failed to set environment: ${err}`, "error");
+      }
+    },
+    [loadScopes]
+  );
+
+  const clearRuntime = useCallback(async () => {
+    try {
+      await clearRuntimeVariables();
+      await loadScopes();
+    } catch (err) {
+      log(`Failed to clear runtime variables: ${err}`, "error");
+    }
+  }, [loadScopes]);
 
   const add = useCallback(
     async (key: string, value: string) => {
@@ -73,6 +121,13 @@ export function useVariables() {
 
   return {
     variables,
+    envVariables,
+    runtimeVariables,
+    environments,
+    environment,
+    loadScopes,
+    selectEnvironment,
+    clearRuntime,
     error,
     loading,
     load,

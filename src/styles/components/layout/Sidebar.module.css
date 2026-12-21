@@ -218,3 +218,17 @@
     background: var(--color-accent);
     opacity: 0.8;
 }
+.environment {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+    padding: var(--space-md) var(--space-xl);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-md);
+}
+
+.environment select {
+    flex: 1;
+    min-width: 0;
+}

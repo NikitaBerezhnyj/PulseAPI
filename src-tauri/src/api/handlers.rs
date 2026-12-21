@@ -182,6 +182,23 @@ pub fn get_runtime_variables(state: State<AppState>) -> IndexMap<String, String>
 }
 
 #[tauri::command]
+pub fn clear_runtime_variables(state: State<AppState>) {
+    state.runtime_variables.lock().unwrap().clear();
+}
+
+#[tauri::command]
+pub fn get_environment_variables(state: State<AppState>) -> IndexMap<String, String> {
+    let environment = state.environment.lock().unwrap().clone();
+    state
+        .current_path
+        .lock()
+        .unwrap()
+        .as_deref()
+        .map(|p| env::load(Path::new(p), environment.as_deref()))
+        .unwrap_or_default()
+}
+
+#[tauri::command]
 pub fn get_environments(state: State<AppState>) -> Vec<String> {
     state
         .current_path

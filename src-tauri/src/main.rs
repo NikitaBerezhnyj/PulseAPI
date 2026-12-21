@@ -35,6 +35,8 @@ fn main() {
             api::handlers::execute_request,
             api::handlers::get_runtime_variables,
             api::handlers::get_environments,
+            api::handlers::get_environment_variables,
+            api::handlers::clear_runtime_variables,
             api::handlers::set_environment,
             api::handlers::create_group,
             api::handlers::rename_group,
