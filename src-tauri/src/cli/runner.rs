@@ -2,8 +2,8 @@ use crate::cli::commands::{detect_and_parse, CliMode, RequestArgs};
 use crate::domain::executor::execute;
 use crate::domain::load_test::{run_load_test, LoadTestConfig, LoadTestProgress};
 use crate::domain::models::HttpRequest;
+use indexmap::IndexMap;
 use indicatif::{ProgressBar, ProgressStyle};
-use std::collections::HashMap;
 use std::time::Duration;
 
 pub fn try_run_cli() -> bool {
@@ -47,7 +47,7 @@ pub fn try_run_cli() -> bool {
 }
 
 fn build_request(args: &RequestArgs) -> HttpRequest {
-    let mut headers = HashMap::new();
+    let mut headers = IndexMap::new();
     for h in &args.headers {
         match h.split_once(':') {
             Some((k, v)) => {

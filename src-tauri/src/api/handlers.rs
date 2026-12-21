@@ -6,7 +6,7 @@ use crate::domain::load_test::{run_load_test, LoadTestConfig, LoadTestResult};
 use crate::domain::models::HttpRequest;
 use crate::domain::models::HttpResponse;
 use crate::parser::http_file::{HttpFile, NamedRequest, RequestGroup};
-use std::collections::HashMap;
+use indexmap::IndexMap;
 use std::fs;
 use std::sync::mpsc;
 use std::thread;
@@ -178,11 +178,7 @@ pub fn create_request(
                 .iter_mut()
                 .find(|g| g.id == id)
                 .ok_or("Group not found")?,
-            None => http_file
-                .groups
-                .iter_mut()
-                .find(|g| g.name.is_none())
-                .ok_or("Ungrouped group not found")?,
+            None => http_file.ungrouped_mut(),
         };
 
         let request = HttpRequest::new(method, url);
@@ -190,6 +186,7 @@ pub fn create_request(
         group.requests.push(NamedRequest {
             id: request_id,
             name,
+            comments: Vec::new(),
             request,
         });
     }
@@ -277,14 +274,14 @@ pub fn move_request(
             source_group.requests.remove(pos)
         };
 
-        let target_group = http_file
-            .groups
-            .iter_mut()
-            .find(|g| match to_group_id {
-                Some(id) => g.id == id,
-                None => g.name.is_none(),
-            })
-            .ok_or("Target group not found")?;
+        let target_group = match to_group_id {
+            Some(id) => http_file
+                .groups
+                .iter_mut()
+                .find(|g| g.id == id)
+                .ok_or("Target group not found")?,
+            None => http_file.ungrouped_mut(),
+        };
 
         target_group.requests.push(request);
         target_group
@@ -321,7 +318,7 @@ pub fn delete_request(request_id: Uuid, state: State<AppState>) -> Result<(), St
 }
 
 #[tauri::command]
-pub fn get_all_variables(state: State<AppState>) -> Result<HashMap<String, String>, String> {
+pub fn get_all_variables(state: State<AppState>) -> Result<IndexMap<String, String>, String> {
     let file = state.current_file.lock().unwrap();
     let http_file = file.as_ref().ok_or("No file loaded")?;
 
@@ -361,7 +358,7 @@ pub fn delete_variable(key: String, state: State<AppState>) -> Result<(), String
 
         http_file
             .variables
-            .remove(&key)
+            .shift_remove(&key)
             .ok_or("Variable not found")?;
     }
 

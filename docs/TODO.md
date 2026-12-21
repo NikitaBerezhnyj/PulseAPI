@@ -4,23 +4,23 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## fix: http file round-trip
 
-- [ ] fix: keep order and names stable when saving http files
+- [x] fix: keep order and names stable when saving http files
   - Do: add `indexmap` (with serde feature) and use it for `HttpFile.variables` and `HttpRequest.headers` so parse then save keeps order. Remove `to_uppercase()` on group names in `to_http_string`. Keep serialized JSON shapes for the UI unchanged (objects). Add `#[cfg(test)] mod parser` tests in `src-tauri/src/parser/http_file.rs` covering parse → `to_http_string` → parse round-trip with variables, a named group, ungrouped requests, multiple headers and a body, asserting order and names are identical. Use `test.http` content as one fixture string inside the test (do not read the file).
   - Done when: round-trip tests pass and a saved file differs from the input only in whitespace normalisation.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`
-- [ ] fix: preserve blank lines in bodies and comments in requests
+- [x] fix: preserve blank lines in bodies and comments in requests
   - Do: in `parse_single_request` keep blank lines that occur inside a body (only trailing blanks trimmed). Lines starting with `#` (not `###`) or `//` before or inside the header block of a request are comments: store them in a new `comments: Vec<String>` on `NamedRequest` and write them back before the request line; they must not become headers or body. A body line containing `:` when no headers precede must stay body once a blank line separated it. Add parser tests for each case.
   - Done when: a request with a multi-paragraph body and two comment lines survives a round-trip unchanged.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`
-- [ ] feat: persist timeout and redirect settings in http files
+- [x] feat: persist timeout and redirect settings in http files
   - Do: parse `# @timeout <seconds>` and `# @no-redirect` into `HttpRequest.timeout` / `follow_redirects`; write them only when they differ from defaults (30 s, follow). Document in docs/GLOSSARY.md already (Directive). Tests in module `parser`.
   - Done when: a request with `# @timeout 5` and `# @no-redirect` round-trips and the parsed struct has timeout 5 s and follow_redirects false.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`
-- [ ] fix: variable syntax and quoting
+- [x] fix: variable syntax and quoting
   - Do: move variable handling into `src-tauri/src/parser/variables.rs` (module `variables`): `{{name}}` / `{{ name }}` with names of letters, digits, `_`, `-`, `.`; values may reference other variables (depth limit 5, cycle-safe); return the list of unresolved names alongside the result. `@name = value` values may be quoted; a value containing `"` must be written so it re-parses to the same value. Keep `HttpFile::apply_variables` working (it may call the new module). Unit tests for each rule.
   - Done when: all rules above are covered by passing tests and existing parser tests still pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml variables`
-- [ ] fix: create requests in files without an ungrouped group
+- [x] fix: create requests in files without an ungrouped group
   - Do: `create_request(None, ..)` and `move_request(.., None)` must create the unnamed group on demand and place it first in `groups` (so it re-parses identically). Extract the "find or create ungrouped group" logic into a `HttpFile` method with unit tests (empty file, file starting with a group banner).
   - Done when: tests show creating a root request in an empty file and in a banner-first file works and round-trips.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml parser`

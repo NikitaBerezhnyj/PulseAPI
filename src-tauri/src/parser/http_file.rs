@@ -1,12 +1,13 @@
 use crate::domain::models::HttpRequest;
-use regex::Regex;
+use indexmap::IndexMap;
+use super::variables;
 use serde::Serialize;
-use std::collections::HashMap;
+use std::time::Duration;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct HttpFile {
-    pub variables: HashMap<String, String>,
+    pub variables: IndexMap<String, String>,
     pub groups: Vec<RequestGroup>,
 }
 
@@ -21,12 +22,13 @@ pub struct RequestGroup {
 pub struct NamedRequest {
     pub id: Uuid,
     pub name: String,
+    pub comments: Vec<String>,
     pub request: HttpRequest,
 }
 
 impl HttpFile {
     pub fn parse(content: &str) -> Self {
-        let mut variables = HashMap::new();
+        let mut variables = IndexMap::new();
         let mut groups = Vec::new();
         let mut current_group: Option<RequestGroup> = None;
 
@@ -40,7 +42,7 @@ impl HttpFile {
                 let parts: Vec<&str> = line[1..].splitn(2, '=').collect();
                 if parts.len() == 2 {
                     let key = parts[0].trim().to_string();
-                    let value = parts[1].trim().trim_matches('"').to_string();
+                    let value = variables::parse_value(parts[1]);
                     variables.insert(key, value);
                 }
                 i += 1;
@@ -106,10 +108,11 @@ impl HttpFile {
                 let request_name = line.trim_start_matches('#').trim().to_string();
                 i += 1;
 
-                if let Some(request) = Self::parse_single_request(&lines, &mut i) {
+                if let Some((request, comments)) = Self::parse_single_request(&lines, &mut i) {
                     let named = NamedRequest {
                         id: Uuid::new_v4(),
                         name: request_name,
+                        comments,
                         request,
                     };
 
@@ -136,15 +139,45 @@ impl HttpFile {
         HttpFile { variables, groups }
     }
 
-    fn parse_single_request(lines: &[&str], i: &mut usize) -> Option<HttpRequest> {
+    pub fn ungrouped_mut(&mut self) -> &mut RequestGroup {
+        if self.groups.first().is_none_or(|g| g.name.is_some()) {
+            self.groups.insert(
+                0,
+                RequestGroup {
+                    id: Uuid::new_v4(),
+                    name: None,
+                    requests: Vec::new(),
+                },
+            );
+        }
+        &mut self.groups[0]
+    }
+
+    fn is_comment(line: &str) -> bool {
+        let line = line.trim();
+        (line.starts_with('#') && !line.starts_with("###")) || line.starts_with("//")
+    }
+
+    fn parse_single_request(
+        lines: &[&str],
+        i: &mut usize,
+    ) -> Option<(HttpRequest, Vec<String>)> {
+        let mut comments = Vec::new();
+        let mut settings = HttpRequest::default();
+        while *i < lines.len() && (lines[*i].trim().is_empty() || Self::is_comment(lines[*i])) {
+            if !lines[*i].trim().is_empty() {
+                Self::take_comment(lines[*i], &mut comments, &mut settings);
+            }
+            *i += 1;
+        }
         if *i >= lines.len() {
             return None;
         }
 
         let method: String;
         let url: String;
-        let mut headers = HashMap::new();
-        let mut body_lines = Vec::new();
+        let mut headers = IndexMap::new();
+        let mut body_lines: Vec<&str> = Vec::new();
         let mut in_body = false;
 
         let first_line = lines[*i].trim();
@@ -166,21 +199,16 @@ impl HttpFile {
                 break;
             }
 
-            if line.trim().is_empty() {
-                if !in_body && !headers.is_empty() {
-                    in_body = true;
-                }
-                *i += 1;
-                continue;
-            }
-
             if in_body {
-                body_lines.push(line);
-            } else if line.contains(':') {
-                let parts: Vec<&str> = line.splitn(2, ':').collect();
-                if parts.len() == 2 {
-                    headers.insert(parts[0].trim().to_string(), parts[1].trim().to_string());
+                if !(body_lines.is_empty() && line.trim().is_empty()) {
+                    body_lines.push(line);
                 }
+            } else if line.trim().is_empty() {
+                in_body = true;
+            } else if Self::is_comment(line) {
+                Self::take_comment(line, &mut comments, &mut settings);
+            } else if let Some((key, value)) = line.split_once(':') {
+                headers.insert(key.trim().to_string(), value.trim().to_string());
             } else {
                 in_body = true;
                 body_lines.push(line);
@@ -189,33 +217,47 @@ impl HttpFile {
             *i += 1;
         }
 
+        while body_lines.last().is_some_and(|l| l.trim().is_empty()) {
+            body_lines.pop();
+        }
+
         let body = if body_lines.is_empty() {
             None
         } else {
-            Some(body_lines.join("\n").trim().to_string())
+            Some(body_lines.join("\n"))
         };
 
-        Some(HttpRequest {
-            method,
-            url,
-            headers,
-            body,
-            ..Default::default()
-        })
+        Some((
+            HttpRequest {
+                method,
+                url,
+                headers,
+                body,
+                timeout: settings.timeout,
+                follow_redirects: settings.follow_redirects,
+            },
+            comments,
+        ))
+    }
+
+    fn take_comment(line: &str, comments: &mut Vec<String>, settings: &mut HttpRequest) {
+        let line = line.trim();
+        let directive = line.strip_prefix('#').map(str::trim);
+        match directive {
+            Some("@no-redirect") => settings.follow_redirects = false,
+            Some(d) => match d
+                .strip_prefix("@timeout ")
+                .and_then(|n| n.trim().parse::<u64>().ok())
+            {
+                Some(secs) => settings.timeout = Some(Duration::from_secs(secs)),
+                None => comments.push(line.to_string()),
+            },
+            None => comments.push(line.to_string()),
+        }
     }
 
     pub fn replace_variables(&self, text: &str) -> String {
-        let re = Regex::new(r"\{\{(\w+)\}\}").unwrap();
-
-        re.replace_all(text, |caps: &regex::Captures| {
-            let var_name = &caps[1];
-
-            self.variables
-                .get(var_name)
-                .cloned()
-                .unwrap_or_else(|| caps[0].to_string())
-        })
-        .to_string()
+        variables::resolve(text, &self.variables).text
     }
 
     pub fn apply_variables(&self, mut request: HttpRequest) -> HttpRequest {
@@ -236,7 +278,7 @@ impl HttpFile {
         let mut result = String::new();
 
         for (key, value) in &self.variables {
-            result.push_str(&format!("@{} = \"{}\"\n", key, value));
+            result.push_str(&format!("@{} = {}\n", key, variables::format_value(value)));
         }
 
         if !self.variables.is_empty() {
@@ -246,15 +288,25 @@ impl HttpFile {
         for group in &self.groups {
             if let Some(ref name) = group.name {
                 result.push_str(&format!("### ==================================\n"));
-                result.push_str(&format!(
-                    "### ============= {} =============\n",
-                    name.to_uppercase()
-                ));
+                result.push_str(&format!("### ============= {} =============\n", name));
                 result.push_str(&format!("### ==================================\n"));
             }
 
             for named_req in &group.requests {
                 result.push_str(&format!("### {}\n", named_req.name));
+                for comment in &named_req.comments {
+                    result.push_str(comment);
+                    result.push('\n');
+                }
+                let defaults = HttpRequest::default();
+                if let Some(t) = named_req.request.timeout {
+                    if Some(t) != defaults.timeout {
+                        result.push_str(&format!("# @timeout {}\n", t.as_secs()));
+                    }
+                }
+                if !named_req.request.follow_redirects {
+                    result.push_str("# @no-redirect\n");
+                }
                 result.push_str(&format!(
                     "{} {}\n",
                     named_req.request.method, named_req.request.url
@@ -275,5 +327,238 @@ impl HttpFile {
         }
 
         result
+    }
+}
+
+#[cfg(test)]
+mod parser {
+    use super::*;
+
+    const FIXTURE: &str = r#"@zeta = "last-alphabetically"
+@baseUrl = "https://api.example.com"
+@alpha = "first-alphabetically"
+
+### Health
+GET {{baseUrl}}/health
+
+### ==================================
+### ============= Users Api =============
+### ==================================
+### Create user
+POST {{baseUrl}}/users
+Content-Type: application/json
+X-Request-Id: 42
+Authorization: Bearer {{zeta}}
+Accept: */*
+
+{
+  "name": "Ann"
+}
+
+### List users
+GET {{baseUrl}}/users
+X-Trace: on
+"#;
+
+    fn shape(
+        file: &HttpFile,
+    ) -> (
+        Vec<(String, String)>,
+        Vec<(
+            Option<String>,
+            Vec<(String, Vec<(String, String)>, Option<String>)>,
+        )>,
+    ) {
+        let vars = file
+            .variables
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        let groups = file
+            .groups
+            .iter()
+            .map(|g| {
+                let reqs = g
+                    .requests
+                    .iter()
+                    .map(|r| {
+                        let headers = r
+                            .request
+                            .headers
+                            .iter()
+                            .map(|(k, v)| (k.clone(), v.clone()))
+                            .collect();
+                        (r.name.clone(), headers, r.request.body.clone())
+                    })
+                    .collect();
+                (g.name.clone(), reqs)
+            })
+            .collect();
+        (vars, groups)
+    }
+
+    #[test]
+    fn parse_keeps_variable_and_header_order() {
+        let file = HttpFile::parse(FIXTURE);
+        let keys: Vec<_> = file.variables.keys().map(String::as_str).collect();
+        assert_eq!(keys, ["zeta", "baseUrl", "alpha"]);
+
+        let create = &file.groups[1].requests[0].request;
+        let headers: Vec<_> = create.headers.keys().map(String::as_str).collect();
+        assert_eq!(
+            headers,
+            ["Content-Type", "X-Request-Id", "Authorization", "Accept"]
+        );
+    }
+
+    #[test]
+    fn round_trip_keeps_order_and_names() {
+        let first = HttpFile::parse(FIXTURE);
+        let saved = first.to_http_string();
+        let second = HttpFile::parse(&saved);
+
+        assert_eq!(shape(&first), shape(&second));
+        assert_eq!(second.groups[0].name, None);
+        assert_eq!(second.groups[1].name.as_deref(), Some("Users Api"));
+        assert_eq!(
+            second.groups[1].requests[0].request.body.as_deref(),
+            Some("{\n  \"name\": \"Ann\"\n}")
+        );
+    }
+
+    #[test]
+    fn save_is_stable_after_first_round_trip() {
+        let saved = HttpFile::parse(FIXTURE).to_http_string();
+        assert_eq!(HttpFile::parse(&saved).to_http_string(), saved);
+    }
+
+    #[test]
+    fn saved_file_differs_from_input_only_in_whitespace() {
+        let saved = HttpFile::parse(FIXTURE).to_http_string();
+        let squash = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert_eq!(squash(&saved), squash(FIXTURE));
+    }
+
+    const COMMENTED: &str = "### Note\n# first comment\n// second comment\nPOST https://x.test/a\nContent-Type: text/plain\n\nfirst paragraph\n\nsecond: paragraph\n\n\nthird\n\n";
+
+    #[test]
+    fn body_keeps_inner_blank_lines() {
+        let file = HttpFile::parse(COMMENTED);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(
+            req.request.body.as_deref(),
+            Some("first paragraph\n\nsecond: paragraph\n\n\nthird")
+        );
+    }
+
+    #[test]
+    fn comments_are_stored_not_headers_or_body() {
+        let file = HttpFile::parse(COMMENTED);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.comments, ["# first comment", "// second comment"]);
+        assert_eq!(req.request.headers.len(), 1);
+    }
+
+    #[test]
+    fn comment_inside_header_block_is_a_comment() {
+        let file = HttpFile::parse("### A\nGET https://x.test\nA: 1\n# mid\nB: 2\n");
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.comments, ["# mid"]);
+        let keys: Vec<_> = req.request.headers.keys().map(String::as_str).collect();
+        assert_eq!(keys, ["A", "B"]);
+        assert_eq!(req.request.body, None);
+    }
+
+    #[test]
+    fn colon_line_after_blank_without_headers_is_body() {
+        let file = HttpFile::parse("### A\nPOST https://x.test\n\nkey: value\n");
+        let req = &file.groups[0].requests[0];
+        assert!(req.request.headers.is_empty());
+        assert_eq!(req.request.body.as_deref(), Some("key: value"));
+    }
+
+    #[test]
+    fn hash_line_inside_body_stays_body() {
+        let file = HttpFile::parse("### A\nPOST https://x.test\n\n# not a comment\n");
+        let req = &file.groups[0].requests[0];
+        assert!(req.comments.is_empty());
+        assert_eq!(req.request.body.as_deref(), Some("# not a comment"));
+    }
+
+    #[test]
+    fn commented_multi_paragraph_request_round_trips_unchanged() {
+        assert_eq!(HttpFile::parse(COMMENTED).to_http_string(), COMMENTED);
+    }
+
+    #[test]
+    fn timeout_and_no_redirect_directives_round_trip() {
+        let src = "### A\n# note\n# @timeout 5\n# @no-redirect\nGET https://x.test\n\n";
+        let file = HttpFile::parse(src);
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.request.timeout, Some(Duration::from_secs(5)));
+        assert!(!req.request.follow_redirects);
+        assert_eq!(req.comments, ["# note"]);
+
+        let saved = file.to_http_string();
+        assert_eq!(saved, "### A\n# note\n# @timeout 5\n# @no-redirect\nGET https://x.test\n\n");
+        let again = &HttpFile::parse(&saved).groups[0].requests[0];
+        assert_eq!(again.request.timeout, Some(Duration::from_secs(5)));
+        assert!(!again.request.follow_redirects);
+    }
+
+    fn root_request(name: &str) -> NamedRequest {
+        NamedRequest {
+            id: Uuid::new_v4(),
+            name: name.to_string(),
+            comments: Vec::new(),
+            request: HttpRequest::new("GET".to_string(), "https://x.test".to_string()),
+        }
+    }
+
+    #[test]
+    fn ungrouped_is_created_in_empty_file_and_round_trips() {
+        let mut file = HttpFile::parse("");
+        file.ungrouped_mut().requests.push(root_request("Root"));
+
+        let again = HttpFile::parse(&file.to_http_string());
+        assert_eq!(again.groups.len(), 1);
+        assert_eq!(again.groups[0].name, None);
+        assert_eq!(again.groups[0].requests[0].name, "Root");
+    }
+
+    #[test]
+    fn ungrouped_is_created_first_in_banner_first_file() {
+        let src = "### ==================================\n### ============= Users =============\n### ==================================\n### List\nGET https://x.test/users\n\n";
+        let mut file = HttpFile::parse(src);
+        file.ungrouped_mut().requests.push(root_request("Root"));
+
+        let again = HttpFile::parse(&file.to_http_string());
+        assert_eq!(again.groups.len(), 2);
+        assert_eq!(again.groups[0].name, None);
+        assert_eq!(again.groups[0].requests[0].name, "Root");
+        assert_eq!(again.groups[1].name.as_deref(), Some("Users"));
+        assert_eq!(again.groups[1].requests[0].name, "List");
+    }
+
+    #[test]
+    fn ungrouped_reuses_existing_first_group() {
+        let mut file = HttpFile::parse(FIXTURE);
+        let id = file.groups[0].id;
+        assert_eq!(file.ungrouped_mut().id, id);
+        assert_eq!(file.groups.len(), 2);
+    }
+
+    #[test]
+    fn defaults_are_not_written() {
+        let saved = HttpFile::parse("### A\n# @timeout 30\nGET https://x.test\n").to_http_string();
+        assert_eq!(saved, "### A\nGET https://x.test\n\n");
+    }
+
+    #[test]
+    fn invalid_timeout_stays_a_plain_comment() {
+        let file = HttpFile::parse("### A\n# @timeout soon\nGET https://x.test\n");
+        let req = &file.groups[0].requests[0];
+        assert_eq!(req.comments, ["# @timeout soon"]);
+        assert_eq!(req.request.timeout, Some(Duration::from_secs(30)));
     }
 }
