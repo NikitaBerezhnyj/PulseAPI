@@ -127,6 +127,20 @@ const HTTP_METHODS: &[&str] = &[
     "GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE",
 ];
 
+const SUBCOMMANDS: &[&str] = &["run", "list", "load-test"];
+
+pub fn is_cli_invocation(args: &[String]) -> bool {
+    let Some(first) = args.first() else {
+        return false;
+    };
+    SUBCOMMANDS.contains(&first.as_str())
+        || HTTP_METHODS.contains(&first.to_uppercase().as_str())
+        || first.starts_with("http://")
+        || first.starts_with("https://")
+        || first == "--help"
+        || first == "-h"
+}
+
 pub enum CliMode {
     Request(RequestArgs),
     LoadTest(LoadTestCli),
@@ -242,7 +256,19 @@ mod tests {
 
     #[test]
     fn run_parses_options() {
-        match parse(&["run", "a.http", "--name", "x", "--env", "dev", "--var", "a=1", "--var", "b=2", "--fail-fast"]) {
+        match parse(&[
+            "run",
+            "a.http",
+            "--name",
+            "x",
+            "--env",
+            "dev",
+            "--var",
+            "a=1",
+            "--var",
+            "b=2",
+            "--fail-fast",
+        ]) {
             CliMode::Run(r) => {
                 assert_eq!(r.file, "a.http");
                 assert_eq!(r.name.as_deref(), Some("x"));
@@ -280,6 +306,34 @@ mod tests {
             parse(&["load-test", "GET", "http://a", "-n", "5"]),
             CliMode::LoadTest(_)
         ));
+    }
+
+    #[test]
+    fn cli_invocation_decision() {
+        let yes =
+            |a: &[&str]| is_cli_invocation(&a.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        for a in [
+            &["run", "a.http"][..],
+            &["list", "a.http"],
+            &["load-test", "GET", "http://x"],
+            &["get", "http://x"],
+            &["POST", "http://x"],
+            &["http://x"],
+            &["https://x", "-X", "POST"],
+            &["--help"],
+            &["-h"],
+        ] {
+            assert!(yes(a), "{a:?}");
+        }
+        for a in [
+            &[][..],
+            &["C:\\work\\api.http"],
+            &["api.http"],
+            &["--other"],
+            &["ftp://x"],
+        ] {
+            assert!(!yes(a), "{a:?}");
+        }
     }
 
     #[test]

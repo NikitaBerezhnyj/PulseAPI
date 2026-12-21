@@ -10,11 +10,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 pub fn try_run_cli() -> bool {
-    if std::env::args().len() <= 1 {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !crate::cli::commands::is_cli_invocation(&args) {
         return false;
     }
-
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    crate::attach_parent_console();
 
     match detect_and_parse(args) {
         CliMode::Request(req_args) => {
@@ -70,7 +70,10 @@ fn format_list(file: &HttpFile) -> String {
         if group.requests.is_empty() {
             continue;
         }
-        out.push_str(&format!("\n{}\n", group.name.as_deref().unwrap_or("(ungrouped)")));
+        out.push_str(&format!(
+            "\n{}\n",
+            group.name.as_deref().unwrap_or("(ungrouped)")
+        ));
         for r in &group.requests {
             out.push_str(&format!(
                 "  [{}] {}  {} {}\n",
