@@ -1,4 +1,7 @@
 import { useState, useEffect } from "react";
+import { open } from "@tauri-apps/api/dialog";
+import { relativePath } from "../../api/file.api";
+import { withContentType } from "../../utils/auth";
 import styles from "../../styles/components/request/BodySection.module.css";
 import { IHttpRequest } from "../../types/http";
 import { JsonEditor } from "../editors/JsonEditor";
@@ -66,13 +69,23 @@ export function BodySection({ request, onChange }: BodySectionProps) {
       [type]: content
     }));
 
-    onChange({
-      ...request,
-      request: {
-        ...request.request,
-        body: content
-      }
-    });
+    const next = { ...request, request: { ...request.request, body: content } };
+    onChange(type !== "raw" && content.trim() !== "" ? withContentType(next, type) : next);
+  };
+
+  const fileBody = /^<\s+\S[^\n]*$/.test(request.request.body?.trim() ?? "")
+    ? request.request.body!.trim()
+    : null;
+
+  const pickFile = async () => {
+    const selected = await open({ multiple: false });
+    if (!selected || Array.isArray(selected)) return;
+    const path = await relativePath(selected);
+    onChange({ ...request, request: { ...request.request, body: `< ${path}` } });
+  };
+
+  const clearFile = () => {
+    onChange({ ...request, request: { ...request.request, body: bodyContents[bodyType] } });
   };
 
   const handleBodyTypeChange = (newType: BodyType) => {
@@ -92,13 +105,8 @@ export function BodySection({ request, onChange }: BodySectionProps) {
         break;
     }
 
-    onChange({
-      ...request,
-      request: {
-        ...request.request,
-        body: newBody
-      }
-    });
+    const next = { ...request, request: { ...request.request, body: newBody } };
+    onChange(newType !== "raw" ? withContentType(next, newType) : next);
   };
 
   const bodyTypes: { id: BodyType; label: string }[] = [
@@ -120,30 +128,42 @@ export function BodySection({ request, onChange }: BodySectionProps) {
             {type.label}
           </button>
         ))}
+        <button type="button" onClick={pickFile} className={styles.typeButton}>
+          Body from file
+        </button>
       </div>
 
-      <div className={styles.editorArea}>
-        {bodyType === "json" && (
-          <JsonEditor
-            value={bodyContents.json}
-            onChange={value => handleBodyContentChange("json", value)}
-          />
-        )}
+      {fileBody ? (
+        <div className={styles.fileBar}>
+          <code>{fileBody}</code>
+          <button type="button" onClick={clearFile} className={styles.typeButton}>
+            Clear
+          </button>
+        </div>
+      ) : (
+        <div className={styles.editorArea}>
+          {bodyType === "json" && (
+            <JsonEditor
+              value={bodyContents.json}
+              onChange={value => handleBodyContentChange("json", value)}
+            />
+          )}
 
-        {bodyType === "xml" && (
-          <XmlEditor
-            value={bodyContents.xml}
-            onChange={value => handleBodyContentChange("xml", value)}
-          />
-        )}
+          {bodyType === "xml" && (
+            <XmlEditor
+              value={bodyContents.xml}
+              onChange={value => handleBodyContentChange("xml", value)}
+            />
+          )}
 
-        {bodyType === "raw" && (
-          <RawEditor
-            value={bodyContents.raw}
-            onChange={value => handleBodyContentChange("raw", value)}
-          />
-        )}
-      </div>
+          {bodyType === "raw" && (
+            <RawEditor
+              value={bodyContents.raw}
+              onChange={value => handleBodyContentChange("raw", value)}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

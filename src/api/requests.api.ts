@@ -19,7 +19,12 @@ export function renameRequest(requestId: string, newName: string) {
 }
 
 export function updateRequest(requestId: string, request: IHttpRequest) {
-  return invoke<void>("update_request", { requestId, request: request.request });
+  return invoke<void>("update_request", {
+    requestId,
+    request: request.request,
+    checks: request.checks.map(c => c.raw),
+    captures: request.captures.map(c => c.raw)
+  });
 }
 
 export function moveRequest(
@@ -44,4 +49,12 @@ export function getEnvironments() {
 
 export function setEnvironment(name: string | null) {
   return invoke<void>("set_environment", { name });
+}
+
+export function requestToCurl(requestId: string) {
+  return invoke<string>("request_to_curl", { requestId });
+}
+
+export function importCurl(command: string, groupId: string | null, name: string) {
+  return invoke<string>("import_curl", { command, groupId, name });
 }

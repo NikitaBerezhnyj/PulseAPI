@@ -15,3 +15,7 @@ export function tryRestoreRecentFile() {
 export function clearRecentFile() {
   return invoke<void>("clear_recent_file");
 }
+
+export function relativePath(path: string) {
+  return invoke<string>("relative_path", { path });
+}

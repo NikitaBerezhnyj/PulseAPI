@@ -68,3 +68,10 @@
 .textarea::placeholder {
     color: var(--color-text-disabled);
 }
+.fileBar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    font-family: var(--font-family-mono, monospace);
+    color: var(--color-text);
+}

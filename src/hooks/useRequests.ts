@@ -9,7 +9,8 @@ import {
   deleteRequest,
   createRequest,
   executeRequest,
-  moveRequest
+  moveRequest,
+  importCurl
 } from "../api/requests.api";
 
 export function useRequests() {
@@ -72,6 +73,20 @@ export function useRequests() {
         return newRequestId;
       } catch (err) {
         log(`Failed to create request: ${err}`, "error");
+        throw err;
+      }
+    },
+    [reload]
+  );
+
+  const importFromCurl = useCallback(
+    async (command: string) => {
+      try {
+        const id = await importCurl(command, null, "Imported request");
+        await reload();
+        return id;
+      } catch (err) {
+        log(`Failed to import curl: ${err}`, "error");
         throw err;
       }
     },
@@ -152,6 +167,7 @@ export function useRequests() {
     load,
     reload,
     create,
+    importFromCurl,
     rename,
     update,
     move,

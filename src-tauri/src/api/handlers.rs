@@ -339,6 +339,8 @@ pub fn rename_request(
 pub fn update_request(
     request_id: Uuid,
     request: HttpRequest,
+    checks: Vec<String>,
+    captures: Vec<String>,
     state: State<AppState>,
 ) -> Result<(), String> {
     {
@@ -349,6 +351,7 @@ pub fn update_request(
         for group in &mut http_file.groups {
             if let Some(named_req) = group.requests.iter_mut().find(|r| r.id == request_id) {
                 named_req.request = request;
+                named_req.set_directives(&checks, &captures);
                 found = true;
                 break;
             }
@@ -539,6 +542,32 @@ pub fn cancel_load_test(state: State<AppState>) {
     }
 }
 
+fn relative_to(base: &Path, target: &Path) -> String {
+    let base: Vec<_> = base.components().collect();
+    let target: Vec<_> = target.components().collect();
+    let common = base.iter().zip(&target).take_while(|(a, b)| a == b).count();
+    if common == 0 {
+        return target.iter().collect::<PathBuf>().to_string_lossy().replace('\\', "/");
+    }
+    let mut parts: Vec<String> = Vec::new();
+    if common == base.len() {
+        parts.push(".".into());
+    }
+    parts.extend(std::iter::repeat("..".to_string()).take(base.len() - common));
+    parts.extend(target[common..].iter().map(|c| c.as_os_str().to_string_lossy().into_owned()));
+    parts.join("/")
+}
+
+#[tauri::command]
+pub fn relative_path(path: String, state: State<AppState>) -> Result<String, String> {
+    let current = state.current_path.lock().unwrap();
+    let dir = current
+        .as_deref()
+        .and_then(|p| Path::new(p).parent())
+        .ok_or("No file loaded")?;
+    Ok(relative_to(dir, Path::new(&path)))
+}
+
 #[tauri::command]
 pub fn request_to_curl(request_id: Uuid, state: State<AppState>) -> Result<String, String> {
     let file = state.current_file.lock().unwrap();
@@ -567,6 +596,18 @@ pub fn import_curl(
         request.url.clone(),
         state.clone(),
     )?;
-    update_request(id, request, state)?;
+    update_request(id, request, Vec::new(), Vec::new(), state)?;
     Ok(id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn relative_paths_are_relative_to_the_http_file_dir() {
+        let base = Path::new("/work/api");
+        assert_eq!(relative_to(base, Path::new("/work/api/data/a.json")), "./data/a.json");
+        assert_eq!(relative_to(base, Path::new("/work/other/a.json")), "../other/a.json");
+    }
 }

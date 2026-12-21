@@ -126,19 +126,19 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: request editor tools
 
-- [ ] feat: checks and captures editor
+- [x] feat: checks and captures editor
   - Do: a `Checks` tab in `RequestConfigPanel` with rows for expect (target select, op select, value input) and capture (name, source) editing; changes are written to the request as the raw directive lines through `update_request` (extend the `HttpRequest` JSON with `checks`/`captures` raw line arrays as the backend defines them; adjust `src/types/http.ts` and `update_request` accordingly). A malformed line is shown as an error row, not dropped.
   - Done when: build passes and edits persist to the file via the existing autosave.
   - Check: `npm run build`
-- [ ] feat: auth tab and body helpers
+- [x] feat: auth tab and body helpers
   - Do: `Auth` tab: None / Bearer token / Basic (user, password) that reads and writes the `Authorization` header (detect existing header on open, `VariableInput` for values). When the body type is JSON/XML and no `Content-Type` header exists, add the matching one. A "Body from file" control (dialog open, stores `< ./relative/path` relative to the HTTP file; backend command `relative_path(path)` may be added) in `BodySection`.
   - Done when: build passes.
   - Check: `npm run build`
-- [ ] feat: copy as curl and import curl
+- [x] feat: copy as curl and import curl
   - Do: `Copy as curl` button in the request header (uses `request_to_curl`, writes to the clipboard, small confirmation); `Import curl` entry next to "new request" in the sidebar opening a small modal with a textarea, calling `import_curl`, then selecting the new request. API wrappers in `src/api/`.
   - Done when: build passes.
   - Check: `npm run build`
-- [ ] feat: shortcuts, separate load test button and cancel
+- [x] feat: shortcuts, separate load test button and cancel
   - Do: Ctrl+Enter sends the active request; the "Test" action leaves the Send dropdown and becomes its own button that opens/uses the load test config, shows progress and a Cancel button (`cancel_load_test`) while running; the Workspace load-test config stays app-wide but is visible on the button tooltip. Remove the Send/Test `DropdownButton` if unused afterwards (delete the dead component and CSS). `useHotKey` handles the combos.
   - Done when: build passes and no unused component remains.
   - Check: `npm run build`

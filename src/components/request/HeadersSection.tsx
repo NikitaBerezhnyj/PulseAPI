@@ -50,6 +50,17 @@ export function HeadersSection({ request, variables, onChange }: HeadersSectionP
     }
   }, [request.id, request.request.method]);
 
+  useEffect(() => {
+    const incoming = request.request.headers ?? {};
+    const current = serializeHeaders(headers);
+    const same =
+      Object.keys(incoming).length === Object.keys(current).length &&
+      Object.entries(incoming).every(([k, v]) => current[k] === v);
+    if (!same) {
+      setHeaders(prev => [...prev.filter(h => !h.enabled), ...parseHeaders(incoming)]);
+    }
+  }, [request.request.headers]);
+
   const handleHeadersChange = (updatedHeaders: KeyValuePair[]) => {
     setHeaders(updatedHeaders);
     onChange({
