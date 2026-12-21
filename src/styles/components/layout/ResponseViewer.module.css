@@ -151,3 +151,13 @@
     font-size: var(--font-size-md);
     color: var(--color-text-disabled);
 }
+.errorBody {
+    color: var(--color-error);
+}
+
+.errorBody pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: inherit;
+}

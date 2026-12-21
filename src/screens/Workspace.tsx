@@ -22,7 +22,8 @@ interface WorkspaceProps {
 
 function Workspace({ onExit }: WorkspaceProps) {
   const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
-  const [response, setResponse] = useState<ResponseData | null>(null);
+  const [responses, setResponses] = useState<Map<string, ResponseData>>(new Map());
+  const [sendingIds, setSendingIds] = useState<Set<string>>(new Set());
   const [newlyCreatedRequestId, setNewlyCreatedRequestId] = useState<string | null>(null);
   const [newlyCreatedGroupId, setNewlyCreatedGroupId] = useState<string | null>(null);
   const [isVariablesModalOpen, setIsVariablesModalOpen] = useState(false);
@@ -35,7 +36,8 @@ function Workspace({ onExit }: WorkspaceProps) {
   });
 
   const responseRef = useRef<HTMLDivElement>(null);
-  const prevResponseRef = useRef<ResponseData | null>(null);
+  const sendTokensRef = useRef(new Map<string, object>());
+  const loadTestIdRef = useRef<string | null>(null);
 
   const {
     variables,
@@ -89,19 +91,22 @@ function Workspace({ onExit }: WorkspaceProps) {
     loadVariables();
   }, []);
 
-  useEffect(() => {
-    if (!response) return;
-    const prev = prevResponseRef.current;
-    const isNewResponse = !prev || prev.type !== response.type || prev !== response;
-    if (isNewResponse) {
-      setIsResponseVisible(true);
-    }
-    prevResponseRef.current = response;
-  }, [response]);
+  const storeResponse = (id: string, value: ResponseData) =>
+    setResponses(prev => new Map(prev).set(id, value));
+
+  const setSending = (id: string, sending: boolean) =>
+    setSendingIds(prev => {
+      const next = new Set(prev);
+      if (sending) next.add(id);
+      else next.delete(id);
+      return next;
+    });
 
   useEffect(() => {
+    const id = loadTestIdRef.current;
+    if (!id) return;
     if (loadTestRunning && loadTestProgress > 0) {
-      setResponse({
+      storeResponse(id, {
         type: "load-test",
         data: {
           totalRequests: 0,
@@ -123,7 +128,7 @@ function Workspace({ onExit }: WorkspaceProps) {
         running: true
       });
     } else if (!loadTestRunning && loadTestResult) {
-      setResponse({
+      storeResponse(id, {
         type: "load-test",
         data: loadTestResult,
         progress: 1,
@@ -166,15 +171,36 @@ function Workspace({ onExit }: WorkspaceProps) {
   };
 
   const handleExecuteRequest = async (request: IHttpRequest) => {
+    const id = request.id;
+    const token = {};
+    sendTokensRef.current.set(id, token);
+    setSending(id, true);
+    setIsResponseVisible(true);
     try {
       const httpResponse = await executeRequest(request);
-      setResponse({ type: "http", data: httpResponse });
+      if (sendTokensRef.current.get(id) !== token) return;
+      storeResponse(id, { type: "http", data: httpResponse });
     } catch (err) {
+      if (sendTokensRef.current.get(id) !== token) return;
       log(`Failed request execution workspace: ${err}`, "error");
+      const message = err instanceof Error ? err.message : String(err);
+      storeResponse(id, { type: "error", message });
+    } finally {
+      if (sendTokensRef.current.get(id) === token) {
+        sendTokensRef.current.delete(id);
+        setSending(id, false);
+      }
     }
   };
 
+  const handleCancelRequest = (request: IHttpRequest) => {
+    sendTokensRef.current.delete(request.id);
+    setSending(request.id, false);
+  };
+
   const handleExecuteLoadTest = async (request: IHttpRequest) => {
+    loadTestIdRef.current = request.id;
+    setIsResponseVisible(true);
     try {
       await executeLoadTest(
         request.id,
@@ -202,12 +228,16 @@ function Workspace({ onExit }: WorkspaceProps) {
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return (
+      <div className={styles.status}>
+        <p>Loading...</p>
+      </div>
+    );
   }
 
   if (requestsError) {
     return (
-      <div>
+      <div className={`${styles.status} ${styles.statusError}`}>
         <h2>Error</h2>
         <p>{requestsError}</p>
       </div>
@@ -216,7 +246,7 @@ function Workspace({ onExit }: WorkspaceProps) {
 
   if (!requests) {
     return (
-      <div>
+      <div className={styles.status}>
         <h2>No requests loaded</h2>
         <p>Try opening a file again</p>
       </div>
@@ -251,9 +281,11 @@ function Workspace({ onExit }: WorkspaceProps) {
             onChange={updateRequest}
             onSend={handleExecuteRequest}
             onTest={handleExecuteLoadTest}
+            sending={activeRequestId !== null && sendingIds.has(activeRequestId)}
+            onCancel={handleCancelRequest}
           />
           <div ref={responseRef} style={{ display: isResponseVisible ? "block" : "none" }}>
-            <ResponseViewer response={response} />
+            <ResponseViewer response={(activeRequestId && responses.get(activeRequestId)) || null} />
           </div>
         </div>
       </section>

@@ -65,6 +65,25 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
     );
   }
 
+  if (response.type === "error") {
+    return (
+      <div className={styles.panel} style={{ height }}>
+        <div
+          className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
+          onMouseDown={handleMouseDown}
+        />
+        <div className={styles.content}>
+          <div className={styles.header}>
+            <h3>Request failed</h3>
+          </div>
+          <div className={`${styles.body} ${styles.errorBody}`}>
+            <pre>{response.message}</pre>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const contentType =
     response.type === "http"
       ? response.data.headers.find(([k]) => k.toLowerCase() === "content-type")?.[1]

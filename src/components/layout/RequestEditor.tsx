@@ -12,6 +12,8 @@ interface RequestEditorProps {
   onChange: (request: IHttpRequest) => void;
   onSend: (request: IHttpRequest) => void;
   onTest: (request: IHttpRequest) => void;
+  sending: boolean;
+  onCancel: (request: IHttpRequest) => void;
 }
 
 const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
@@ -19,7 +21,7 @@ const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HE
 const isHttpMethod = (value: string): value is HttpMethod =>
   HTTP_METHODS.includes(value as HttpMethod);
 
-function RequestEditor({ request, variables, onChange, onSend, onTest }: RequestEditorProps) {
+function RequestEditor({ request, variables, onChange, onSend, onTest, sending, onCancel }: RequestEditorProps) {
   const [draft, setDraft] = useState<IHttpRequest | null>(null);
   const [action, setAction] = useState("send");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -117,8 +119,8 @@ function RequestEditor({ request, variables, onChange, onSend, onTest }: Request
           disabled={!draft}
         />
         <DropdownButton
-          disabled={!draft}
-          label={action === "send" ? "Send" : "Test"}
+          disabled={!draft || sending}
+          label={sending ? "Sending..." : action === "send" ? "Send" : "Test"}
           options={[
             { label: "Send", value: "send" },
             { label: "Test", value: "test" }
@@ -126,6 +128,7 @@ function RequestEditor({ request, variables, onChange, onSend, onTest }: Request
           onChange={value => setAction(value)}
           onClick={handleOnActionButtonPress}
         />
+        {sending && draft && <button onClick={() => onCancel(draft)}>Cancel</button>}
       </div>
       <div className={styles.editor}>
         {!draft ? (
