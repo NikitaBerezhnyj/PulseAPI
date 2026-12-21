@@ -177,9 +177,9 @@ function Workspace({ onExit }: WorkspaceProps) {
     setSending(id, true);
     setIsResponseVisible(true);
     try {
-      const httpResponse = await executeRequest(request);
+      const report = await executeRequest(request);
       if (sendTokensRef.current.get(id) !== token) return;
-      storeResponse(id, { type: "http", data: httpResponse });
+      storeResponse(id, { type: "http", data: report.response, report });
     } catch (err) {
       if (sendTokensRef.current.get(id) !== token) return;
       log(`Failed request execution workspace: ${err}`, "error");

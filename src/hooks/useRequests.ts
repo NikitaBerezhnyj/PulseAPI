@@ -138,7 +138,7 @@ export function useRequests() {
     try {
       const report = await executeRequest(request.id);
       if (report.error || !report.response) throw new Error(report.error ?? "No response");
-      return report.response;
+      return { ...report, response: report.response };
     } catch (err) {
       log("Failed to execute request", "error");
       throw err;
