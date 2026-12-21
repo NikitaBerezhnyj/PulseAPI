@@ -15,6 +15,28 @@ fn pattern() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}").unwrap())
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct VariableScope {
+    pub file: IndexMap<String, String>,
+    pub env: IndexMap<String, String>,
+    pub cli: IndexMap<String, String>,
+    pub runtime: IndexMap<String, String>,
+}
+
+impl VariableScope {
+    pub fn merged(&self) -> IndexMap<String, String> {
+        let mut all = self.file.clone();
+        for layer in [&self.env, &self.cli, &self.runtime] {
+            all.extend(layer.iter().map(|(k, v)| (k.clone(), v.clone())));
+        }
+        all
+    }
+
+    pub fn resolve(&self, text: &str) -> Resolved {
+        resolve(text, &self.merged())
+    }
+}
+
 pub fn resolve(text: &str, vars: &IndexMap<String, String>) -> Resolved {
     let mut unresolved = Vec::new();
     let text = expand(text, vars, &mut Vec::new(), &mut unresolved);
@@ -153,5 +175,28 @@ mod tests {
             assert_eq!(parse_value(&format_value(v)), v, "value {v:?}");
         }
         assert_eq!(format_value("a\"b"), "\"a\\\"b\"");
+    }
+
+    #[test]
+    fn scope_precedence_runtime_cli_env_file() {
+        let scope = VariableScope {
+            file: vars(&[("a", "file"), ("b", "file"), ("c", "file"), ("d", "file")]),
+            env: vars(&[("b", "env"), ("c", "env"), ("d", "env")]),
+            cli: vars(&[("c", "cli"), ("d", "cli")]),
+            runtime: vars(&[("d", "runtime")]),
+        };
+        let r = scope.resolve("{{a}} {{b}} {{c}} {{d}} {{e}}");
+        assert_eq!(r.text, "file env cli runtime {{e}}");
+        assert_eq!(r.unresolved, vec!["e"]);
+    }
+
+    #[test]
+    fn scope_values_reference_other_layers() {
+        let scope = VariableScope {
+            file: vars(&[("url", "{{host}}/x"), ("host", "file-host")]),
+            env: vars(&[("host", "env-host")]),
+            ..Default::default()
+        };
+        assert_eq!(scope.resolve("{{url}}").text, "env-host/x");
     }
 }

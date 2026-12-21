@@ -61,7 +61,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
   - Do: `# capture: name = json.path` / `header.name` parsed like checks into `captures: Vec<Capture>` on `NamedRequest` (raw line kept for round-trip); function `apply_captures(&[Capture], &HttpResponse) -> Vec<(String,String)>` in `domain/checks.rs` (JSON scalars to text, objects/arrays to compact JSON, missing value = no capture and a warning). Tests.
   - Done when: capture tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml checks`
-- [ ] feat: environment files and variable precedence
+- [x] feat: environment files and variable precedence
   - Do: new `parser/env.rs` (module `env`): `discover(http_path) -> Vec<String>` names of `<stem>.env` ("default") and `<stem>.<name>.env`; `load(http_path, name: Option<&str>) -> IndexMap<String,String>` parsing `KEY=value` lines, `#` comments, optional quotes; tests using `std::env::temp_dir()` files. A `VariableScope` type (in `parser/variables.rs`) layering runtime > cli > env > file variables and resolving requests with it; test precedence.
   - Done when: env and variables tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml env`
