@@ -72,7 +72,7 @@ Read docs/SPEC.md, docs/GLOSSARY.md and docs/adr/ first. Rust test filters below
 
 ## feat: cli run and list
 
-- [ ] feat: cli list command
+- [x] feat: cli list command
   - Do: `pulseapi list <file.http>` prints variables, then groups with 0-based global indexes, request names, methods and URLs. Wire in `cli/commands.rs` (`CliMode::List`), implement in `cli/runner.rs`. Parsing of the subcommand gets unit tests (module `cli`): `list x.http`, existing method and curl-like forms still detected.
   - Done when: cli tests pass.
   - Check: `cargo test --manifest-path src-tauri/Cargo.toml cli`
