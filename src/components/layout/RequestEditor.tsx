@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import styles from "../../styles/components/layout/RequestEditor.module.css";
 import { HttpMethod, IHttpRequest } from "../../types/http";
 import { VariableInput } from "../common/VariableInput";
-import { getRandomUrl } from "../../utils/randomUrl";
 import { Check, Copy } from "lucide-react";
 import { RequestConfigPanel } from "../request/RequestConfigPanel";
 import { useHotKey } from "../../hooks/useHotKey";
@@ -156,7 +155,7 @@ function RequestEditor({
           value={draft?.request.url ?? ""}
           onChange={handleUrlChange}
           variables={variables ?? []}
-          placeholder={getRandomUrl()}
+          placeholder="https://example.com"
           disabled={!draft}
         />
         <button disabled={!draft || sending} onClick={handleSend} title="Send (Ctrl+Enter)">
