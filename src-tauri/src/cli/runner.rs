@@ -89,9 +89,7 @@ fn run_request(request: HttpRequest, body_only: bool, pretty: bool, include_head
 
             if include_headers && !res.headers.is_empty() {
                 println!("\nHeaders:");
-                let mut sorted: Vec<_> = res.headers.iter().collect();
-                sorted.sort_by_key(|(k, _)| k.to_lowercase());
-                for (k, v) in sorted {
+                for (k, v) in &res.headers {
                     println!("  {}: {}", k, v);
                 }
             }

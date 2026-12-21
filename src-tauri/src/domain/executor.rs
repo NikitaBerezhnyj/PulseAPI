@@ -81,11 +81,58 @@ pub fn execute(req: HttpRequest) -> Result<HttpResponse, ExecuteError> {
     let headers = response
         .headers()
         .iter()
-        .map(|(k, v)| (k.to_string(), v.to_str().unwrap_or("").to_string()))
+        .map(|(k, v)| (k.to_string(), String::from_utf8_lossy(v.as_bytes()).into_owned()))
         .collect();
 
-    let body = response.text().unwrap_or_default();
+    let bytes = response
+        .bytes()
+        .map_err(|e| ExecuteError::NetworkError(e.to_string()))?;
     let duration = start.elapsed();
 
-    Ok(HttpResponse::new(status, headers, body, duration))
+    Ok(HttpResponse::new(status, headers, &bytes, duration))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+
+    fn serve(raw: &'static [u8]) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf);
+            stream.write_all(raw).unwrap();
+        });
+        url
+    }
+
+    #[test]
+    fn keeps_duplicate_headers_in_order() {
+        let url = serve(
+            b"HTTP/1.1 200 OK\r\nSet-Cookie: a=1\r\nSet-Cookie: b=2\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        );
+        let res = execute(HttpRequest::new("GET", url)).unwrap();
+        let cookies: Vec<_> = res
+            .headers
+            .iter()
+            .filter(|(k, _)| k == "set-cookie")
+            .map(|(_, v)| v.as_str())
+            .collect();
+        assert_eq!(cookies, ["a=1", "b=2"]);
+        assert_eq!(res.body, "ok");
+        assert_eq!(res.size, 2);
+        assert!(!res.is_binary);
+    }
+
+    #[test]
+    fn flags_non_utf8_body_as_binary() {
+        let url = serve(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n\xff\xfe");
+        let res = execute(HttpRequest::new("GET", url)).unwrap();
+        assert!(res.is_binary);
+        assert_eq!(res.size, 2);
+    }
 }

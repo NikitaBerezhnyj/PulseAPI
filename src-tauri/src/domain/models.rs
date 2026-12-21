@@ -1,6 +1,5 @@
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -49,26 +48,27 @@ impl HttpRequest {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct HttpResponse {
     pub status: u16,
-    pub headers: HashMap<String, String>,
+    pub headers: Vec<(String, String)>,
     pub body: String,
-    pub duration: Duration,
+    pub is_binary: bool,
+    pub time_ms: u64,
     pub size: usize,
 }
 
 impl HttpResponse {
     pub fn new(
         status: u16,
-        headers: HashMap<String, String>,
-        body: String,
+        headers: Vec<(String, String)>,
+        bytes: &[u8],
         duration: Duration,
     ) -> Self {
-        let size = body.len();
         Self {
             status,
             headers,
-            body,
-            duration,
-            size,
+            body: String::from_utf8_lossy(bytes).into_owned(),
+            is_binary: std::str::from_utf8(bytes).is_err(),
+            time_ms: duration.as_millis() as u64,
+            size: bytes.len(),
         }
     }
 
@@ -81,11 +81,10 @@ impl HttpResponse {
     }
 
     pub fn formatted_duration(&self) -> String {
-        let ms = self.duration.as_millis();
-        if ms < 1000 {
-            format!("{} ms", ms)
+        if self.time_ms < 1000 {
+            format!("{} ms", self.time_ms)
         } else {
-            format!("{:.2} s", self.duration.as_secs_f64())
+            format!("{:.2} s", self.time_ms as f64 / 1000.0)
         }
     }
 }

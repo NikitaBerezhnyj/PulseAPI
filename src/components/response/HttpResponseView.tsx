@@ -12,7 +12,7 @@ export function HttpResponseView({ data, parsedBody }: Props) {
       <div className={styles.body}>
         <h4>Headers:</h4>
         <pre className={styles.pre}>
-          {Object.entries(data.headers)
+          {data.headers
             .map(([k, v]) => `${k}: ${v}`)
             .join("\n")}
         </pre>

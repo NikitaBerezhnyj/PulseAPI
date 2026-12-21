@@ -65,6 +65,11 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
     );
   }
 
+  const contentType =
+    response.type === "http"
+      ? response.data.headers.find(([k]) => k.toLowerCase() === "content-type")?.[1]
+      : undefined;
+
   const statusClass =
     response.type === "http" ? (styles[`status${response.data.status}`] ?? "") : "";
 
@@ -84,13 +89,9 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
               <>
                 <span className={`${styles.status} ${statusClass}`}>{response.data.status}</span>
 
-                {response.data.time_ms && (
-                  <span className={styles.time}>{response.data.time_ms} ms</span>
-                )}
+                <span className={styles.time}>{response.data.time_ms} ms</span>
 
-                {response.data.headers["content-type"] && (
-                  <span className={styles.type}>{response.data.headers["content-type"]}</span>
-                )}
+                {contentType && <span className={styles.type}>{contentType}</span>}
               </>
             )}
 
