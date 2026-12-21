@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { log } from "../api/log.api";
 import ImportCurlModal from "../components/modals/ImportCurlModal";
-import { requestToCurl } from "../api/requests.api";
+import { requestToCurl, undoDelete } from "../api/requests.api";
 import Sidebar from "../components/layout/Sidebar";
 import VariablesModal from "../components/modals/VariablesModal";
 import { IHttpRequest } from "../types/http";
@@ -10,7 +10,7 @@ import { useRequests } from "../hooks/useRequests";
 import { IHttpGroup } from "../types/groups";
 import { useGroups } from "../hooks/useGroups";
 import styles from "../styles/screens/Workspace.module.css";
-import RequestEditor, { type EditState } from "../components/layout/RequestEditor";
+import RequestEditor, { type EditState, type SaveState } from "../components/layout/RequestEditor";
 import { ResponseViewer } from "../components/layout/ResponseViewer";
 import { useLoadTest } from "../hooks/useLoadTest";
 import { ResponseData } from "../types/response";
@@ -45,6 +45,8 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
   const loadTestIdRef = useRef<string | null>(null);
   const editStateRef = useRef<EditState>({ dirty: false, discard: () => {} });
   const [fileChanged, setFileChanged] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [undoLabel, setUndoLabel] = useState<string | null>(null);
 
   const {
     variables,
@@ -68,6 +70,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
     loading,
     error: requestsError,
     load: loadRequests,
+    reload: reloadRequests,
     create: createRequest,
     importFromCurl,
     rename: renameRequest,
@@ -109,6 +112,8 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
 
   const reloadFromDisk = async () => {
     editStateRef.current.discard();
+    setSaveState("saved");
+    setUndoLabel(null);
     setFileChanged(false);
     try {
       await reloadFile();
@@ -223,6 +228,40 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
     }
   };
 
+  useEffect(() => {
+    if (!undoLabel) return;
+    const timer = setTimeout(() => setUndoLabel(null), 8000);
+    return () => clearTimeout(timer);
+  }, [undoLabel]);
+
+  const handleDeleteRequest = async (request: IHttpRequest) => {
+    try {
+      await deleteRequest(request);
+      setUndoLabel(`Deleted request "${request.name}"`);
+    } catch (err) {
+      log(`Failed to delete request in workspace: ${err}`, "error");
+    }
+  };
+
+  const handleDeleteGroup = async (group: IHttpGroup) => {
+    try {
+      await deleteGroup(group);
+      setUndoLabel(`Deleted group "${group.name}"`);
+    } catch (err) {
+      log(`Failed to delete group in workspace: ${err}`, "error");
+    }
+  };
+
+  const handleUndoDelete = async () => {
+    setUndoLabel(null);
+    try {
+      await undoDelete();
+      await reloadRequests();
+    } catch (err) {
+      log(`Failed to undo delete: ${err}`, "error");
+    }
+  };
+
   const handleMoveRequest = async (
     requestId: string,
     fromGroupId: string | null,
@@ -332,17 +371,15 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
           onCreateGroup={handleCreateGroup}
           onImportCurl={() => setIsImportCurlOpen(true)}
           onGroupRename={renameGroup}
-          onGroupDelete={deleteGroup}
+          onGroupDelete={handleDeleteGroup}
           newlyCreatedGroupId={newlyCreatedGroupId}
           onGroupEditComplete={() => setNewlyCreatedGroupId(null)}
           onCreateRequest={handleCreateRequest}
           onRequestClick={(request: IHttpRequest) => setActiveRequestId(request.id)}
           onRequestRename={renameRequest}
-          onRequestDelete={deleteRequest}
+          onRequestDelete={handleDeleteRequest}
           onMoveRequest={handleMoveRequest}
-          environments={environments}
-          environment={environment}
-          onEnvironmentChange={selectEnvironment}
+          saveState={saveState}
           onVariablesOpen={handleOnVariables}
           onLoadTestOpen={handleOnLoadTest}
           onExit={handleExit}
@@ -354,6 +391,10 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
             request={activeRequest}
             variables={allVariableNames}
             onChange={updateRequest}
+            onSaveStateChange={setSaveState}
+            environments={environments}
+            environment={environment}
+            onEnvironmentChange={selectEnvironment}
             onSend={handleExecuteRequest}
             onTest={handleExecuteLoadTest}
             sending={activeRequestId !== null && sendingIds.has(activeRequestId)}
@@ -362,11 +403,15 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
             loadTestRunning={loadTestRunning}
             loadTestProgress={loadTestProgress}
             loadTestHint={`Load test: ${loadTestConfig.totalRequests} requests, ${loadTestConfig.concurrent} concurrent, ${loadTestConfig.durationSecs}s (change in Load test settings)`}
-            onCancelTest={() => cancelLoadTest().catch(err => log(`Cancel failed: ${err}`, "error"))}
+            onCancelTest={() =>
+              cancelLoadTest().catch(err => log(`Cancel failed: ${err}`, "error"))
+            }
             editStateRef={editStateRef}
           />
           <div ref={responseRef} style={{ display: isResponseVisible ? "block" : "none" }}>
-            <ResponseViewer response={(activeRequestId && responses.get(activeRequestId)) || null} />
+            <ResponseViewer
+              response={(activeRequestId && responses.get(activeRequestId)) || null}
+            />
           </div>
         </div>
       </section>
@@ -397,6 +442,12 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
           setIsLoadTestModalOpen(false);
         }}
       />
+      {undoLabel && (
+        <div className={`${styles.notice} ${styles.undo}`} role="status">
+          <p>{undoLabel}</p>
+          <button onClick={handleUndoDelete}>Undo</button>
+        </div>
+      )}
       {fileChanged && (
         <div className={styles.notice}>
           <p>File changed on disk</p>

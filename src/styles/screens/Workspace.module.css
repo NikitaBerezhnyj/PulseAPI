@@ -66,6 +66,10 @@
     border-color: var(--color-error);
 }
 
+.undo {
+    border-color: var(--color-border-hover);
+}
+
 @keyframes rise {
     from {
         opacity: 0;

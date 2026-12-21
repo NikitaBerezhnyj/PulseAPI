@@ -17,6 +17,7 @@
 
 .bar > button:not([data-variant="icon"]),
 .method,
+.environment,
 .bar input {
     height: 32px;
 }
@@ -36,6 +37,7 @@
 }
 
 .method,
+.environment,
 .bar input {
     font-family: var(--font-family-mono);
 }
@@ -43,6 +45,12 @@
 .method {
     padding: 0 var(--space-sm);
     font-weight: var(--font-weight-lg);
+}
+
+.environment {
+    flex-shrink: 0;
+    max-width: 160px;
+    padding: 0 var(--space-sm);
 }
 
 .bar input {

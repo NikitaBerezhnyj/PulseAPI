@@ -8,9 +8,26 @@
     border-right: 1px solid var(--color-border);
 }
 
-.fileName {
-    flex-shrink: 0;
+.header {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-md);
     padding: var(--space-lg);
+}
+
+.saveState {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.saveFailed {
+    color: var(--color-error);
+}
+
+.fileName {
+    min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -61,21 +78,6 @@
     margin-top: auto;
     padding: var(--space-md);
     border-top: 1px solid var(--color-border);
-}
-
-.environment {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    color: var(--color-text-muted);
-}
-
-.environment select {
-    flex: 1;
-    min-width: 0;
-    height: 28px;
-    padding: 0 var(--space-sm);
-    font-family: var(--font-family-mono);
 }
 
 .resizer {

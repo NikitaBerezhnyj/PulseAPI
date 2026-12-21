@@ -9,7 +9,11 @@ import { useHotKey } from "../../hooks/useHotKey";
 interface RequestEditorProps {
   request: IHttpRequest | null;
   variables: string[] | null;
-  onChange: (request: IHttpRequest) => void;
+  onChange: (request: IHttpRequest) => void | Promise<void>;
+  onSaveStateChange: (state: SaveState) => void;
+  environments: string[];
+  environment: string | null;
+  onEnvironmentChange: (name: string | null) => void;
   onSend: (request: IHttpRequest) => void;
   onTest: (request: IHttpRequest) => void;
   sending: boolean;
@@ -21,6 +25,8 @@ interface RequestEditorProps {
   onCancelTest: () => void;
   editStateRef: MutableRefObject<EditState>;
 }
+
+export type SaveState = "saved" | "saving" | "failed";
 
 export interface EditState {
   dirty: boolean;
@@ -36,6 +42,10 @@ function RequestEditor({
   request,
   variables,
   onChange,
+  onSaveStateChange,
+  environments,
+  environment,
+  onEnvironmentChange,
   onSend,
   onTest,
   sending,
@@ -53,6 +63,8 @@ function RequestEditor({
   const pendingRef = useRef<IHttpRequest | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const onSaveStateRef = useRef(onSaveStateChange);
+  onSaveStateRef.current = onSaveStateChange;
 
   const flush = useCallback(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -60,7 +72,14 @@ function RequestEditor({
     const pending = pendingRef.current;
     pendingRef.current = null;
     editStateRef.current.dirty = false;
-    if (pending) onChangeRef.current(pending);
+    if (!pending) return;
+    const settle = (state: SaveState) => {
+      if (!pendingRef.current) onSaveStateRef.current(state);
+    };
+    Promise.resolve(onChangeRef.current(pending)).then(
+      () => settle("saved"),
+      () => settle("failed")
+    );
   }, []);
 
   editStateRef.current.discard = () => {
@@ -79,6 +98,7 @@ function RequestEditor({
     (updated: IHttpRequest) => {
       pendingRef.current = updated;
       editStateRef.current.dirty = true;
+      onSaveStateRef.current("saving");
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(flush, 400);
     },
@@ -179,9 +199,25 @@ function RequestEditor({
           value={draft?.request.url ?? ""}
           onChange={handleUrlChange}
           variables={variables ?? []}
-          placeholder="https://example.com"
+          placeholder="https://example.com or {{baseUrl}}/path"
           disabled={!draft}
         />
+        {environments.length > 0 && (
+          <select
+            aria-label="Environment"
+            title="Environment used by Send and load tests"
+            className={styles.environment}
+            value={environment ?? ""}
+            onChange={e => onEnvironmentChange(e.target.value || null)}
+          >
+            <option value="">No environment</option>
+            {environments.map(name => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
         {sending && draft ? (
           <button onClick={() => onCancel(draft)}>Cancel</button>
         ) : (
@@ -200,9 +236,9 @@ function RequestEditor({
           onClick={handleTest}
           title={loadTestHint}
         >
-          {loadTestRunning ? `Testing ${Math.round(loadTestProgress * 100)}%` : "Test"}
+          {loadTestRunning ? `Load ${Math.round(loadTestProgress * 100)}%` : "Load test"}
         </button>
-        {loadTestRunning && <button onClick={onCancelTest}>Cancel test</button>}
+        {loadTestRunning && <button onClick={onCancelTest}>Cancel load test</button>}
         <button
           data-variant="icon"
           disabled={!draft}

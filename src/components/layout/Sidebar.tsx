@@ -5,6 +5,13 @@ import { IHttpGroup } from "../../types/groups";
 import { IHttpRequest } from "../../types/http";
 import { Download, FilePlus, FolderPlus } from "lucide-react";
 import { useResizable } from "../../hooks/useResizable";
+import type { SaveState } from "./RequestEditor";
+
+const SAVE_LABEL: Record<SaveState, string> = {
+  saved: "Saved",
+  saving: "Saving�",
+  failed: "Not saved"
+};
 
 interface SidebarProps {
   fileName: string;
@@ -23,9 +30,7 @@ interface SidebarProps {
   onMoveRequest: (requestId: string, fromGroupId: string | null, toGroupId: string | null) => void;
   newlyCreatedRequestId: string | null;
   onRequestEditComplete: () => void;
-  environments: string[];
-  environment: string | null;
-  onEnvironmentChange: (name: string | null) => void;
+  saveState: SaveState;
   onVariablesOpen: () => void;
   onLoadTestOpen: () => void;
   onExit: () => void;
@@ -46,9 +51,7 @@ function Sidebar({
   onRequestRename,
   onRequestDelete,
   onMoveRequest,
-  environments,
-  environment,
-  onEnvironmentChange,
+  saveState,
   onVariablesOpen,
   onLoadTestOpen,
   onExit,
@@ -83,9 +86,20 @@ function Sidebar({
 
   return (
     <aside className={styles.sidebar} style={{ width: `${size}px` }}>
-      <h1 className={styles.fileName} title={fileName}>
-        {fileName}
-      </h1>
+      <div className={styles.header}>
+        <h1 className={styles.fileName} title={fileName}>
+          {fileName}
+        </h1>
+        <span
+          className={`${styles.saveState} ${saveState === "failed" ? styles.saveFailed : ""}`}
+          role="status"
+          title={
+            saveState === "failed" ? "The last edit could not be written to the file" : undefined
+          }
+        >
+          {SAVE_LABEL[saveState]}
+        </span>
+      </div>
       <div className={styles.actionBar}>
         <div className={styles.actions}>
           <button onClick={() => onCreateRequest()}>
@@ -126,20 +140,6 @@ function Sidebar({
         onRequestEditComplete={onRequestEditComplete}
       />
       <div className={styles.footer}>
-        <label className={styles.environment}>
-          Environment
-          <select
-            value={environment ?? ""}
-            onChange={e => onEnvironmentChange(e.target.value || null)}
-          >
-            <option value="">none</option>
-            {environments.map(name => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
         <div className={styles.actions}>
           <button onClick={onVariablesOpen}>Variables</button>
           <button onClick={onLoadTestOpen}>Load test settings</button>

@@ -39,6 +39,10 @@ export function deleteRequest(requestId: string) {
   return invoke<void>("delete_request", { requestId });
 }
 
+export function undoDelete() {
+  return invoke<void>("undo_delete");
+}
+
 export function getRuntimeVariables() {
   return invoke<Record<string, string>>("get_runtime_variables");
 }
