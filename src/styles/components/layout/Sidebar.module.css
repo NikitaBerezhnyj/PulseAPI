@@ -67,7 +67,7 @@
     font-weight: var(--font-weight-md);
 }
 
-.more {
+.primaryRow .more {
     width: 36px;
     height: 36px;
 }
