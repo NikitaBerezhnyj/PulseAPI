@@ -1,9 +1,8 @@
 .container {
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: var(--space-md);
-    min-height: 0;
+    height: clamp(220px, 38vh, 440px);
 }
 
 .typeSelector {

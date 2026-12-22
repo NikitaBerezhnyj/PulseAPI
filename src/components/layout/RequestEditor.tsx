@@ -264,6 +264,7 @@ function RequestEditor({
       </div>
       {draft && (
         <RequestConfigPanel
+          key={draft.id}
           request={draft}
           variables={variables ?? []}
           onChange={handleDraftChange}
