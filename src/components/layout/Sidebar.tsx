@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import RequestList from "../sidebar/RequestList";
 import styles from "../../styles/components/layout/Sidebar.module.css";
 import { IHttpGroup } from "../../types/groups";
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ContextMenu, type MenuPoint } from "../sidebar/ContextMenu";
 import { useResizable } from "../../hooks/useResizable";
+import { useHotKey } from "../../hooks/useHotKey";
 import type { SaveState } from "./RequestEditor";
 
 const SAVE_LABEL: Record<SaveState, string> = {
@@ -72,6 +73,17 @@ function Sidebar({
 }: SidebarProps) {
   const [search, setSearch] = useState("");
   const [moreMenu, setMoreMenu] = useState<MenuPoint | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useHotKey({
+    k: e => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      }
+    }
+  });
 
   const { size, isResizing, handleMouseDown, nudge } = useResizable({
     direction: "horizontal",
@@ -109,6 +121,11 @@ function Sidebar({
           title={
             saveState === "failed" ? "The last edit could not be written to the file" : undefined
           }
+          aria-label={
+            saveState === "failed"
+              ? "Not saved: the last edit could not be written to the file"
+              : undefined
+          }
         >
           {SAVE_LABEL[saveState]}
         </span>
@@ -134,6 +151,7 @@ function Sidebar({
             title="More: new group, import curl"
             aria-label="More actions"
             aria-haspopup="menu"
+            aria-expanded={moreMenu !== null}
             onClick={e => {
               const rect = e.currentTarget.getBoundingClientRect();
               setMoreMenu({ x: rect.left, y: rect.bottom });
@@ -143,8 +161,9 @@ function Sidebar({
           </button>
         </div>
         <input
+          ref={searchRef}
           type="search"
-          placeholder="Search requests"
+          placeholder="Search requests (Ctrl+K)"
           value={search}
           onChange={e => setSearch(e.target.value)}
           aria-label="Search requests"
@@ -167,11 +186,19 @@ function Sidebar({
         onRequestEditComplete={onRequestEditComplete}
       />
       <div className={styles.footer}>
-        <button className={styles.footerRow} onClick={onVariablesOpen}>
+        <button
+          className={styles.footerRow}
+          title="Variables used as {{name}} in URLs, headers and bodies"
+          onClick={onVariablesOpen}
+        >
           <Braces size={16} />
           Variables
         </button>
-        <button className={styles.footerRow} onClick={onLoadTestOpen}>
+        <button
+          className={styles.footerRow}
+          title="Requests, duration and concurrency for the Load test button"
+          onClick={onLoadTestOpen}
+        >
           <Gauge size={16} />
           Load test settings
         </button>

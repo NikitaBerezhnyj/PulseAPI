@@ -99,13 +99,19 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
 
   useHotKey({
     "/": e => {
-      if (e.ctrlKey) {
+      if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         setIsShortcutsOpen(true);
       }
     },
+    n: e => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        handleCreateRequest();
+      }
+    },
     "`": e => {
-      if (e.ctrlKey) {
+      if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         setIsResponseVisible(prev => !prev);
       }
@@ -465,13 +471,13 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
         </div>
       )}
       {fileChanged && (
-        <div className={styles.notice}>
+        <div className={styles.notice} role="status">
           <p>File changed on disk</p>
           <button onClick={reloadFromDisk}>Reload</button>
         </div>
       )}
       {loadTestError && (
-        <div className={styles.error}>
+        <div className={styles.error} role="alert">
           <p>Load Test Error: {loadTestError}</p>
           <button onClick={clearLoadTestError}>Dismiss</button>
         </div>

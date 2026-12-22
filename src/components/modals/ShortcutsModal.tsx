@@ -12,6 +12,8 @@ const SHORTCUTS: { title: string; items: [string, string][] }[] = [
     title: "Requests",
     items: [
       ["Ctrl+Enter", "Send the request"],
+      ["Ctrl+N", "New request"],
+      ["Ctrl+K", "Search requests"],
       ["Ctrl+`", "Show or hide the response"]
     ]
   },
@@ -26,8 +28,9 @@ const SHORTCUTS: { title: string; items: [string, string][] }[] = [
   {
     title: "Navigation",
     items: [
-      ["← →", "Switch tabs, resize the sidebar when its edge is focused"],
-      ["↑ ↓ Home End", "Move through a menu"]
+      ["← →", "Switch between request tabs or response tabs, resize the sidebar when its edge is focused"],
+      ["↑ ↓", "Resize the response when its top edge is focused, move through a menu"],
+      ["Home End", "First or last item of a menu"]
     ]
   }
 ];
@@ -72,6 +75,7 @@ function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
             </dl>
           </section>
         ))}
+        <p className={styles.note}>On macOS use Cmd instead of Ctrl.</p>
       </div>
     </div>
   );

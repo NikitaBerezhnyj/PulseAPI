@@ -153,7 +153,7 @@ function RequestEditor({
 
   useHotKey({
     Enter: e => {
-      if (e.ctrlKey) {
+      if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         handleSend();
       }
@@ -209,7 +209,7 @@ function RequestEditor({
         {environments.length > 0 && (
           <select
             aria-label="Environment"
-            title="Environment used by Send and load tests"
+            title="Environment from a .env file next to the .http file. Used by Send and load tests"
             className={styles.environment}
             value={environment ?? ""}
             onChange={e => onEnvironmentChange(e.target.value || null)}

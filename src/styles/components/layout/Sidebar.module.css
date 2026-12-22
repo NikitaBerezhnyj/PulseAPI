@@ -114,7 +114,7 @@
     position: absolute;
     top: 0;
     right: 0;
-    width: var(--space-sm);
+    width: var(--space-md);
     height: 100%;
     cursor: col-resize;
     transition: background-color var(--transition-fast);

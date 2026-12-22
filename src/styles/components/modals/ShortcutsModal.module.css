@@ -68,3 +68,9 @@
     font-size: var(--font-size-md);
     color: var(--color-text);
 }
+
+.note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
