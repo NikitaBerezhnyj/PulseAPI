@@ -13,6 +13,7 @@ export const useHotKey = (
     if (!enabled) return;
 
     const handler = (e: KeyboardEvent) => {
+      if (!ref && document.querySelector('[aria-modal="true"]')) return;
       if (!ref?.current || ref.current.contains(e.target as Node)) {
         const callback = keyCallbacks[e.key];
         if (callback) callback(e);

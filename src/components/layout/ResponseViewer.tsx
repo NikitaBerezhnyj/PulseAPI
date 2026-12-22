@@ -3,7 +3,7 @@ import { useResizable } from "../../hooks/useResizable";
 import { ResponseData } from "../../types/response";
 import styles from "../../styles/components/layout/ResponseViewer.module.css";
 import { HttpResponseView } from "../response/HttpResponseView";
-import { formatDuration, formatSize } from "../../utils/format";
+import { formatDuration, formatSize, statusText } from "../../utils/format";
 import { LoadTestResponseView } from "../response/LoadTestResponseView";
 
 interface ResponseViewerProps {
@@ -11,8 +11,11 @@ interface ResponseViewerProps {
 }
 
 export function ResponseViewer({ response }: ResponseViewerProps) {
-  const maxHeight = Math.round(window.innerHeight * 0.85);
-  const defaultHeight = Math.round(window.innerHeight * 0.5);
+  const maxHeight = Math.max(
+    160,
+    Math.min(Math.round(window.innerHeight * 0.85), window.innerHeight - 260)
+  );
+  const defaultHeight = Math.min(Math.round(window.innerHeight * 0.5), maxHeight);
   const {
     size: height,
     isResizing,
@@ -29,14 +32,26 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
   const resizer = (
     <div
       className={`${styles.resizer} ${isResizing ? styles.resizing : ""}`}
+      role="separator"
+      aria-orientation="horizontal"
+      aria-label="Resize response"
+      aria-valuenow={height}
+      aria-valuemin={160}
+      aria-valuemax={maxHeight}
+      tabIndex={0}
       onMouseDown={handleMouseDown}
+      onKeyDown={e => {
+        const delta = { ArrowUp: 24, ArrowDown: -24 }[e.key];
+        if (!delta) return;
+        e.preventDefault();
+        nudge(delta);
+      }}
     />
   );
 
   if (!response) {
     return (
-      <div className={styles.panel} style={{ height }}>
-        {resizer}
+      <div className={styles.panel}>
         <p className={styles.empty}>
           Send the request to see its response. <kbd>Ctrl+Enter</kbd>
         </p>
@@ -46,7 +61,7 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
 
   if (response.type === "error") {
     return (
-      <div className={styles.panel} style={{ height }}>
+      <div className={styles.panel} style={{ maxHeight: height }}>
         {resizer}
         <div className={styles.error}>
           <strong>Request failed</strong>
@@ -107,7 +122,9 @@ function HttpStrip({ response }: { response: Extract<ResponseData, { type: "http
 
   return (
     <>
-      <span className={`${styles.status} ${statusClass}`}>{data.status}</span>
+      <span className={`${styles.status} ${statusClass}`}>
+        {data.status} {statusText(data.status)}
+      </span>
       <span>{formatDuration(data.time_ms)}</span>
       <span>{formatSize(data.size)}</span>
       {checks.length > 0 && (

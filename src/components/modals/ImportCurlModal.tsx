@@ -45,15 +45,17 @@ function ImportCurlModal({ isOpen, onClose, onImport }: ImportCurlModalProps) {
       >
         <div className={styles.header}>
           <h2 id="import-curl-title">Import curl</h2>
-          <button onClick={onClose} title="Close" aria-label="Close">
-            <X size={20} />
+          <button data-variant="icon" onClick={onClose} title="Close" aria-label="Close">
+            <X size={16} />
           </button>
         </div>
         <textarea
           aria-label="curl command"
           value={command}
           onChange={e => setCommand(e.target.value)}
-          placeholder={"curl -X POST https://api.example.com/items -H 'Content-Type: application/json' -d '{}'"}
+          placeholder={
+            "curl -X POST https://api.example.com/items -H 'Content-Type: application/json' -d '{}'"
+          }
           autoFocus
         />
         {error && (

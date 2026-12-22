@@ -149,13 +149,8 @@ function VariablesModal({
       >
         <div className={styles.header}>
           <h2 id="variables-title">Variables</h2>
-          <button
-            className={styles.closeButton}
-            onClick={onClose}
-            title="Close"
-            aria-label="Close"
-          >
-            <X size={20} />
+          <button data-variant="icon" onClick={onClose} title="Close" aria-label="Close">
+            <X size={16} />
           </button>
         </div>
 
