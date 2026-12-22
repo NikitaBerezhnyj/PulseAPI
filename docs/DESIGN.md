@@ -82,7 +82,9 @@ Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45,
 
 **Inputs.** Raised fill, 1px line, 4px radius; mono when the value belongs to the file. Placeholder is muted. Invalid: error border and a message below that says how to fix it. An unresolved `{{var}}` is warning colour with a dotted underline; a resolved one is accent.
 
-**Tabs.** A text row on a 1px line: muted, active is text colour with a 2px accent underline. No boxes or fills. A count follows the label as muted mono (`Headers 3`); the Checks count turns error when something failed.
+**Tabs.** A text row on a 1px line: muted, active is text colour with a 2px accent underline. No boxes or fills. A count follows the label as muted mono (`Headers 3`). Used for the response (Body / Headers / Checks). The request settings are not tabs, see Request sections.
+
+**Request sections.** Params, Headers, Auth, Body and Checks are stacked in one scrolling column, each a 42px disclosure row on a 1px line: chevron, name, count (muted mono). A section that has content starts open, an empty one starts closed. A closed row shows a one-line summary in mono (`Accept, X-Trace`, `Bearer token`, `JSON · 214 B`, `status == 200, 1 capture`) or "None". Closed sections stay mounted, so unchecked rows and body drafts survive. Opening or closing is the user's choice for that request and is not reset by editing.
 
 **Status strip.** One 36px mono line at the top of the response: status code and reason (coloured by class, weight 600), time, size, check result (`3/4 passed`), content type, then the Enlarge button at the right. Pretty/raw and Copy sit at the right of the Body/Headers/Checks tab row. Items are separated by 16px, no boxes. It truncates the content type first.
 
@@ -97,7 +99,7 @@ Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45,
 Three regions separated by lines.
 
 1. **Sidebar**, raised, 300px (resizable 240–480). Top: file name in mono, the save state (Saved, Saving…, Not saved in error colour) and a Close file icon button. Then New request (full width) with a More menu (new group, import curl), search, the request tree, and a footer of three text rows: Variables, Load test settings and Keyboard shortcuts (Ctrl+/ opens the list). The context menu is keyboard-operable (arrows, Home, End, Esc) and offers Move to… for every other group, since drag is not the only way. Deleting a request or group shows a toast with Undo for 8 seconds.
-2. **Request**, ground. A 56px request bar: method select (mono), URL (mono 14, takes the width), environment select (mono, only when environment files exist), Send (primary), Load test (quiet), Copy as curl (icon). While sending, Cancel takes Send's place. Below it the tabs (Params, Headers, Auth, Body, Checks) and the editor.
+2. **Request**, ground. A 56px request bar: method select (mono), URL (mono 14, takes the width), environment select (mono, only when environment files exist), Send (primary), Load test (quiet), Copy as curl (icon). While sending, Cancel takes Send's place. Below it the stacked sections (Params, Headers, Auth, Body, Checks).
 3. **Response**, ground, under the request, a real split, not an overlay. It opens at half the window height (resizable, up to 85%) and has an Enlarge button in its strip. A request-bar button and Ctrl+` show or hide it.
 
 Without a selected request the request region says to pick one on the left or create one.
@@ -114,9 +116,11 @@ Status strip, then tabs Body / Headers / Checks, then content filling the rest; 
 
 ### Home
 
-Not a centred card. A left-aligned column, max 640px, 32px from the top and left.
+No card around it. A page in the VS Code welcome spirit: content column max 1080px, two columns (main and an explainer) that stack under 900px.
 
-- Header row: "PulseAPI", then Open file (primary) and New file (quiet).
-- Recent files are the main content: each row has the file name (mono, text) over its folder (mono 12, muted), a remove button on hover or focus. Missing files are muted and marked "missing".
-- With no recent files: one sentence on `.http` files and a three-line mono sample.
+- Header: "PulseAPI" and one muted line about `.http` files in Git.
+- Start: Open file (primary, Ctrl+O) and New file (quiet, Ctrl+N), with a note that the window accepts a dropped file.
+- Recent files under Start: each row has the file name (mono, text) over its folder (mono 12, muted), a remove button on hover or focus. Missing files are muted and marked "missing".
+- With no recent files: "Files you open appear here."
+- Explainer column, always visible: "What goes in a .http file", seven mono lines (variable, `###` name, request line, header, body, `# expect`, `# capture`), each with a one-line note.
 - The whole window is the drop target; while dragging, a dashed accent inset outline and "Drop to open".
