@@ -22,53 +22,49 @@ export function serializeHeaders(pairs: KeyValuePair[]): Record<string, string> 
     }, {});
 }
 
+function splitUrl(url: string) {
+  const hash = url.indexOf("#");
+  const beforeHash = hash === -1 ? url : url.slice(0, hash);
+  const fragment = hash === -1 ? "" : url.slice(hash);
+  const question = beforeHash.indexOf("?");
+  return {
+    base: question === -1 ? beforeHash : beforeHash.slice(0, question),
+    query: question === -1 ? "" : beforeHash.slice(question + 1),
+    fragment
+  };
+}
+
+// {{variables}} must reach the file as written, so only the text around them is encoded
+const encodeKeepingVariables = (text: string) =>
+  text
+    .split(/(\{\{[^}]*\}\})/)
+    .map((part, i) => (i % 2 ? part : encodeURIComponent(part)))
+    .join("");
+
 export function parseUrlParams(url: string): KeyValuePair[] {
-  try {
-    const urlObj = new URL(url);
-    const params: KeyValuePair[] = [];
-
-    urlObj.searchParams.forEach((value, key) => {
-      params.push({
-        id: `param-${key}-${params.length}-${Date.now()}`,
-        key,
-        value,
-        enabled: true
-      });
+  const params: KeyValuePair[] = [];
+  new URLSearchParams(splitUrl(url).query).forEach((value, key) => {
+    params.push({
+      id: `param-${key}-${params.length}-${Date.now()}`,
+      key,
+      value,
+      enabled: true
     });
-
-    return params;
-  } catch {
-    return [];
-  }
+  });
+  return params;
 }
 
 export function serializeUrlParams(pairs: KeyValuePair[]): string {
   return pairs
     .filter(p => p.enabled && p.key.trim() !== "")
-    .map(p => `${encodeURIComponent(p.key.trim())}=${encodeURIComponent(p.value)}`)
+    .map(p => `${encodeKeepingVariables(p.key.trim())}=${encodeKeepingVariables(p.value)}`)
     .join("&");
 }
 
 export function updateUrlWithParams(url: string, params: KeyValuePair[]): string {
-  try {
-    const urlObj = new URL(url);
-    const queryString = serializeUrlParams(params);
-
-    urlObj.search = "";
-
-    if (queryString) {
-      urlObj.search = "?" + queryString;
-    }
-
-    return urlObj.toString();
-  } catch {
-    const queryString = serializeUrlParams(params);
-    const separator = url.includes("?") ? "&" : "?";
-
-    const baseUrl = url.split("?")[0];
-
-    return queryString ? `${baseUrl}${separator}${queryString}` : baseUrl;
-  }
+  const { base, fragment } = splitUrl(url);
+  const query = serializeUrlParams(params);
+  return `${base}${query ? `?${query}` : ""}${fragment}`;
 }
 
 export function getBaseUrl(url: string): string {
