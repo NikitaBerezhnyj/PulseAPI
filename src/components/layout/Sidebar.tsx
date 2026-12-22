@@ -19,7 +19,7 @@ import type { SaveState } from "./RequestEditor";
 
 const SAVE_LABEL: Record<SaveState, string> = {
   saved: "Saved",
-  saving: "Saving�",
+  saving: "Saving…",
   failed: "Not saved"
 };
 
