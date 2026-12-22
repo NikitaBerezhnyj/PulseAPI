@@ -76,15 +76,17 @@ Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45,
 
 **Buttons.** One primary per view: `data-variant="primary"` (accent fill, on-accent text, weight 600). Send in the workspace, the confirming action in a modal, Open on Home. Everything else is quiet: raised fill, 1px line, text colour; hover lightens line and fill. Icon-only buttons have no border or fill until hover and always have a `title`. Destructive actions are quiet with error text. Disabled is 50% opacity. No lift, no shadow.
 
+**Keyboard.** Ctrl (Cmd on macOS) shortcuts: Enter sends, N new request, K search, ` shows or hides the response, / lists them. They are ignored while a dialog is open. Both splitters (sidebar, response) are focusable separators that resize with the arrow keys.
+
 **Focus.** 2px accent outline on `:focus-visible` for every control; `outline: none` is allowed only with an equal replacement. Inputs also turn their border accent.
 
 **Inputs.** Raised fill, 1px line, 4px radius; mono when the value belongs to the file. Placeholder is muted. Invalid: error border and a message below that says how to fix it. An unresolved `{{var}}` is warning colour with a dotted underline; a resolved one is accent.
 
 **Tabs.** A text row on a 1px line: muted, active is text colour with a 2px accent underline. No boxes or fills. A count follows the label as muted mono (`Headers 3`); the Checks count turns error when something failed.
 
-**Status strip.** One 32px mono line at the top of the response: status code and reason (coloured by class, weight 600), time, size, content type, check result (`3/4 passed`), then quiet actions (pretty/raw, copy) at the right. Items are separated by 16px, no boxes. It truncates the content type first.
+**Status strip.** One 36px mono line at the top of the response: status code and reason (coloured by class, weight 600), time, size, check result (`3/4 passed`), content type, then the Enlarge button at the right. Pretty/raw and Copy sit at the right of the Body/Headers/Checks tab row. Items are separated by 16px, no boxes. It truncates the content type first.
 
-**Lists.** Request rows: method column, name, 28px high. Active row: raised hover fill and accent name; no side stripe. Row actions appear on hover and on keyboard focus.
+**Lists.** Request rows: method column, name, 34px high. Active row: raised hover fill and accent name; no side stripe. Row actions appear on hover and on keyboard focus.
 
 **States.** Empty: one sentence saying what belongs here and the action or shortcut that fills it, left-aligned where the content will appear. Loading: muted text in place. Error: error colour, the raw message in mono, and what to do next. Copy is plain, no slogans.
 
@@ -95,7 +97,7 @@ Weights: `--font-weight-xs`/`sm` 400, `md` 500, `lg`/`xl` 600. Line height 1.45,
 Three regions separated by lines.
 
 1. **Sidebar**, raised, 300px (resizable 240–480). Top: file name in mono, the save state (Saved, Saving…, Not saved in error colour) and a Close file icon button. Then New request (full width) with a More menu (new group, import curl), search, the request tree, and a footer of three text rows: Variables, Load test settings and Keyboard shortcuts (Ctrl+/ opens the list). The context menu is keyboard-operable (arrows, Home, End, Esc) and offers Move to… for every other group, since drag is not the only way. Deleting a request or group shows a toast with Undo for 8 seconds.
-2. **Request**, ground. A 48px request bar: method select (mono), URL (mono 14, takes the width), environment select (mono, only when environment files exist), Send (primary), Load test (quiet), Copy as curl (icon). While sending, Cancel takes Send's place. Below it the tabs (Params, Headers, Auth, Body, Checks) and the editor.
+2. **Request**, ground. A 56px request bar: method select (mono), URL (mono 14, takes the width), environment select (mono, only when environment files exist), Send (primary), Load test (quiet), Copy as curl (icon). While sending, Cancel takes Send's place. Below it the tabs (Params, Headers, Auth, Body, Checks) and the editor.
 3. **Response**, ground, under the request, a real split, not an overlay. It opens at half the window height (resizable, up to 85%) and has an Enlarge button in its strip. A request-bar button and Ctrl+` show or hide it.
 
 Without a selected request the request region says to pick one on the left or create one.
@@ -107,7 +109,7 @@ Status strip, then tabs Body / Headers / Checks, then content filling the rest; 
 - Body: read-only CodeMirror themed from tokens, edge to edge. Binary bodies show a one-line notice with the size.
 - Headers: two mono columns, names muted, hairline row dividers, duplicates kept.
 - Checks: one row per check: pass/fail icon, the `expect` line in mono, the actual value at the right. Failed rows first get a 12% error tint. Captured variables and unresolved names follow as plain lists.
-- Empty: "Send the request to see its response." with Ctrl+Enter. Error: message in place of the strip and body.
+- Empty: "Send the request to see its response." with Ctrl+Enter, in a compact panel (no fixed height) until a response arrives. The panel never takes the last 260px of the window from the request area. Error: message in place of the strip and body.
 - Load test: the strip shows progress or totals. Then, top to bottom: requests/sec, succeeded and failed as large mono numbers in one row; a percentile table (min, avg, p50, p95, p99, max); horizontal bars per status code labelled with code and count; transport errors list.
 
 ### Home
