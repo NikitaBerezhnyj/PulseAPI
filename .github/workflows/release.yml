@@ -80,7 +80,6 @@ jobs:
           - { target: linux-x64-appimage, os: ubuntu-22.04, args: appimage, file: out/PulseAPI.AppImage, archive: tar.gz }
           - { target: windows-x64-setup, os: windows-latest, args: nsis, file: out/PulseAPI.exe, archive: zip }
           - { target: windows-x64-msi, os: windows-latest, args: msi, file: out/PulseAPI.msi, archive: zip }
-          - { target: macos-arm64, os: macos-latest, args: dmg, file: out/PulseAPI.dmg, archive: tar.gz }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

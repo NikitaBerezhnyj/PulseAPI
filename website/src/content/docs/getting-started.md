@@ -3,7 +3,7 @@ title: Getting started
 description: Build PulseAPI and put the command on your PATH.
 ---
 
-Download the installer for your system from the [latest release](https://github.com/NikitaBerezhnyj/PulseAPI/releases/latest). Each download is an archive with the installer inside. These pages describe version 1.1.0 and later.
+Download the Windows or Linux installer from the [latest release](https://github.com/NikitaBerezhnyj/PulseAPI/releases/latest). Each download is an archive with the installer inside. On macOS, build from source. These pages describe version 1.1.0 and later.
 
 You can also build PulseAPI from source.
 
