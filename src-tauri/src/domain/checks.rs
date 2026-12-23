@@ -289,7 +289,7 @@ fn json_at<'a>(root: &'a serde_json::Value, path: &str) -> Option<&'a serde_json
 }
 
 #[cfg(test)]
-mod checks {
+mod tests {
     use super::*;
     use std::time::Duration;
 

@@ -151,9 +151,7 @@ where
                 }
 
                 if let Some(callback) = &on_progress {
-                    let due = c
-                        .last_emit
-                        .map_or(true, |t| t.elapsed() >= PROGRESS_INTERVAL);
+                    let due = c.last_emit.is_none_or(|t| t.elapsed() >= PROGRESS_INTERVAL);
                     if due {
                         c.last_emit = Some(Instant::now());
                         callback(LoadTestProgress {

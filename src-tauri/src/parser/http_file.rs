@@ -31,6 +31,7 @@ pub struct NamedRequest {
 }
 
 #[derive(Debug, Clone)]
+#[allow(clippy::large_enum_variant)]
 pub enum Removed {
     Request {
         group_id: Uuid,
@@ -407,9 +408,9 @@ impl HttpFile {
 
         for group in &self.groups {
             if let Some(ref name) = group.name {
-                result.push_str(&format!("### ==================================\n"));
+                result.push_str("### ==================================\n");
                 result.push_str(&format!("### ============= {} =============\n", name));
-                result.push_str(&format!("### ==================================\n"));
+                result.push_str("### ==================================\n");
             }
 
             for named_req in &group.requests {
@@ -488,6 +489,7 @@ GET {{baseUrl}}/users
 X-Trace: on
 "#;
 
+    #[allow(clippy::type_complexity)]
     fn shape(
         file: &HttpFile,
     ) -> (

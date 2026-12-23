@@ -229,7 +229,7 @@ pub fn create_group(name: Option<String>, state: State<AppState>) -> Result<Uuid
         let http_file = file.as_mut().ok_or("No file loaded")?;
 
         let group = RequestGroup {
-            id: id,
+            id,
             name,
             requests: Vec::new(),
         };
@@ -421,9 +421,7 @@ pub fn move_request(
         };
 
         target_group.requests.push(request);
-        target_group
-            .requests
-            .sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+        target_group.requests.sort_by_key(|a| a.name.to_lowercase());
     }
 
     auto_save(&state)?;
@@ -584,7 +582,7 @@ fn relative_to(base: &Path, target: &Path) -> String {
     if common == base.len() {
         parts.push(".".into());
     }
-    parts.extend(std::iter::repeat("..".to_string()).take(base.len() - common));
+    parts.extend(std::iter::repeat_n("..".to_string(), base.len() - common));
     parts.extend(
         target[common..]
             .iter()
