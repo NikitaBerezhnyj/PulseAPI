@@ -1,0 +1,13 @@
+:root {
+  --sl-font: "Source Sans 3";
+  --sl-font-mono: "Source Code Pro";
+  --sl-color-accent-low: #252747;
+  --sl-color-accent: #6c69d6;
+  --sl-color-accent-high: #c9c7ff;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #e9eaf4;
+  --sl-color-accent: #2b2a6b;
+  --sl-color-accent-high: #1f1e52;
+}

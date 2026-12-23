@@ -1,0 +1,16 @@
+{
+  "name": "pulseapi-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.40.0",
+    "@fontsource/source-code-pro": "^5.3.2",
+    "@fontsource/source-sans-3": "^5.3.2",
+    "astro": "^6.4.8"
+  }
+}
