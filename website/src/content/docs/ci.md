@@ -8,10 +8,10 @@ description: Fail a build when an API check fails.
 ```yaml
 - name: API tests
   shell: bash
-  run: pulseapi run api.http --env ci --var token=${{ secrets.API_TOKEN }}
+  run: pulseapi run api.http --var baseUrl=https://staging.example.com --var token=${{ secrets.API_TOKEN }}
 ```
 
-Commit an `api.ci.env` only if it has no secrets. Pass secrets with `--var`, as above.
+Environment files are usually git-ignored, so the runner does not have them, and a missing one is not reported. Pass values with `--var`, as above.
 
 ## Windows runners
 

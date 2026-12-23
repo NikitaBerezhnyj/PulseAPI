@@ -7,7 +7,7 @@ description: Open a file, send requests, read responses and run load tests.
 
 On the start screen, open a `.http` file (`Ctrl+O`), create one (`Ctrl+N`) or drop one onto the window. Your last eight files are listed there.
 
-The app saves your edits to the file as you work. If the file changes on disk, in your editor or after a `git pull`, the app picks the change up.
+The app saves your edits to the file as you work. If the file changes on disk, in your editor or after a `git pull`, the app reloads it. If you have an edit that is not saved yet, it shows **File changed on disk** with a **Reload** button instead.
 
 ## Add requests
 
@@ -20,7 +20,7 @@ A request has sections for params, headers, auth, body and [checks](../checks/).
 - **Auth** writes the `Authorization` header for Bearer or Basic.
 - **Body** can be JSON, XML, raw text or a file. Picking a type adds `Content-Type` if it is missing.
 
-Press **Send** or `Ctrl+Enter`. The copy button next to it turns the request into a `curl` command.
+Press **Send** or `Ctrl+Enter`. The copy button beside **Load test** turns the request into a `curl` command.
 
 ## Read the response
 

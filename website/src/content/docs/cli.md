@@ -23,7 +23,7 @@ FAIL  GET Broken  200  1ms
 1 of 2 requests failed
 ```
 
-The exit code is 1 if a request errors, a check fails, a variable is unresolved, or a request without checks returns status 400 or higher.
+The exit code is 1 if a request errors, a check fails, a variable is unresolved, or a request without checks returns status 400 or higher. In PowerShell on Windows, [pipe the output](../ci/#windows-runners) or the output and exit code are lost.
 
 | Option | Description |
 | --- | --- |

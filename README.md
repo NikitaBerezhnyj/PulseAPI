@@ -70,7 +70,7 @@ Once the project is running, you can:
    pulseapi https://httpbin.org/get
    ```
 
-The CLI is the desktop binary itself. A built app names it `PulseAPI`. All commands, options and the file format are described in the [documentation](website/src/content/docs/index.md), a site you can read locally with `npm install` and `npm run dev` inside `website/`.
+The CLI is the desktop binary itself. A built app names it `PulseAPI`. All commands, options and the file format are described in the [documentation](website/src/content/docs), a site you can read locally with `npm install` and `npm run dev` inside `website/`.
 
 ## License & Community Guidelines
 
