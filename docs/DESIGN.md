@@ -19,13 +19,13 @@ Values are in `variables.css`. Deep indigo ink on white in light, indigo night w
 | `--color-surface-alt` | hover, selected row, `code` |
 | `--color-border` | hairline under headings and rows |
 | `--color-accent` | Send, active request, active tab, focus ring |
-| `--color-success` | 2xx, passed check, method in the endpoint box |
+| `--color-success` | 2xx, passed check |
 | `--color-warning` | 3xx, 4xx, unresolved variable, file changed on disk |
 | `--color-error` | 5xx, transport error, failed check, destructive action |
 
 `[data-pane="response"]` redefines these tokens for the dark pane (also used by the `.http` example on Home). Status colour never appears without a word, number or icon. No literal colours outside `variables.css`.
 
-Methods are coloured mono text (11px, weight 600), no chip, aligned at the right of their rail row. Hues are `--method-*`.
+Methods are coloured mono text (11px, weight 600), no chip, aligned at the right of their rail row. Hues are `--method-*`, in the rail and in the endpoint box.
 
 ## Typography
 
@@ -46,8 +46,7 @@ Both come from `@fontsource/*` and cover Cyrillic. Sizes: 13 meta, 15 default, 1
 - `--transition-fast` 100ms for colour and border on hover and press.
 - `--transition-normal` 160ms for menus, toasts and modals: fade with a 4px rise, ease-out. `--transition-slow` 220ms for showing or moving the response panel.
 - Nothing moves on hover, nothing scales or bounces. Panel resizing and switching requests are instant.
-- One moving thing: while a request is in flight, a 2px accent bar runs along the top edge of the response panel.
-- `prefers-reduced-motion`: transitions off, the in-flight bar stays static.
+- `prefers-reduced-motion`: transitions off.
 
 ## Components
 
@@ -62,6 +61,8 @@ Both come from `@fontsource/*` and cover Cyrillic. Sizes: 13 meta, 15 default, 1
 **Tabs.** A text row on a 1px line: muted, active is text colour with a 2px accent underline. No boxes or fills. A count follows the label as muted mono (`Headers 3`). Used for the response (Body / Headers / Checks). The request settings are not tabs, see Request sections.
 
 **Request sections.** Params, Headers, Auth, Body and Checks are stacked in one scrolling column, each a document heading over a hairline: name, count (muted mono), chevron at the right. A section that has content starts open, an empty one starts closed. A closed row shows a one-line summary in mono (`Accept, X-Trace`, `Bearer token`, `JSON · 214 B`, `status == 200, 1 capture`) or "None". Closed sections stay mounted, so unchecked rows and body drafts survive. Opening or closing is the user's choice for that request and is not reset by editing.
+
+**Failed checks** stay pinned between the status strip and the tabs while Body or Headers is open.
 
 **Status strip.** One 52px line, status large in sans and the rest mono, at the top of the response: status code and reason (coloured by class, weight 600), time, size, check result (`3/4 passed`), content type, then the Enlarge button at the right. Pretty/raw and Copy sit at the right of the Body/Headers/Checks tab row. Items are separated by 16px, no boxes. It truncates the content type first.
 

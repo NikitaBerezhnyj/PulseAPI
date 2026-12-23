@@ -13,9 +13,9 @@ interface ResponseViewerProps {
 export function ResponseViewer({ response }: ResponseViewerProps) {
   const maxHeight = Math.max(
     160,
-    Math.min(Math.round(window.innerHeight * 0.85), window.innerHeight - 260)
+    Math.min(Math.round(window.innerHeight * 0.85), window.innerHeight - 240)
   );
-  const defaultHeight = Math.min(Math.round(window.innerHeight * 0.5), maxHeight);
+  const defaultHeight = Math.min(Math.round(window.innerHeight * 0.45), maxHeight);
   const {
     size: height,
     isResizing,

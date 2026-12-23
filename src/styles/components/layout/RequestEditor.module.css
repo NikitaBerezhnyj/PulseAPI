@@ -73,7 +73,31 @@
     background: var(--color-bg);
     font-family: var(--font-family-mono);
     font-weight: var(--font-weight-lg);
-    color: var(--color-success);
+    color: var(--method-other);
+}
+
+.method[data-method="GET"] {
+    color: var(--method-get);
+}
+
+.method[data-method="POST"] {
+    color: var(--method-post);
+}
+
+.method[data-method="PUT"] {
+    color: var(--method-put);
+}
+
+.method[data-method="PATCH"] {
+    color: var(--method-patch);
+}
+
+.method[data-method="DELETE"] {
+    color: var(--method-delete);
+}
+
+.method option {
+    color: var(--color-text);
 }
 
 .endpoint input {
@@ -92,4 +116,12 @@
 .empty {
     padding: var(--space-xxxl) var(--page-gutter);
     color: var(--color-text-muted);
+}
+
+@media (max-height: 700px) {
+    .head {
+        gap: var(--space-md);
+        padding-top: var(--space-md);
+        padding-bottom: var(--space-sm);
+    }
 }

@@ -4,7 +4,7 @@ import { json } from "@codemirror/lang-json";
 import { xml } from "@codemirror/lang-xml";
 import { EditorView } from "@codemirror/view";
 import { IHttpResponse } from "../../types/http";
-import type { IRunReport } from "../../types/run";
+import type { ICheckResult, IRunReport } from "../../types/run";
 import { CodeEditor } from "../editors/CodeEditor";
 import styles from "../../styles/components/response/HttpResponseView.module.css";
 
@@ -57,7 +57,8 @@ export function HttpResponseView({ data, report }: Props) {
   };
 
   const tabs: Tab[] = hasChecks ? ["body", "headers", "checks"] : ["body", "headers"];
-  const failedChecks = report?.checks.filter(c => !c.passed).length ?? 0;
+  const failures = report?.checks.filter(c => !c.passed) ?? [];
+  const failedChecks = failures.length;
   const counts: Record<Tab, number | null> = {
     body: null,
     headers: data.headers.length,
@@ -75,6 +76,13 @@ export function HttpResponseView({ data, report }: Props) {
 
   return (
     <div className={styles.view}>
+      {activeTab !== "checks" && failedChecks > 0 && (
+        <div className={styles.failures}>
+          {failures.map((c, i) => (
+            <CheckRow key={i} check={c} />
+          ))}
+        </div>
+      )}
       <div className={styles.tabs}>
         <div className={styles.tablist} role="tablist" onKeyDown={handleArrows}>
           {tabs.map(t => (
@@ -148,6 +156,16 @@ export function HttpResponseView({ data, report }: Props) {
   );
 }
 
+function CheckRow({ check }: { check: ICheckResult }) {
+  return (
+    <div className={`${styles.check} ${check.passed ? styles.pass : styles.fail}`}>
+      {check.passed ? <Check size={14} /> : <X size={14} />}
+      <span className={styles.message}>{check.message}</span>
+      {check.actual !== null && <span className={styles.actual}>{check.actual}</span>}
+    </div>
+  );
+}
+
 export function ChecksTab({ report }: { report: IRunReport }) {
   const checks = [...report.checks].sort((a, b) => Number(a.passed) - Number(b.passed));
   return (
@@ -156,11 +174,7 @@ export function ChecksTab({ report }: { report: IRunReport }) {
         <p className={styles.warning}>Unresolved variables: {report.unresolved.join(", ")}</p>
       )}
       {checks.map((c, i) => (
-        <div key={i} className={`${styles.check} ${c.passed ? styles.pass : styles.fail}`}>
-          {c.passed ? <Check size={14} /> : <X size={14} />}
-          <span className={styles.message}>{c.message}</span>
-          {c.actual !== null && <span className={styles.actual}>{c.actual}</span>}
-        </div>
+        <CheckRow key={i} check={c} />
       ))}
       {report.captured.length > 0 && (
         <>

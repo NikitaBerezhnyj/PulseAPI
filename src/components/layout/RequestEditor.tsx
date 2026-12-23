@@ -235,6 +235,7 @@ function RequestEditor({
           <select
             aria-label="Method"
             className={styles.method}
+            data-method={draft?.request.method}
             value={draft?.request.method ?? "GET"}
             disabled={!draft}
             onChange={e => {
@@ -256,7 +257,9 @@ function RequestEditor({
             disabled={!draft}
           />
           {sending && draft ? (
-            <button onClick={() => onCancel(draft)}>Cancel</button>
+            <button key="cancel" onClick={() => onCancel(draft)}>
+              Cancel
+            </button>
           ) : (
             <button
               data-variant="primary"

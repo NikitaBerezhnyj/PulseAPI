@@ -170,6 +170,10 @@
     color: var(--color-accent);
 }
 
+.recentPath:disabled {
+    opacity: 1;
+}
+
 .recentPath:disabled .fileName {
     color: var(--color-text-muted);
 }

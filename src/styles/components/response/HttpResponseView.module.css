@@ -152,3 +152,9 @@
     border: none;
     border-radius: 0;
 }
+
+.failures {
+    flex-shrink: 0;
+    max-height: 96px;
+    overflow: auto;
+}

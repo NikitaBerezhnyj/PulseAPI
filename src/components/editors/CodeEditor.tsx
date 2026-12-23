@@ -66,6 +66,12 @@ const fontExtension = EditorView.theme({
   ".cm-content:focus-visible": {
     outline: "none"
   },
+  ".cm-panels, .cm-textfield, .cm-button": {
+    background: "var(--color-surface)",
+    color: "var(--color-text)",
+    border: "1px solid var(--color-border)",
+    backgroundImage: "none"
+  },
   ".cm-tooltip": {
     background: "var(--color-surface)",
     color: "var(--color-text)",

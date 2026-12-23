@@ -1,4 +1,5 @@
 .item {
+    position: relative;
     display: flex;
     align-items: center;
     height: var(--row-height);
@@ -20,7 +21,7 @@
     height: 100%;
     align-items: center;
     gap: var(--space-md);
-    padding: 0 var(--space-xs) 0 var(--space-md);
+    padding: 0 var(--space-md);
     color: inherit;
     background: none;
     border: none;
@@ -61,14 +62,21 @@
     padding: 0 var(--space-sm);
 }
 
-/* kept in flow so method labels do not jump on hover */
-.actions {
+.item .actions {
+    position: absolute;
+    right: var(--space-xs);
     opacity: 0;
 }
 
 .item:hover .actions,
 .item:focus-within .actions {
     opacity: 1;
+}
+
+/* the actions button takes the method's place */
+.item:hover .main > :first-child,
+.item:focus-within .main > :first-child {
+    visibility: hidden;
 }
 
 .dragged {

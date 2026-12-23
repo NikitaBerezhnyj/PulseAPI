@@ -1,7 +1,7 @@
 .panel {
     position: relative;
     display: flex;
-    max-height: calc(100vh - 260px);
+    max-height: calc(100vh - 240px);
     flex-direction: column;
 
     background: var(--color-bg);
