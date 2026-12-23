@@ -7,8 +7,8 @@ use crate::domain::load_test::{run_load_test, LoadTestConfig, LoadTestResult};
 use crate::domain::models::HttpRequest;
 use crate::domain::runner::{run_request, RunReport};
 use crate::parser::env;
-use crate::parser::variables::VariableScope;
 use crate::parser::http_file::{HttpFile, NamedRequest, RequestGroup};
+use crate::parser::variables::VariableScope;
 use indexmap::IndexMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -147,7 +147,12 @@ pub async fn execute_request(
             .ok_or("Request not found")?
             .clone();
 
-        let path = state.current_path.lock().unwrap().clone().map(PathBuf::from);
+        let path = state
+            .current_path
+            .lock()
+            .unwrap()
+            .clone()
+            .map(PathBuf::from);
         let environment = state.environment.lock().unwrap().clone();
         let scope = VariableScope {
             file: http_file.variables.clone(),
@@ -569,14 +574,22 @@ fn relative_to(base: &Path, target: &Path) -> String {
     let target: Vec<_> = target.components().collect();
     let common = base.iter().zip(&target).take_while(|(a, b)| a == b).count();
     if common == 0 {
-        return target.iter().collect::<PathBuf>().to_string_lossy().replace('\\', "/");
+        return target
+            .iter()
+            .collect::<PathBuf>()
+            .to_string_lossy()
+            .replace('\\', "/");
     }
     let mut parts: Vec<String> = Vec::new();
     if common == base.len() {
         parts.push(".".into());
     }
     parts.extend(std::iter::repeat("..".to_string()).take(base.len() - common));
-    parts.extend(target[common..].iter().map(|c| c.as_os_str().to_string_lossy().into_owned()));
+    parts.extend(
+        target[common..]
+            .iter()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned()),
+    );
     parts.join("/")
 }
 
@@ -629,7 +642,13 @@ mod tests {
     #[test]
     fn relative_paths_are_relative_to_the_http_file_dir() {
         let base = Path::new("/work/api");
-        assert_eq!(relative_to(base, Path::new("/work/api/data/a.json")), "./data/a.json");
-        assert_eq!(relative_to(base, Path::new("/work/other/a.json")), "../other/a.json");
+        assert_eq!(
+            relative_to(base, Path::new("/work/api/data/a.json")),
+            "./data/a.json"
+        );
+        assert_eq!(
+            relative_to(base, Path::new("/work/other/a.json")),
+            "../other/a.json"
+        );
     }
 }

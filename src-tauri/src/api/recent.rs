@@ -1,8 +1,8 @@
-use tauri::Manager;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
+use tauri::Manager;
 
 const RECENT_FILE_NAME: &str = "recent.json";
 const MAX_RECENT: usize = 8;
