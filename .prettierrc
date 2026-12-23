@@ -5,5 +5,7 @@
   "singleQuote": false,
   "trailingComma": "none",
   "bracketSpacing": true,
-  "arrowParens": "avoid"
+  "arrowParens": "avoid",
+  "endOfLine": "auto",
+  "overrides": [{ "files": "*.css", "options": { "tabWidth": 4 } }]
 }

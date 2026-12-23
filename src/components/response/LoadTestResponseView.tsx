@@ -24,7 +24,11 @@ export function LoadTestResponseView({ data, progress = 0, running = false }: Pr
   return (
     <div className={styles.view}>
       {running && (
-        <div className={styles.progress} role="progressbar" aria-valuenow={Math.round(progress * 100)}>
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-valuenow={Math.round(progress * 100)}
+        >
           <div className={styles.progressFill} style={{ width: `${progress * 100}%` }} />
         </div>
       )}
@@ -32,7 +36,11 @@ export function LoadTestResponseView({ data, progress = 0, running = false }: Pr
       <div className={styles.numbers}>
         <KeyNumber label="requests/sec" value={data.requestsPerSecond.toFixed(1)} />
         <KeyNumber label="succeeded" value={data.successful} tone={styles.success} />
-        <KeyNumber label="failed" value={data.failed} tone={data.failed ? styles.failed : undefined} />
+        <KeyNumber
+          label="failed"
+          value={data.failed}
+          tone={data.failed ? styles.failed : undefined}
+        />
       </div>
 
       <table className={styles.percentiles}>
@@ -80,7 +88,15 @@ export function LoadTestResponseView({ data, progress = 0, running = false }: Pr
   );
 }
 
-function KeyNumber({ label, value, tone }: { label: string; value: React.ReactNode; tone?: string }) {
+function KeyNumber({
+  label,
+  value,
+  tone
+}: {
+  label: string;
+  value: React.ReactNode;
+  tone?: string;
+}) {
   return (
     <div className={styles.number}>
       <span className={`${styles.value} ${tone ?? ""}`}>{value}</span>

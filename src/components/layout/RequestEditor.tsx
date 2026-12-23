@@ -173,7 +173,9 @@ function RequestEditor({
   if (!draft && !loadTestRunning) {
     return (
       <div className={styles.container}>
-        <p className={styles.empty}>Pick a request on the left, or create one with + in the sidebar.</p>
+        <p className={styles.empty}>
+          Pick a request on the left, or create one with + in the sidebar.
+        </p>
       </div>
     );
   }
@@ -201,11 +203,7 @@ function RequestEditor({
               ))}
             </select>
           )}
-          <button
-            className={styles.test}
-            disabled={!draft || loadTestRunning}
-            onClick={handleTest}
-          >
+          <button className={styles.test} disabled={!draft || loadTestRunning} onClick={handleTest}>
             {loadTestRunning ? `Load ${Math.round(loadTestProgress * 100)}%` : "Load test"}
           </button>
           {loadTestRunning && <button onClick={onCancelTest}>Cancel load test</button>}

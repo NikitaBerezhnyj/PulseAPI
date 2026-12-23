@@ -310,10 +310,7 @@ function Workspace({ filePath, onExit, onSettingsOpen }: WorkspaceProps) {
     setSending(request.id, false);
   };
 
-  const handleExecuteLoadTest = async (
-    request: IHttpRequest,
-    config: typeof loadTestConfig
-  ) => {
+  const handleExecuteLoadTest = async (request: IHttpRequest, config: typeof loadTestConfig) => {
     loadTestIdRef.current = request.id;
     setIsResponseVisible(true);
     try {

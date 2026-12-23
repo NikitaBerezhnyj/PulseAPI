@@ -48,12 +48,16 @@ function App() {
 
   return (
     <main>
-      {currentScreen === "home" && <Home onFileLoaded={handleFileLoaded} onSettingsOpen={() => openSettings()} />}
-      {currentScreen === "workspace" && <Workspace
+      {currentScreen === "home" && (
+        <Home onFileLoaded={handleFileLoaded} onSettingsOpen={() => openSettings()} />
+      )}
+      {currentScreen === "workspace" && (
+        <Workspace
           filePath={filePath}
           onExit={handleExitWorkspace}
           onSettingsOpen={() => openSettings()}
-        />}
+        />
+      )}
       <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
     </main>
   );

@@ -36,7 +36,10 @@ const SHORTCUTS: { title: string; items: [string, string][] }[] = [
   {
     title: "Navigation",
     items: [
-      ["← →", "Switch between request tabs or response tabs, resize the sidebar when its edge is focused"],
+      [
+        "← →",
+        "Switch between request tabs or response tabs, resize the sidebar when its edge is focused"
+      ],
       ["↑ ↓", "Resize the response when its top edge is focused, move through a menu"],
       ["Home End", "First or last item of a menu"]
     ]

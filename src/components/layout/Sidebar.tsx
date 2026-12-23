@@ -4,15 +4,7 @@ import RequestList from "../sidebar/RequestList";
 import styles from "../../styles/components/layout/Sidebar.module.css";
 import { IHttpGroup } from "../../types/groups";
 import { IHttpRequest } from "../../types/http";
-import {
-  Braces,
-  Download,
-  FilePlus,
-  FolderPlus,
-  Plus,
-  Settings,
-  X
-} from "lucide-react";
+import { Braces, Download, FilePlus, FolderPlus, Plus, Settings, X } from "lucide-react";
 import { ContextMenu, type MenuPoint } from "../sidebar/ContextMenu";
 import { useResizable } from "../../hooks/useResizable";
 import { useHotKey } from "../../hooks/useHotKey";
@@ -200,7 +192,11 @@ function Sidebar({
           at={addMenu}
           onClose={() => setAddMenu(null)}
           items={[
-            { label: "New request", icon: <FilePlus size={14} />, onSelect: () => onCreateRequest() },
+            {
+              label: "New request",
+              icon: <FilePlus size={14} />,
+              onSelect: () => onCreateRequest()
+            },
             { label: "New group", icon: <FolderPlus size={14} />, onSelect: onCreateGroup },
             { label: "Import curl", icon: <Download size={14} />, onSelect: onImportCurl }
           ]}
