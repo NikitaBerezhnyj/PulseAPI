@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<path id="b" d="M-350 92C-240 -90-110 -200 0 -200C110 -200 240 -90 350 92C392 162 374 226 318 246C268 262 232 238 204 192C134 80 72 32 0 32C-72 32-134 80-204 192C-232 238-268 262-318 246C-374 226-392 162-350 92Z"/>
+<clipPath id="c"><use href="#b"/></clipPath>
+<filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="-36" dy="54" stdDeviation="20" flood-color="#2B2A6B" flood-opacity=".38"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="#B9B6FF"/>
+<g filter="url(#lift)">
+<g transform="translate(598 434) rotate(40)">
+<use href="#b" fill="#1C1D47"/>
+<g clip-path="url(#c)">
+<g transform="translate(-270 128) rotate(33)"><rect x="-170" y="-10" width="340" height="190" fill="#FFF8EC"/><rect x="-170" y="-62" width="340" height="52" fill="#FF6F4D"/></g>
+<g transform="translate(270 128) rotate(-33)"><rect x="-170" y="-10" width="340" height="190" fill="#FFF8EC"/><rect x="-170" y="-62" width="340" height="52" fill="#FF6F4D"/></g>
+</g>
+</g>
+</g>
+</svg>

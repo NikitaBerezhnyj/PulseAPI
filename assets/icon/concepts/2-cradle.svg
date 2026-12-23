@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<radialGradient id="bg" cx="35%" cy="25%" r="95%"><stop offset="0" stop-color="#33356A"/><stop offset="1" stop-color="#121326"/></radialGradient>
+<radialGradient id="steel" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#ABADD6"/><stop offset="1" stop-color="#50538A"/></radialGradient>
+<radialGradient id="hit" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF3DC"/><stop offset=".4" stop-color="#FFB454"/><stop offset="1" stop-color="#C45A1C"/></radialGradient>
+<filter id="lift" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="14" dy="30" stdDeviation="24" flood-color="#000" flood-opacity=".45"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g transform="translate(-35 -16)">
+<g stroke="#80829F" stroke-width="30">
+<path d="M252 0L278 600M484 0L530 600"/>
+<path stroke="#C98A4E" d="M584 0L782 480"/>
+</g>
+<g filter="url(#lift)">
+<circle cx="278" cy="642" r="132" fill="url(#steel)"/>
+<circle cx="542" cy="642" r="132" fill="url(#steel)"/>
+</g>
+<circle cx="780" cy="480" r="138" fill="url(#hit)" filter="url(#lift)"/>
+</g>
+</svg>
