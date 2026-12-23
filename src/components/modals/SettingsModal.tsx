@@ -69,25 +69,23 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <X size={16} />
           </button>
         </div>
-        <section>
-          <h3>Theme</h3>
-          <div className={styles.themes} role="radiogroup" aria-label="Theme">
+        <label className={styles.theme}>
+          Theme
+          <select
+            value={theme}
+            onChange={e => {
+              const next = e.target.value as Theme;
+              setTheme(next);
+              setSelected(next);
+            }}
+          >
             {THEMES.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={theme === id}
-                onClick={() => {
-                  setTheme(id);
-                  setSelected(id);
-                }}
-              >
+              <option key={id} value={id}>
                 {label}
-              </button>
+              </option>
             ))}
-          </div>
-        </section>
+          </select>
+        </label>
         <h3>Keyboard shortcuts</h3>
         {SHORTCUTS.map(group => (
           <section key={group.title}>

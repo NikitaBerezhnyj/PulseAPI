@@ -49,9 +49,14 @@
     color: var(--color-text-muted);
 }
 
-.themes {
+.theme {
     display: flex;
-    gap: var(--space-sm);
+    align-items: center;
+    justify-content: space-between;
+}
+
+.theme select {
+    width: 160px;
 }
 
 .list {
