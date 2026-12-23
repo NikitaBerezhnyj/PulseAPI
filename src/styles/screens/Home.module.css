@@ -28,7 +28,10 @@
 }
 
 .logo {
-    color: var(--color-accent);
+    width: 28px;
+    height: 28px;
+    border: 2px dashed var(--color-text-muted);
+    border-radius: var(--radius-xs);
 }
 
 .tagline {
@@ -51,9 +54,10 @@
 
 .heading {
     margin-bottom: var(--space-md);
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-md);
-    color: var(--color-text-muted);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-xl);
 }
 
 .actions {
@@ -94,7 +98,9 @@
 
 .anatomy {
     list-style: none;
-    border-top: 1px solid var(--color-border);
+    padding: var(--space-md) var(--space-xl);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
 }
 
 .anatomyRow {
@@ -111,6 +117,10 @@
     overflow-wrap: anywhere;
     font-size: var(--font-size-sm);
     background: none;
+}
+
+.anatomyRow:last-child {
+    border-bottom: none;
 }
 
 .anatomyRow span {

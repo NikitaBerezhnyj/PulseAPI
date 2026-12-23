@@ -13,7 +13,7 @@
 }
 
 .modal {
-    background: var(--color-surface);
+    background: var(--color-bg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     width: 90%;
@@ -31,7 +31,6 @@
     justify-content: space-between;
     padding: var(--space-xl);
     border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg);
 }
 
 .header h2 {
@@ -51,7 +50,10 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-sm);
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .closeButton:hover {
@@ -109,7 +111,10 @@
     color: var(--color-text);
     font-size: var(--font-size-md);
     font-family: var(--font-family);
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .variableInput::placeholder {
@@ -133,7 +138,6 @@
     gap: var(--space-lg);
     padding: var(--space-xl);
     border-top: 1px solid var(--color-border);
-    background: var(--color-bg);
 }
 
 .saveButton {
@@ -148,7 +152,10 @@
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-md);
     cursor: pointer;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .saveButton:hover:not(:disabled) {
@@ -173,7 +180,10 @@
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-md);
     cursor: pointer;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .closeFooterButton:hover {

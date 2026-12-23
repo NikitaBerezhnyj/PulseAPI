@@ -182,85 +182,92 @@ function RequestEditor({
 
   return (
     <div className={styles.container}>
-      <div className={styles.bar}>
-        <select
-          aria-label="Method"
-          className={styles.method}
-          value={draft?.request.method ?? "GET"}
-          disabled={!draft}
-          onChange={e => {
-            const value = e.target.value;
-            if (isHttpMethod(value)) handleMethodChange(value);
-          }}
-        >
-          {HTTP_METHODS.map(m => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-        <VariableInput
-          value={draft?.request.url ?? ""}
-          onChange={handleUrlChange}
-          variables={variables ?? []}
-          placeholder="https://example.com or {{baseUrl}}/path"
-          disabled={!draft}
-        />
-        {environments.length > 0 && (
-          <select
-            aria-label="Environment"
-            title="Environment from a .env file next to the .http file. Used by Send and load tests"
-            className={styles.environment}
-            value={environment ?? ""}
-            onChange={e => onEnvironmentChange(e.target.value || null)}
+      <div className={styles.head}>
+        <div className={styles.titleRow}>
+          <h2 className={styles.title} title={draft?.name}>
+            {draft?.name}
+          </h2>
+          {environments.length > 0 && (
+            <select
+              aria-label="Environment"
+              title="Environment from a .env file next to the .http file. Used by Send and load tests"
+              className={styles.environment}
+              value={environment ?? ""}
+              onChange={e => onEnvironmentChange(e.target.value || null)}
+            >
+              <option value="">No environment</option>
+              {environments.map(name => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            className={styles.test}
+            disabled={!draft || loadTestRunning}
+            onClick={handleTest}
+            title={loadTestHint}
           >
-            <option value="">No environment</option>
-            {environments.map(name => (
-              <option key={name} value={name}>
-                {name}
+            {loadTestRunning ? `Load ${Math.round(loadTestProgress * 100)}%` : "Load test"}
+          </button>
+          {loadTestRunning && <button onClick={onCancelTest}>Cancel load test</button>}
+          <button
+            data-variant="icon"
+            disabled={!draft}
+            onClick={handleCopyCurl}
+            title={copied ? "Copied" : "Copy as curl"}
+            aria-label={copied ? "Copied" : "Copy as curl"}
+          >
+            {copied ? <Check size={16} /> : <Copy size={16} />}
+          </button>
+          <button
+            data-variant="icon"
+            onClick={onToggleResponse}
+            title={`${responseVisible ? "Hide" : "Show"} response (Ctrl+\`)`}
+            aria-label={`${responseVisible ? "Hide" : "Show"} response`}
+            aria-pressed={responseVisible}
+          >
+            <PanelBottom size={16} />
+          </button>
+        </div>
+        <div className={styles.endpoint}>
+          <select
+            aria-label="Method"
+            className={styles.method}
+            value={draft?.request.method ?? "GET"}
+            disabled={!draft}
+            onChange={e => {
+              const value = e.target.value;
+              if (isHttpMethod(value)) handleMethodChange(value);
+            }}
+          >
+            {HTTP_METHODS.map(m => (
+              <option key={m} value={m}>
+                {m}
               </option>
             ))}
           </select>
-        )}
-        {sending && draft ? (
-          <button onClick={() => onCancel(draft)}>Cancel</button>
-        ) : (
-          <button
-            data-variant="primary"
+          <VariableInput
+            value={draft?.request.url ?? ""}
+            onChange={handleUrlChange}
+            variables={variables ?? []}
+            placeholder="https://example.com or {{baseUrl}}/path"
             disabled={!draft}
-            onClick={handleSend}
-            title="Send (Ctrl+Enter)"
-          >
-            Send
-          </button>
-        )}
-        <button
-          className={styles.test}
-          disabled={!draft || loadTestRunning}
-          onClick={handleTest}
-          title={loadTestHint}
-        >
-          {loadTestRunning ? `Load ${Math.round(loadTestProgress * 100)}%` : "Load test"}
-        </button>
-        {loadTestRunning && <button onClick={onCancelTest}>Cancel load test</button>}
-        <button
-          data-variant="icon"
-          disabled={!draft}
-          onClick={handleCopyCurl}
-          title={copied ? "Copied" : "Copy as curl"}
-          aria-label={copied ? "Copied" : "Copy as curl"}
-        >
-          {copied ? <Check size={14} /> : <Copy size={14} />}
-        </button>
-        <button
-          data-variant="icon"
-          onClick={onToggleResponse}
-          title={`${responseVisible ? "Hide" : "Show"} response (Ctrl+\`)`}
-          aria-label={`${responseVisible ? "Hide" : "Show"} response`}
-          aria-pressed={responseVisible}
-        >
-          <PanelBottom size={14} />
-        </button>
+          />
+          {sending && draft ? (
+            <button onClick={() => onCancel(draft)}>Cancel</button>
+          ) : (
+            <button
+              data-variant="primary"
+              disabled={!draft}
+              onClick={handleSend}
+              title="Send (Ctrl+Enter)"
+            >
+              Send
+            </button>
+          )}
+        </div>
       </div>
       {draft && (
         <RequestConfigPanel

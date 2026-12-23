@@ -8,11 +8,37 @@
     border-right: 1px solid var(--color-border);
 }
 
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-xl) var(--space-xl) var(--space-sm);
+    font-weight: var(--font-weight-xl);
+}
+
+.mark {
+    width: 20px;
+    height: 20px;
+    border: 2px dashed var(--color-text-muted);
+    border-radius: var(--radius-xs);
+}
+
 .header {
     display: flex;
     align-items: center;
     gap: var(--space-md);
-    padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
+    padding: 0 var(--space-md) var(--space-md) var(--space-xl);
+}
+
+.fileName {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-xs);
+    color: var(--color-text-muted);
 }
 
 .saveState {
@@ -22,58 +48,51 @@
     font-size: var(--font-size-sm);
 }
 
-.close {
-    flex-shrink: 0;
-}
-
 .saveFailed {
     color: var(--color-error);
 }
 
-.fileName {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-md);
+.close {
+    flex-shrink: 0;
 }
 
 .actionBar {
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    padding: 0 var(--space-lg) var(--space-lg);
-    border-bottom: 1px solid var(--color-border);
+    padding: 0 var(--space-lg);
 }
 
 .actionBar input {
     height: var(--control-height);
     padding: 0 var(--space-md);
+    background: var(--color-bg);
 }
 
 .primaryRow {
     display: flex;
-    gap: var(--space-md);
+    gap: var(--space-sm);
 }
 
 .newRequest {
     display: inline-flex;
     flex: 1;
+    min-width: 0;
     align-items: center;
     justify-content: center;
     gap: var(--space-md);
-    height: 36px;
+    height: var(--control-height);
+    background: var(--color-bg);
     font-weight: var(--font-weight-md);
 }
 
 .primaryRow .more {
-    width: 36px;
-    height: 36px;
+    width: var(--control-height);
+    height: var(--control-height);
 }
 
 .empty {
-    padding: var(--space-lg);
+    padding: var(--space-lg) var(--space-xl);
     color: var(--color-text-muted);
 }
 
@@ -81,7 +100,6 @@
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    gap: var(--space-xs);
     margin-top: auto;
     padding: var(--space-md);
     border-top: 1px solid var(--color-border);
@@ -90,8 +108,8 @@
 .footerRow {
     display: flex;
     align-items: center;
-    gap: var(--space-lg);
-    height: var(--row-height);
+    gap: var(--space-md);
+    min-height: var(--row-height);
     padding: 0 var(--space-md);
     color: var(--color-text-muted);
     background: none;
@@ -103,10 +121,14 @@
     color: var(--color-text);
 }
 
+.footerRow {
+    white-space: nowrap;
+}
+
 .footerRow kbd {
     margin-left: auto;
     font-family: var(--font-family-mono);
-    font-size: var(--font-size-sm);
+    font-size: 11px;
     color: var(--color-text-muted);
 }
 
@@ -122,5 +144,5 @@
 
 .resizer:hover,
 .resizing {
-    background: color-mix(in srgb, var(--color-accent) 50%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 40%, transparent);
 }

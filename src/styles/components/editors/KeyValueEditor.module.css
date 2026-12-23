@@ -20,7 +20,25 @@
 .rows {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+}
+
+.rows .row {
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* a definition row reads as text until it is touched */
+.rows .row input[type="text"] {
+    border-color: transparent;
+    background: none;
+}
+
+.rows .row input[type="text"]:hover {
+    border-color: var(--color-border-hover);
+}
+
+.rows .row input[type="text"]:focus {
+    border-color: var(--color-border-focus);
 }
 
 .toggle {

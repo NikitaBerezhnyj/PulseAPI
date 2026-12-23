@@ -428,6 +428,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
           <div
             ref={responseRef}
             className={styles.response}
+            data-pane="response"
             style={{ display: isResponseVisible ? "block" : "none" }}
           >
             <ResponseViewer

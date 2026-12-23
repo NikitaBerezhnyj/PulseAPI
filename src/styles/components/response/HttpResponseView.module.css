@@ -8,7 +8,7 @@
 .tabs {
     display: flex;
     align-items: center;
-    padding: 0 var(--space-md);
+    padding: 0 calc(var(--page-gutter) - var(--space-lg));
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -64,12 +64,12 @@
 }
 
 .notice {
-    padding: var(--space-xl);
+    padding: var(--page-gutter);
     color: var(--color-text-muted);
 }
 
 .headers {
-    padding: var(--space-md) var(--space-xl);
+    padding: var(--space-md) var(--page-gutter);
     font-family: var(--font-family-mono);
     font-size: var(--font-size-md);
 }
@@ -100,7 +100,7 @@
 }
 
 .checks h4 {
-    margin: var(--space-lg) var(--space-xl) var(--space-sm);
+    margin: var(--space-lg) var(--page-gutter) var(--space-sm);
     font-weight: var(--font-weight-md);
     color: var(--color-text-muted);
 }
@@ -109,7 +109,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-lg);
-    padding: var(--space-sm) var(--space-xl);
+    padding: var(--space-sm) var(--page-gutter);
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -143,6 +143,12 @@
 }
 
 .warning {
-    margin: 0 var(--space-xl) var(--space-md);
+    margin: 0 var(--page-gutter) var(--space-md);
     color: var(--color-warning);
+}
+
+/* the editor sits edge to edge in the pane, its own frame would double the lines */
+.panel > div {
+    border: none;
+    border-radius: 0;
 }

@@ -4,6 +4,7 @@
     min-height: 0;
     overflow-y: auto;
     flex-direction: column;
+    padding-bottom: var(--space-lg);
 }
 
 .dragging,
@@ -14,11 +15,10 @@
 .ungroupedGroup {
     display: flex;
     flex-direction: column;
-    border-bottom: 1px solid var(--color-border);
 }
 
 .ungroupedRequests {
     display: flex;
     flex-direction: column;
-    padding: var(--space-sm) 0;
+    padding-top: var(--space-md);
 }

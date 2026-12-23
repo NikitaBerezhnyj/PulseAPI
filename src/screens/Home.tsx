@@ -10,7 +10,7 @@ import {
 } from "../api/file.api";
 import { log } from "../api/log.api";
 import styles from "../styles/screens/Home.module.css";
-import { FilePlus, FolderOpen, HeartPulse, X } from "lucide-react";
+import { FilePlus, FolderOpen, X } from "lucide-react";
 import { useHotKey } from "../hooks/useHotKey";
 
 interface HomeProps {
@@ -116,7 +116,7 @@ function Home({ onFileLoaded }: HomeProps) {
       <div className={styles.content}>
         <header className={styles.header}>
           <h1 className={styles.title}>
-            <HeartPulse size={28} className={styles.logo} />
+            <span className={styles.logo} aria-hidden="true" />
             PulseAPI
           </h1>
           <p className={styles.tagline}>
@@ -187,7 +187,7 @@ function Home({ onFileLoaded }: HomeProps) {
             <h2 id="anatomy-heading" className={styles.heading}>
               What goes in a .http file
             </h2>
-            <ul className={styles.anatomy}>
+            <ul className={styles.anatomy} data-pane="response">
               {ANATOMY.map(({ code, note }) => (
                 <li key={code} className={styles.anatomyRow}>
                   <code>{code}</code>

@@ -87,9 +87,9 @@ function Sidebar({
 
   const { size, isResizing, handleMouseDown, nudge } = useResizable({
     direction: "horizontal",
-    minSize: 240,
+    minSize: 208,
     maxSize: 480,
-    defaultSize: 300
+    defaultSize: window.innerWidth < 900 ? 232 : 270
   });
 
   const query = search.trim().toLowerCase();
@@ -111,6 +111,10 @@ function Sidebar({
 
   return (
     <aside className={styles.sidebar} style={{ width: `${size}px` }}>
+      <div className={styles.brand}>
+        <span className={styles.mark} aria-hidden="true" />
+        PulseAPI
+      </div>
       <div className={styles.header}>
         <h1 className={styles.fileName} title={fileName}>
           {fileName}
@@ -224,7 +228,7 @@ function Sidebar({
         aria-orientation="vertical"
         aria-label="Resize sidebar"
         aria-valuenow={size}
-        aria-valuemin={240}
+        aria-valuemin={208}
         aria-valuemax={480}
         tabIndex={0}
         onMouseDown={handleMouseDown}

@@ -5,63 +5,91 @@
     min-height: 0;
 }
 
-.bar {
+.head {
     display: flex;
     flex-shrink: 0;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-xl) var(--page-gutter) var(--space-lg);
+}
+
+.titleRow {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-md);
-    height: var(--bar-height);
-    padding: 0 var(--space-lg);
-    border-bottom: 1px solid var(--color-border);
+    gap: var(--space-sm) var(--space-md);
 }
 
-.bar > button:not([data-variant="icon"]),
-.method,
-.environment,
-.bar input {
-    height: 36px;
+.title {
+    flex: 1 1 100px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: clamp(24px, 3.4vw, var(--font-size-xxxl));
+    font-weight: var(--font-weight-xl);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
 }
 
-.bar > button {
-    flex-shrink: 0;
+.titleRow button {
     white-space: nowrap;
 }
 
-.bar > button:not([data-variant="icon"]) {
-    min-width: 64px;
-}
-
-.bar > button[data-variant="icon"] {
-    width: 36px;
-    height: 36px;
-}
-
-.method,
-.environment,
-.bar input {
-    font-family: var(--font-family-mono);
-}
-
-.method {
-    padding: 0 var(--space-sm);
-    font-weight: var(--font-weight-lg);
+.titleRow button:not([data-variant="icon"]),
+.environment {
+    height: var(--control-height);
 }
 
 .environment {
-    flex-shrink: 0;
     max-width: 160px;
     padding: 0 var(--space-sm);
-}
-
-.bar input {
-    font-size: var(--font-size-lg);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
 }
 
 .test {
     font-variant-numeric: tabular-nums;
 }
 
+.endpoint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 5px;
+    border: 1px solid var(--color-border-hover);
+    border-radius: var(--radius-lg);
+}
+
+.endpoint:focus-within {
+    border-color: var(--color-border-focus);
+}
+
+.method {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 var(--space-sm);
+    border-color: transparent;
+    background: var(--color-bg);
+    font-family: var(--font-family-mono);
+    font-weight: var(--font-weight-lg);
+    color: var(--color-success);
+}
+
+.endpoint input {
+    height: 36px;
+    border-color: transparent;
+    background: none;
+}
+
+.endpoint > button {
+    flex-shrink: 0;
+    height: 36px;
+    min-width: 84px;
+    font-size: var(--font-size-lg);
+}
+
 .empty {
-    padding: var(--space-xl);
+    padding: var(--space-xxxl) var(--page-gutter);
     color: var(--color-text-muted);
 }

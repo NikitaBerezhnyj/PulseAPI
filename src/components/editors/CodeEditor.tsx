@@ -66,6 +66,15 @@ const fontExtension = EditorView.theme({
   ".cm-content:focus-visible": {
     outline: "none"
   },
+  ".cm-tooltip": {
+    background: "var(--color-surface)",
+    color: "var(--color-text)",
+    border: "1px solid var(--color-border)"
+  },
+  ".cm-tooltip-autocomplete ul li[aria-selected]": {
+    background: "var(--color-surface-alt)",
+    color: "var(--color-accent)"
+  },
   ".cm-selectionBackground, ::selection": {
     backgroundColor: `${selection} !important`
   }

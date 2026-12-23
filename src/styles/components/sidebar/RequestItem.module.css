@@ -2,7 +2,9 @@
     display: flex;
     align-items: center;
     height: var(--row-height);
-    padding-right: var(--space-sm);
+    margin: 0 var(--space-md);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
     user-select: none;
 }
 
@@ -18,7 +20,8 @@
     height: 100%;
     align-items: center;
     gap: var(--space-md);
-    padding: 0 var(--space-md) 0 var(--space-lg);
+    padding: 0 var(--space-xs) 0 var(--space-md);
+    color: inherit;
     background: none;
     border: none;
     border-radius: 0;
@@ -35,8 +38,9 @@
     outline-offset: -2px;
 }
 
-.grouped .main {
-    padding-left: var(--space-xxl);
+.main > :first-child {
+    order: 1;
+    margin-left: auto;
 }
 
 .name {
@@ -47,6 +51,7 @@
 
 .active .name {
     color: var(--color-accent);
+    font-weight: var(--font-weight-lg);
 }
 
 .nameInput {
@@ -56,6 +61,7 @@
     padding: 0 var(--space-sm);
 }
 
+/* kept in flow so method labels do not jump on hover */
 .actions {
     opacity: 0;
 }

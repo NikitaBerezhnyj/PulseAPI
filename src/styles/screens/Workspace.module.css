@@ -16,6 +16,7 @@
 
 .response {
     flex-shrink: 0;
+    background: var(--color-bg);
 }
 .status {
     height: 100vh;
@@ -73,4 +74,3 @@
 .undo {
     border-color: var(--color-border-hover);
 }
-
