@@ -8,9 +8,10 @@ import { LoadTestResponseView } from "../response/LoadTestResponseView";
 
 interface ResponseViewerProps {
   response: ResponseData;
+  sending: boolean;
 }
 
-export function ResponseViewer({ response }: ResponseViewerProps) {
+export function ResponseViewer({ response, sending }: ResponseViewerProps) {
   const maxHeight = Math.max(
     160,
     Math.min(Math.round(window.innerHeight * 0.85), window.innerHeight - 240)
@@ -52,8 +53,14 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
   if (!response) {
     return (
       <div className={styles.panel}>
-        <p className={styles.empty}>
-          Send the request to see its response. <kbd>Ctrl+Enter</kbd>
+        <p className={styles.empty} role="status">
+          {sending ? (
+            "Sending…"
+          ) : (
+            <>
+              Send the request to see its response. <kbd>Ctrl+Enter</kbd>
+            </>
+          )}
         </p>
       </div>
     );
@@ -66,6 +73,9 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
         <div className={styles.error}>
           <strong>Request failed</strong>
           <pre>{response.message}</pre>
+          <p className={styles.advice}>
+            {sending ? "Sending…" : "Check the URL, variables and connection, then send again."}
+          </p>
         </div>
       </div>
     );
@@ -88,6 +98,7 @@ export function ResponseViewer({ response }: ResponseViewerProps) {
       {resizer}
       <div className={styles.strip}>
         {strip}
+        {sending && <span role="status">Sending…</span>}
         <div className={styles.stripActions}>
           <button
             type="button"

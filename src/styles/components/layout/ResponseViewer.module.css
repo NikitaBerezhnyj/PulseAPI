@@ -46,10 +46,14 @@
 
 .stripActions {
     display: flex;
+    flex-shrink: 0;
     margin-left: auto;
 }
 
 .status {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-family: var(--font-family);
     font-size: var(--font-size-xxl);
     font-weight: var(--font-weight-xl);
@@ -72,6 +76,8 @@
 }
 
 .type {
+    /* gives way long before the status code does */
+    flex-shrink: 1000;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -96,6 +102,11 @@
     overflow: auto;
     padding: var(--space-xl) var(--page-gutter);
     color: var(--color-error);
+}
+
+.advice {
+    margin-top: var(--space-md);
+    color: var(--color-text-muted);
 }
 
 .error strong {

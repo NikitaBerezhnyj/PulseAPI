@@ -156,8 +156,8 @@ export function XmlEditor({ value, onChange }: XmlEditorProps) {
           onChange={handleChange}
           extensions={extensions}
           placeholder="<root>...</root>"
-          minHeight="100%"
-          maxHeight="100%"
+          minHeight="120px"
+          maxHeight="38vh"
         />
       </div>
     </div>

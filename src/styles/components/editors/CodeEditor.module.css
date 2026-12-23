@@ -19,6 +19,7 @@
 }
 
 .wrapper :global(.cm-editor) {
+    min-height: 0;
     flex: 1;
     height: 100%;
 }

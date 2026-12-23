@@ -432,6 +432,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
             style={{ display: isResponseVisible ? "block" : "none" }}
           >
             <ResponseViewer
+              sending={activeRequestId !== null && sendingIds.has(activeRequestId)}
               response={(activeRequestId && responses.get(activeRequestId)) || null}
             />
           </div>

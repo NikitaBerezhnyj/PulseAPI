@@ -23,8 +23,8 @@ export function RawEditor({ value, onChange }: RawEditorProps) {
           onChange={handleChange}
           extensions={[]}
           placeholder="Raw text content"
-          minHeight="100%"
-          maxHeight="100%"
+          minHeight="120px"
+          maxHeight="38vh"
         />
       </div>
     </div>

@@ -13,6 +13,12 @@
     padding: var(--space-xl) var(--page-gutter) var(--space-lg);
 }
 
+.titleRow,
+.endpoint {
+    width: 100%;
+    max-width: 900px;
+}
+
 .titleRow {
     display: flex;
     flex-wrap: wrap;

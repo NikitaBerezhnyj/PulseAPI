@@ -113,8 +113,8 @@ export function JsonEditor({ value, onChange }: JsonEditorProps) {
           onChange={handleChange}
           extensions={extensions}
           placeholder='{"key": "value"}'
-          minHeight="100%"
-          maxHeight="100%"
+          minHeight="120px"
+          maxHeight="38vh"
         />
       </div>
     </div>

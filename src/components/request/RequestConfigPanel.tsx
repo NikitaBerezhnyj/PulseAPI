@@ -26,10 +26,10 @@ interface Summary {
 }
 
 const HINTS: Partial<Record<Section, string>> = {
-  Params: "Added to the URL as ?key=value.",
-  Headers: "Unchecked rows stay in the file but are not sent.",
-  Auth: "Writes the Authorization header for you.",
-  Body: "Content-Type is set when it is missing."
+  Params: "added to the URL",
+  Headers: "unchecked rows are not sent",
+  Auth: "writes the Authorization header",
+  Body: "sets a missing Content-Type"
 };
 
 const AUTH_LABELS = { none: "", bearer: "Bearer token", basic: "Basic" };
@@ -112,6 +112,7 @@ export function RequestConfigPanel({ request, variables, onChange }: RequestConf
                 {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                 <span className={styles.title}>{name}</span>
                 {!!count && <span className={styles.count}>{count}</span>}
+                {open && HINTS[name] && <span className={styles.hint}>{HINTS[name]}</span>}
                 {!open && (
                   <span className={text ? styles.summary : styles.none}>{text || "None"}</span>
                 )}
@@ -124,7 +125,6 @@ export function RequestConfigPanel({ request, variables, onChange }: RequestConf
               className={styles.body}
               hidden={!open}
             >
-              {HINTS[name] && <p className={styles.hint}>{HINTS[name]}</p>}
               {body(name)}
             </div>
           </section>

@@ -45,13 +45,6 @@ export function KeyValueEditor({
 
   return (
     <div className={styles.editor}>
-      <div className={styles.header}>
-        <span />
-        <span>{placeholder.key}</span>
-        <span>{placeholder.value}</span>
-        <span />
-      </div>
-
       <div className={styles.rows}>
         {pairs.map(pair => (
           <div key={pair.id} className={styles.row}>
@@ -69,6 +62,7 @@ export function KeyValueEditor({
               value={pair.key}
               onChange={e => updatePair(pair.id, "key", e.target.value)}
               placeholder={placeholder.key}
+              aria-label={placeholder.key}
               className={styles.keyInput}
             />
             <VariableInput

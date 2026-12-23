@@ -1,8 +1,8 @@
 .container {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    height: clamp(220px, 38vh, 440px);
 }
 
 .typeSelector {
@@ -18,9 +18,7 @@
 
 .editorArea {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    min-height: 160px;
 }
 
 .fileBar {

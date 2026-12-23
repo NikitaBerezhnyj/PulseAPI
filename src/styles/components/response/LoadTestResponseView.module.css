@@ -4,13 +4,13 @@
     flex-direction: column;
     gap: var(--space-xxl);
     min-height: 0;
-    padding: var(--space-xl);
+    padding: var(--space-xl) var(--page-gutter);
     overflow: auto;
 }
 
 .progress {
     height: 2px;
-    margin: calc(var(--space-xl) * -1) calc(var(--space-xl) * -1) 0;
+    margin: calc(var(--space-xl) * -1) calc(var(--page-gutter) * -1) 0;
     background: var(--color-border);
 }
 
