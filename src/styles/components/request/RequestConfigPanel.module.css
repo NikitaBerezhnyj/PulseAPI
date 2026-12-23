@@ -5,10 +5,6 @@
     padding: 0 var(--page-gutter) var(--space-xl);
 }
 
-.section {
-    max-width: 900px;
-}
-
 .heading {
     margin: 0;
     font-size: inherit;
