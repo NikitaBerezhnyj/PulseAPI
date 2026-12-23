@@ -9,8 +9,8 @@
 <g transform="translate(598 434) rotate(40)">
 <use href="#b" fill="#1C1D47"/>
 <g clip-path="url(#c)">
-<g transform="translate(-270 128) rotate(33)"><rect x="-170" y="-10" width="340" height="190" fill="#FFF8EC"/><rect x="-170" y="-62" width="340" height="52" fill="#FF6F4D"/></g>
-<g transform="translate(270 128) rotate(-33)"><rect x="-170" y="-10" width="340" height="190" fill="#FFF8EC"/><rect x="-170" y="-62" width="340" height="52" fill="#FF6F4D"/></g>
+<g transform="translate(-270 128) rotate(33)"><rect x="-170" y="-10" width="340" height="68" fill="#FFF8EC"/><rect x="-170" y="-62" width="340" height="52" fill="#FF6F4D"/></g>
+<g transform="translate(270 128) rotate(-33)"><rect x="-170" y="-10" width="340" height="68" fill="#FFF8EC"/><rect x="-170" y="-62" width="340" height="52" fill="#FF6F4D"/></g>
 </g>
 </g>
 </g>
