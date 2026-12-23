@@ -37,7 +37,7 @@ function splitUrl(url: string) {
 // {{variables}} must reach the file as written, so only the text around them is encoded
 const encodeKeepingVariables = (text: string) =>
   text
-    .split(/(\{\{[^}]*\}\})/)
+    .split(/(\{\{[^{}]*\}\})/)
     .map((part, i) => (i % 2 ? part : encodeURIComponent(part)))
     .join("");
 
@@ -64,7 +64,8 @@ export function serializeUrlParams(pairs: KeyValuePair[]): string {
 export function updateUrlWithParams(url: string, params: KeyValuePair[]): string {
   const { base, fragment } = splitUrl(url);
   const query = serializeUrlParams(params);
-  return `${base}${query ? `?${query}` : ""}${fragment}`;
+  const search = query ? `?${query}` : "";
+  return `${base}${search}${fragment}`;
 }
 
 export function getBaseUrl(url: string): string {

@@ -13,7 +13,8 @@ export const getTheme = (): Theme => {
 
 export function applyTheme() {
   const theme = getTheme();
-  const resolved = theme === "system" ? (systemDark.matches ? "dark" : "light") : theme;
+  const preferred = systemDark.matches ? "dark" : "light";
+  const resolved = theme === "system" ? preferred : theme;
   document.documentElement.dataset.theme = resolved;
   // the native title bar does not follow CSS
   getCurrentWindow()

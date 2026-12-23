@@ -21,12 +21,9 @@ export function useRequests() {
   requestsRef.current = requests;
 
   const patchRequest = useCallback((id: string, patch: (r: IHttpRequest) => IHttpRequest) => {
+    const patchMatching = (r: IHttpRequest) => (r.id === id ? patch(r) : r);
     setRequests(
-      groups =>
-        groups?.map(g => ({
-          ...g,
-          requests: g.requests.map(r => (r.id === id ? patch(r) : r))
-        })) ?? null
+      groups => groups?.map(g => ({ ...g, requests: g.requests.map(patchMatching) })) ?? null
     );
   }, []);
 

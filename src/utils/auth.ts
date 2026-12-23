@@ -44,15 +44,17 @@ export function readAuth(headers: Record<string, string> | undefined): AuthState
   return empty;
 }
 
+function authorization(auth: AuthState): string | null {
+  if (auth.mode === "bearer") return `Bearer ${auth.token}`;
+  if (auth.mode !== "basic") return null;
+  const credentials = `${auth.user}:${auth.password}`;
+  return `Basic ${toBase64(credentials)}`;
+}
+
 export function withAuth(request: IHttpRequest, auth: AuthState): IHttpRequest {
   const headers = { ...request.request.headers };
   const key = findHeader(headers, "Authorization") ?? "Authorization";
-  const value =
-    auth.mode === "bearer"
-      ? `Bearer ${auth.token}`
-      : auth.mode === "basic"
-        ? `Basic ${toBase64(`${auth.user}:${auth.password}`)}`
-        : null;
+  const value = authorization(auth);
   if (value === null) delete headers[key];
   else headers[key] = value;
   return { ...request, request: { ...request.request, headers } };

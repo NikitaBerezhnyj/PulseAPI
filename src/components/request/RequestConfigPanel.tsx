@@ -56,7 +56,8 @@ function summarize(request: IHttpRequest): Record<Section, Summary> {
   const body = describeBody(request.request.body ?? "");
   const checks = request.checks.map(c => c.raw.replace(/^#\s*expect:\s*/, ""));
   const captures = request.captures.length;
-  const checkText = [...checks, captures ? `${captures} capture${captures > 1 ? "s" : ""}` : ""]
+  const plural = captures > 1 ? "s" : "";
+  const checkText = [...checks, captures ? `${captures} capture${plural}` : ""]
     .filter(Boolean)
     .join(", ");
 
