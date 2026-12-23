@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import appIcon from "../../../assets/icon/icon.svg";
 import RequestList from "../sidebar/RequestList";
 import styles from "../../styles/components/layout/Sidebar.module.css";
 import { IHttpGroup } from "../../types/groups";
@@ -112,7 +113,7 @@ function Sidebar({
   return (
     <aside className={styles.sidebar} style={{ width: `${size}px` }}>
       <div className={styles.brand}>
-        <span className={styles.mark} aria-hidden="true" />
+        <img className={styles.mark} src={appIcon} alt="" />
         PulseAPI
       </div>
       <div className={styles.header}>

@@ -9,6 +9,7 @@ import {
   removeRecentFile
 } from "../api/file.api";
 import { log } from "../api/log.api";
+import appIcon from "../../assets/icon/icon.svg";
 import styles from "../styles/screens/Home.module.css";
 import { FilePlus, FolderOpen, X } from "lucide-react";
 import { useHotKey } from "../hooks/useHotKey";
@@ -116,7 +117,7 @@ function Home({ onFileLoaded }: HomeProps) {
       <div className={styles.content}>
         <header className={styles.header}>
           <h1 className={styles.title}>
-            <span className={styles.logo} aria-hidden="true" />
+            <img className={styles.logo} src={appIcon} alt="" />
             PulseAPI
           </h1>
           <p className={styles.tagline}>

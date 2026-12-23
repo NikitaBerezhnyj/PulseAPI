@@ -19,7 +19,6 @@
 .mark {
     width: 20px;
     height: 20px;
-    border: 2px dashed var(--color-text-muted);
     border-radius: var(--radius-xs);
 }
 
