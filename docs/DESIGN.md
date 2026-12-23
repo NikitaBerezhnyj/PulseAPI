@@ -64,7 +64,7 @@ Both come from `@fontsource/*` and cover Cyrillic. Sizes: 13 meta, 15 default, 1
 
 **Failed checks** stay pinned between the status strip and the tabs while Body or Headers is open.
 
-**Status strip.** One 52px line, status large in sans and the rest mono, at the top of the response: status code and reason (coloured by class, weight 600), time, size, check result (`3/4 passed`), content type, then the Enlarge button at the right. Pretty/raw and Copy sit at the right of the Body/Headers/Checks tab row. Items are separated by 16px, no boxes. It truncates the content type first.
+**Status strip.** One 52px line, status large in sans and the rest mono, at the top of the response: status code and reason (coloured by class, weight 600), time, size, check result (`3/4 passed`), content type, then the Enlarge button at the right. Pretty/raw and Copy sit at the right of the Body/Headers/Checks tab row. Items are separated by 12px, no boxes. The content type is hidden when the pane is narrower than 700px.
 
 **Lists.** Request rows: name, method at the right, 34px high. Active row: rounded hover fill and accent bold name; no side stripe. Row actions appear on hover and on keyboard focus.
 

@@ -32,9 +32,10 @@
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: var(--space-xl);
+    gap: var(--space-lg);
     min-width: 0;
     height: 52px;
+    container-type: inline-size;
     padding: 0 var(--page-gutter);
 
     font-family: var(--font-family-mono);
@@ -76,11 +77,16 @@
 }
 
 .type {
-    /* gives way long before the status code does */
-    flex-shrink: 1000;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* a cut-off content type says nothing, the Headers tab has it in full */
+@container (max-width: 700px) {
+    .type {
+        display: none;
+    }
 }
 
 .empty {
