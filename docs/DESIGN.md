@@ -4,9 +4,9 @@ Values live in `src/styles/variables.css`. This file says what they mean and how
 
 ## Concept: API reference
 
-A request reads like a page of good API documentation: a contents rail, the request name as the page title, one endpoint box with Send, headed sections, and the response in a dark pane underneath. Sans is the app's voice; mono is for anything that is text in the `.http` file or on the wire.
+A request reads like a page of good API documentation: a contents rail, the request name as the page title, one endpoint box with Send, headed sections, and the response in a pane underneath. Sans is the app's voice; mono is for anything that is text in the `.http` file or on the wire.
 
-Assumed scene: a developer with the app beside an editor, often at half-screen width. Light and dark follow the system; the response pane is dark in both.
+Assumed scene: a developer with the app beside an editor, often at half-screen width. Light and dark follow the system unless chosen in Settings; the response pane follows the theme.
 
 ## Palette
 
@@ -23,7 +23,7 @@ Values are in `variables.css`. Deep indigo ink on white in light, indigo night w
 | `--color-warning` | 3xx, 4xx, unresolved variable, file changed on disk |
 | `--color-error` | 5xx, transport error, failed check, destructive action |
 
-`[data-pane="response"]` redefines these tokens for the dark pane (also used by the `.http` example on Home). Status colour never appears without a word, number or icon. No literal colours outside `variables.css`.
+In the dark theme `[data-pane="response"]` redefines these tokens for a deeper pane (also used by the `.http` example on Home). Status colour never appears without a word, number or icon. No literal colours outside `variables.css`.
 
 Methods are coloured mono text (11px, weight 600), no chip, aligned at the right of their rail row. Hues are `--method-*`, in the rail and in the endpoint box.
 
@@ -52,7 +52,7 @@ Both come from `@fontsource/*` and cover Cyrillic. Sizes: 13 meta, 15 default, 1
 
 **Buttons.** One primary per view: `data-variant="primary"` (accent fill, on-accent text, weight 600). Send in the workspace, the confirming action in a modal, Open on Home. Everything else is quiet: raised fill, 1px line, text colour; hover lightens line and fill. Icon-only buttons have no border or fill until hover and always have a `title`. Destructive actions are quiet with error text. Disabled is 50% opacity. No lift, no shadow.
 
-**Keyboard.** Ctrl (Cmd on macOS) shortcuts: Enter sends, N new request, K search, ` shows or hides the response, `,` or / opens Settings. They are ignored while a dialog is open. Both splitters (sidebar, response) are focusable separators that resize with the arrow keys.
+**Keyboard.** Ctrl (Cmd on macOS) shortcuts: Enter sends, N new request, K search, ` shows or hides the response, `,` or / opens Settings. They are ignored while a dialog is open. On a non-Latin layout they follow the physical key. Both splitters (sidebar, response) are focusable separators that resize with the arrow keys.
 
 **Focus.** 2px accent outline on `:focus-visible` for every control; `outline: none` is allowed only with an equal replacement. Inputs also turn their border accent.
 
@@ -68,7 +68,7 @@ Both come from `@fontsource/*` and cover Cyrillic. Sizes: 13 meta, 15 default, 1
 
 **Lists.** Request rows: name, method at the right, 34px high. Active row: rounded hover fill and accent bold name; no side stripe. Row actions appear on hover and on keyboard focus.
 
-**Settings.** One dialog, reachable from Home and the workspace: Theme (System, Light, Dark; stored in localStorage, applied to the window title bar too), then the keyboard shortcuts. Load test parameters are not here: Load test opens them with a Run button.
+**Settings.** One dialog, reachable from Home and the workspace: Theme (a select: System, Light, Dark; stored in localStorage, applied to the window title bar too), then the keyboard shortcuts. Load test parameters are not here: Load test opens them with a Run button.
 
 **Width.** The workspace uses the whole window; sections, the title row and the endpoint box have no max width.
 
@@ -104,7 +104,7 @@ No card around it. A page in the VS Code welcome spirit: content column max 1200
 - Start: Open file (primary, Ctrl+O) and New file (quiet, Ctrl+N), with a note that the window accepts a dropped file.
 - Recent files under Start: each row has the file name (mono, text) over its folder (mono 12, muted), a remove button on hover or focus. Missing files are muted and marked "missing".
 - With no recent files: "Files you open appear here."
-- Explainer column, always visible: "What goes in a .http file", seven mono lines in a dark panel (variable, `###` name, request line, header, body, `# expect`, `# capture`), each with a one-line note.
+- Explainer column, always visible: "What goes in a .http file", seven mono lines in a bordered panel (variable, `###` name, request line, header, body, `# expect`, `# capture`), each with a one-line note.
 - The whole window is the drop target; while dragging, a dashed accent inset outline and "Drop to open".
 
 ## Mark
