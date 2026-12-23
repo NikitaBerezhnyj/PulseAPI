@@ -41,10 +41,10 @@ A simple API client for developers who keep requests next to code: a desktop app
 - Redesign (see below).
 
 ### Redesign
-Done through the impeccable skill: shape first, write `docs/DESIGN.md`, then implement. Starting direction, which impeccable may refine but not replace with the generic default: not the navy + #4f8cff blue + Swagger method colours; a warm ink-graphite ground, bone text, ONE signal accent used for Send and the active item, semantic status colours kept muted; method shown as mono text, not rainbow badges; a monospace face for URLs/headers/bodies and a distinctive non-Inter, non-system UI face, fonts bundled locally (offline desktop app); minimum text size 12px; real focus rings; designed empty/loading/error states; copy that is plain, no marketing slogans. Home and response panel get layouts of their own, not centred card and stacked `<pre>`.
+The interface follows `docs/DESIGN.md`: the request reads like API reference documentation, in light and dark themes that follow the system.
 
 ## Out of scope
-- Multipart/form-data and file upload fields (only body-from-file), cookies jar, OAuth flows, scripting, request history, cloud sync, collections import from Postman/OpenAPI, light theme, i18n.
+- Multipart/form-data and file upload fields (only body-from-file), cookies jar, OAuth flows, scripting, request history, cloud sync, collections import from Postman/OpenAPI, i18n.
 - Dev/prod switcher beyond choosing among discovered env files.
 
 ## Technical decisions
