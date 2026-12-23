@@ -91,7 +91,12 @@ pub fn execute_with_client(
     let headers = response
         .headers()
         .iter()
-        .map(|(k, v)| (k.to_string(), String::from_utf8_lossy(v.as_bytes()).into_owned()))
+        .map(|(k, v)| {
+            (
+                k.to_string(),
+                String::from_utf8_lossy(v.as_bytes()).into_owned(),
+            )
+        })
         .collect();
 
     let bytes = response
@@ -140,7 +145,8 @@ mod tests {
 
     #[test]
     fn flags_non_utf8_body_as_binary() {
-        let url = serve(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n\xff\xfe");
+        let url =
+            serve(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n\xff\xfe");
         let res = execute(HttpRequest::new("GET", url)).unwrap();
         assert!(res.is_binary);
         assert_eq!(res.size, 2);

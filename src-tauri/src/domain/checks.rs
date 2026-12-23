@@ -54,12 +54,21 @@ pub fn parse_capture(text: &str) -> Result<Capture, String> {
         .split_once('=')
         .ok_or_else(|| format!("expected 'name = source' in '{spec}'"))?;
     let name = name.trim();
-    if name.is_empty() || !name.chars().all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.')) {
+    if name.is_empty()
+        || !name
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.'))
+    {
         return Err(format!("invalid capture name '{name}'"));
     }
     let source = match parse_target(source.trim())? {
         t @ (Target::Json(_) | Target::Header(_)) => t,
-        _ => return Err(format!("capture source must be json.<path> or header.<name>, got '{}'", source.trim())),
+        _ => {
+            return Err(format!(
+                "capture source must be json.<path> or header.<name>, got '{}'",
+                source.trim()
+            ))
+        }
     };
     Ok(Capture {
         name: name.to_string(),
@@ -86,7 +95,10 @@ pub fn parse_check(text: &str) -> Result<Check, String> {
     let text = raw.strip_prefix('#').map_or(raw, str::trim);
     let spec = text.strip_prefix("expect:").unwrap_or(text).trim();
     let (target, rest) = spec.split_once(char::is_whitespace).unwrap_or((spec, ""));
-    let (op, value) = rest.trim().split_once(char::is_whitespace).unwrap_or((rest.trim(), ""));
+    let (op, value) = rest
+        .trim()
+        .split_once(char::is_whitespace)
+        .unwrap_or((rest.trim(), ""));
 
     let target = parse_target(target)?;
     let op = match op {
@@ -209,7 +221,10 @@ fn compare(check: &Check, actual: Option<&str>) -> (bool, String) {
         Op::Ne => numbers.map_or(actual != expected, |(a, e)| a != e),
         Op::Lt | Op::Le | Op::Gt | Op::Ge => {
             let Some((a, e)) = numbers else {
-                return (false, format!("'{actual}' and '{expected}' are not both numbers"));
+                return (
+                    false,
+                    format!("'{actual}' and '{expected}' are not both numbers"),
+                );
             };
             match check.op {
                 Op::Lt => a < e,
@@ -310,7 +325,10 @@ mod checks {
         assert_eq!(c.raw, "# expect: header.X-Rate >= \"5\"");
         let c = parse_check("body contains hello world").unwrap();
         assert_eq!(c.value, "hello world");
-        assert_eq!(parse_check("json.a.b[0] !exists").unwrap().op, Op::NotExists);
+        assert_eq!(
+            parse_check("json.a.b[0] !exists").unwrap().op,
+            Op::NotExists
+        );
     }
 
     #[test]
@@ -387,7 +405,9 @@ mod checks {
     fn numeric_only_when_both_parse() {
         assert!(passes("json.data.name == Ann"));
         assert!(!passes("json.data.name < 5"));
-        assert!(run("json.data.name < 5").message.contains("not both numbers"));
+        assert!(run("json.data.name < 5")
+            .message
+            .contains("not both numbers"));
         assert!(passes("json.data.id != abc"));
         assert!(passes("status == 201.0"));
     }
@@ -409,7 +429,15 @@ mod checks {
         assert_eq!(c.raw, "# capture: token = json.data.token");
         let c = parse_capture("# capture:  loc=header.Location").unwrap();
         assert_eq!(c.source, Target::Header("Location".into()));
-        for bad in ["", "token", "= json.a", "a = status", "a = body", "a = nope.x", "a b = json.x"] {
+        for bad in [
+            "",
+            "token",
+            "= json.a",
+            "a = status",
+            "a = body",
+            "a = nope.x",
+            "a b = json.x",
+        ] {
             assert!(parse_capture(bad).is_err(), "{bad}");
         }
     }

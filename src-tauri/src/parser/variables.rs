@@ -97,7 +97,10 @@ mod tests {
     use super::*;
 
     fn vars(pairs: &[(&str, &str)]) -> IndexMap<String, String> {
-        pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+        pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
     }
 
     #[test]
@@ -129,7 +132,14 @@ mod tests {
 
     #[test]
     fn values_reference_other_variables() {
-        let r = resolve("{{url}}", &vars(&[("url", "{{host}}/api"), ("host", "h:{{port}}"), ("port", "80")]));
+        let r = resolve(
+            "{{url}}",
+            &vars(&[
+                ("url", "{{host}}/api"),
+                ("host", "h:{{port}}"),
+                ("port", "80"),
+            ]),
+        );
         assert_eq!(r.text, "h:80/api");
         assert!(r.unresolved.is_empty());
     }
@@ -152,7 +162,15 @@ mod tests {
 
     #[test]
     fn depth_limit_is_five() {
-        let v = vars(&[("a", "{{b}}"), ("b", "{{c}}"), ("c", "{{d}}"), ("d", "{{e}}"), ("e", "{{f}}"), ("f", "{{g}}"), ("g", "end")]);
+        let v = vars(&[
+            ("a", "{{b}}"),
+            ("b", "{{c}}"),
+            ("c", "{{d}}"),
+            ("d", "{{e}}"),
+            ("e", "{{f}}"),
+            ("f", "{{g}}"),
+            ("g", "end"),
+        ]);
         let r = resolve("{{a}}", &v);
         assert_eq!(r.text, "{{f}}");
         assert_eq!(r.unresolved, vec!["f"]);
@@ -171,7 +189,17 @@ mod tests {
 
     #[test]
     fn values_with_quotes_and_backslashes_round_trip() {
-        for v in ["say \"hi\"", "\"", "\"\"", "a\\", "a\\\"b", "C:\\dir\\", " pad ", "", "{{x}}"] {
+        for v in [
+            "say \"hi\"",
+            "\"",
+            "\"\"",
+            "a\\",
+            "a\\\"b",
+            "C:\\dir\\",
+            " pad ",
+            "",
+            "{{x}}",
+        ] {
             assert_eq!(parse_value(&format_value(v)), v, "value {v:?}");
         }
         assert_eq!(format_value("a\"b"), "\"a\\\"b\"");

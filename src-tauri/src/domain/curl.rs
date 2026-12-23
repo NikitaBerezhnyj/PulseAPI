@@ -95,7 +95,10 @@ fn base64(input: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::new();
     for chunk in input.chunks(3) {
-        let n = chunk.iter().enumerate().fold(0u32, |a, (i, b)| a | (*b as u32) << (16 - 8 * i));
+        let n = chunk
+            .iter()
+            .enumerate()
+            .fold(0u32, |a, (i, b)| a | (*b as u32) << (16 - 8 * i));
         for i in 0..4 {
             if i <= chunk.len() {
                 out.push(T[(n >> (18 - 6 * i) & 63) as usize] as char);
@@ -138,8 +141,19 @@ pub fn from_curl(command: &str) -> Result<HttpRequest, String> {
         };
         let takes_value = matches!(
             flag.as_str(),
-            "-X" | "--request" | "-H" | "--header" | "-d" | "--data" | "--data-raw"
-                | "--data-binary" | "--data-ascii" | "-u" | "--user" | "-m" | "--max-time" | "--url"
+            "-X" | "--request"
+                | "-H"
+                | "--header"
+                | "-d"
+                | "--data"
+                | "--data-raw"
+                | "--data-binary"
+                | "--data-ascii"
+                | "-u"
+                | "--user"
+                | "-m"
+                | "--max-time"
+                | "--url"
         );
         let value = if takes_value {
             Some(
@@ -153,15 +167,20 @@ pub fn from_curl(command: &str) -> Result<HttpRequest, String> {
         match (flag.as_str(), value) {
             ("-X" | "--request", Some(v)) => method = Some(v.to_uppercase()),
             ("-H" | "--header", Some(v)) => {
-                let (k, val) = v.split_once(':').ok_or_else(|| format!("Invalid header: {v}"))?;
-                req.headers.insert(k.trim().to_string(), val.trim().to_string());
+                let (k, val) = v
+                    .split_once(':')
+                    .ok_or_else(|| format!("Invalid header: {v}"))?;
+                req.headers
+                    .insert(k.trim().to_string(), val.trim().to_string());
             }
             ("-d" | "--data" | "--data-raw" | "--data-binary" | "--data-ascii", Some(v)) => {
                 data.push(v)
             }
             ("-u" | "--user", Some(v)) => {
-                req.headers
-                    .insert("Authorization".into(), format!("Basic {}", base64(v.as_bytes())));
+                req.headers.insert(
+                    "Authorization".into(),
+                    format!("Basic {}", base64(v.as_bytes())),
+                );
             }
             ("-m" | "--max-time", Some(v)) => {
                 let secs: f64 = v.parse().map_err(|_| format!("Invalid timeout: {v}"))?;
@@ -169,8 +188,11 @@ pub fn from_curl(command: &str) -> Result<HttpRequest, String> {
             }
             ("--url", Some(v)) => url = Some(v),
             ("-L" | "--location", _) => req.follow_redirects = true,
-            ("--compressed" | "-s" | "--silent" | "-S" | "--show-error" | "-k" | "--insecure"
-                | "-v" | "--verbose", _) => {}
+            (
+                "--compressed" | "-s" | "--silent" | "-S" | "--show-error" | "-k" | "--insecure"
+                | "-v" | "--verbose",
+                _,
+            ) => {}
             (f, _) => return Err(format!("Unsupported option: {f}")),
         }
     }
@@ -209,7 +231,8 @@ mod tests {
     #[test]
     fn round_trips() {
         let mut r = HttpRequest::new("DELETE", "https://x.io/p");
-        r.headers.insert("Content-Type".into(), "application/json".into());
+        r.headers
+            .insert("Content-Type".into(), "application/json".into());
         r.headers.insert("X-Q".into(), "a'b\"c".into());
         r.body = Some("{\"a\": \"it's\"}\nline2".into());
         r.follow_redirects = false;

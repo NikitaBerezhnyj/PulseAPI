@@ -49,7 +49,17 @@ mod tests {
     fn single_value_fills_every_field() {
         let s = summarize(&ms(&[7]));
         let d = Duration::from_millis(7);
-        assert_eq!(s, Summary { avg: d, min: d, max: d, p50: d, p95: d, p99: d });
+        assert_eq!(
+            s,
+            Summary {
+                avg: d,
+                min: d,
+                max: d,
+                p50: d,
+                p95: d,
+                p99: d
+            }
+        );
     }
 
     #[test]

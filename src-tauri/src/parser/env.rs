@@ -20,7 +20,11 @@ pub fn discover(http_path: &Path) -> Vec<String> {
     ) else {
         return Vec::new();
     };
-    let dir = if dir.as_os_str().is_empty() { Path::new(".") } else { dir };
+    let dir = if dir.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        dir
+    };
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
@@ -93,10 +97,21 @@ mod tests {
     #[test]
     fn discovers_default_and_named_sorted() {
         let dir = temp_dir();
-        for f in ["api.env", "api.prod.env", "api.dev.env", "other.env", "api.http", "api..env", "apix.env"] {
+        for f in [
+            "api.env",
+            "api.prod.env",
+            "api.dev.env",
+            "other.env",
+            "api.http",
+            "api..env",
+            "apix.env",
+        ] {
             std::fs::write(dir.join(f), "").unwrap();
         }
-        assert_eq!(discover(&dir.join("api.http")), vec!["default", "dev", "prod"]);
+        assert_eq!(
+            discover(&dir.join("api.http")),
+            vec!["default", "dev", "prod"]
+        );
     }
 
     #[test]
@@ -129,7 +144,14 @@ mod tests {
         let pairs: Vec<_> = env.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
         assert_eq!(
             pairs,
-            vec![("Z", "last"), ("token", "abc=def"), ("q", "a b"), ("s", "x y"), ("empty", ""), ("A", "first")]
+            vec![
+                ("Z", "last"),
+                ("token", "abc=def"),
+                ("q", "a b"),
+                ("s", "x y"),
+                ("empty", ""),
+                ("A", "first")
+            ]
         );
     }
 }

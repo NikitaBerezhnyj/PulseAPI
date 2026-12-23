@@ -151,7 +151,9 @@ where
                 }
 
                 if let Some(callback) = &on_progress {
-                    let due = c.last_emit.map_or(true, |t| t.elapsed() >= PROGRESS_INTERVAL);
+                    let due = c
+                        .last_emit
+                        .map_or(true, |t| t.elapsed() >= PROGRESS_INTERVAL);
                     if due {
                         c.last_emit = Some(Instant::now());
                         callback(LoadTestProgress {
@@ -168,7 +170,9 @@ where
         .collect();
 
     for handle in handles {
-        handle.join().map_err(|_| "load test worker panicked".to_string())?;
+        handle
+            .join()
+            .map_err(|_| "load test worker panicked".to_string())?;
     }
 
     let total_duration = start.elapsed();
@@ -211,7 +215,11 @@ mod tests {
     fn run(total: usize, concurrent: usize) -> Result<LoadTestResult, String> {
         run_load_test(
             HttpRequest::new("GET", "http://127.0.0.1:1/"),
-            LoadTestConfig { total_requests: total, duration_secs: None, concurrent },
+            LoadTestConfig {
+                total_requests: total,
+                duration_secs: None,
+                concurrent,
+            },
             Arc::new(AtomicBool::new(false)),
             None::<fn(LoadTestProgress)>,
         )
@@ -228,7 +236,11 @@ mod tests {
         let cancel = Arc::new(AtomicBool::new(true));
         let result = run_load_test(
             HttpRequest::new("GET", "http://127.0.0.1:1/"),
-            LoadTestConfig { total_requests: 10, duration_secs: None, concurrent: 2 },
+            LoadTestConfig {
+                total_requests: 10,
+                duration_secs: None,
+                concurrent: 2,
+            },
             cancel,
             None::<fn(LoadTestProgress)>,
         )
@@ -275,7 +287,11 @@ mod tests {
         let url = spawn_server(|n| if n % 5 == 0 { 500 } else { 200 });
         let result = run_load_test(
             HttpRequest::new("GET", &url),
-            LoadTestConfig { total_requests: 20, duration_secs: None, concurrent: 4 },
+            LoadTestConfig {
+                total_requests: 20,
+                duration_secs: None,
+                concurrent: 4,
+            },
             Arc::new(AtomicBool::new(false)),
             None::<fn(LoadTestProgress)>,
         )
@@ -300,7 +316,11 @@ mod tests {
         });
         let result = run_load_test(
             HttpRequest::new("GET", &url),
-            LoadTestConfig { total_requests: 500, duration_secs: None, concurrent: 4 },
+            LoadTestConfig {
+                total_requests: 500,
+                duration_secs: None,
+                concurrent: 4,
+            },
             cancel,
             None::<fn(LoadTestProgress)>,
         )

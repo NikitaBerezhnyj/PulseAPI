@@ -63,13 +63,21 @@ pub fn run_file(args: &RunCli) -> i32 {
         if !passed {
             failed += 1;
             if args.fail_fast {
-                println!("Stopped after first failure ({} of {} run)", n + 1, selected.len());
+                println!(
+                    "Stopped after first failure ({} of {} run)",
+                    n + 1,
+                    selected.len()
+                );
                 break;
             }
         }
     }
     println!("{} of {} requests failed", failed, selected.len());
-    if failed > 0 { 1 } else { 0 }
+    if failed > 0 {
+        1
+    } else {
+        0
+    }
 }
 
 fn select<'a>(all: &[&'a NamedRequest], args: &RunCli) -> Result<Vec<&'a NamedRequest>, String> {
@@ -92,8 +100,15 @@ fn select<'a>(all: &[&'a NamedRequest], args: &RunCli) -> Result<Vec<&'a NamedRe
         [(_, r)] => Ok(vec![**r]),
         [] => Err(format!("no request name contains '{text}'")),
         many => {
-            let list: Vec<String> = many.iter().map(|(i, r)| format!("  [{i}] {}", r.name)).collect();
-            Err(format!("'{text}' matches {} requests:\n{}", many.len(), list.join("\n")))
+            let list: Vec<String> = many
+                .iter()
+                .map(|(i, r)| format!("  [{i}] {}", r.name))
+                .collect();
+            Err(format!(
+                "'{text}' matches {} requests:\n{}",
+                many.len(),
+                list.join("\n")
+            ))
         }
     }
 }
@@ -111,22 +126,40 @@ fn format_report(named: &NamedRequest, report: &RunReport) -> (bool, String) {
         details.push_str(&format!("  error: {e}\n"));
     } else if !report.unresolved.is_empty() {
         passed = false;
-        details.push_str(&format!("  error: unresolved variables: {}\n", report.unresolved.join(", ")));
+        details.push_str(&format!(
+            "  error: unresolved variables: {}\n",
+            report.unresolved.join(", ")
+        ));
     } else {
         for (check, result) in named.checks.iter().zip(&report.checks) {
             if !result.passed {
                 details.push_str(&format!(
                     "  expected: {}\n  actual:   {}\n",
-                    check.raw.trim_start_matches('#').trim().trim_start_matches("expect:").trim(),
+                    check
+                        .raw
+                        .trim_start_matches('#')
+                        .trim()
+                        .trim_start_matches("expect:")
+                        .trim(),
                     result.actual.as_deref().unwrap_or("(missing)")
                 ));
             }
         }
         let status_ok = report.response.as_ref().is_some_and(|r| r.status < 400);
-        passed = if named.checks.is_empty() { status_ok } else { details.is_empty() };
+        passed = if named.checks.is_empty() {
+            status_ok
+        } else {
+            details.is_empty()
+        };
     }
     let verdict = if passed { "PASS" } else { "FAIL" };
-    (passed, format!("{verdict}  {method} {}  {status}  {time}\n{details}", named.name))
+    (
+        passed,
+        format!(
+            "{verdict}  {method} {}  {status}  {time}\n{details}",
+            named.name
+        ),
+    )
 }
 
 #[cfg(test)]
@@ -140,7 +173,9 @@ mod tests {
         let addr = listener.local_addr().unwrap();
         std::thread::spawn(move || {
             for _ in 0..connections {
-                let Ok((mut stream, _)) = listener.accept() else { return };
+                let Ok((mut stream, _)) = listener.accept() else {
+                    return;
+                };
                 let mut buf = [0u8; 2048];
                 let _ = stream.read(&mut buf);
                 let body = r#"{"ok":true}"#;
@@ -164,7 +199,14 @@ mod tests {
     }
 
     fn args(file: &str) -> RunCli {
-        RunCli { file: file.into(), name: None, index: None, env: None, vars: vec![], fail_fast: false }
+        RunCli {
+            file: file.into(),
+            name: None,
+            index: None,
+            env: None,
+            vars: vec![],
+            fail_fast: false,
+        }
     }
 
     const FILE: &str = "### Good\n# expect: status == 200\nGET {{host}}/a\n\n### Bad\n# expect: status == 201\nGET {{host}}/b\n";
@@ -198,7 +240,10 @@ mod tests {
 
     #[test]
     fn name_must_match_exactly_one_request() {
-        let file = write_file("name", "### Get user\nGET http://x/a\n\n### Get users\nGET http://x/b\n");
+        let file = write_file(
+            "name",
+            "### Get user\nGET http://x/a\n\n### Get users\nGET http://x/b\n",
+        );
         let mut a = args(&file);
         a.name = Some("get".into());
         assert_eq!(run_file(&a), 1);

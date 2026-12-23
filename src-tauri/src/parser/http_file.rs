@@ -1,7 +1,7 @@
+use super::variables;
 use crate::domain::checks::{self, Capture, Check};
 use crate::domain::models::HttpRequest;
 use indexmap::IndexMap;
-use super::variables;
 use serde::Serialize;
 use std::time::Duration;
 use uuid::Uuid;
@@ -245,7 +245,9 @@ impl HttpFile {
                     }
                 };
                 let group = &mut self.groups[at];
-                group.requests.insert(index.min(group.requests.len()), request);
+                group
+                    .requests
+                    .insert(index.min(group.requests.len()), request);
             }
             Removed::Group { index, group } => {
                 self.groups.insert(index.min(self.groups.len()), group);
@@ -258,10 +260,7 @@ impl HttpFile {
         (line.starts_with('#') && !line.starts_with("###")) || line.starts_with("//")
     }
 
-    fn parse_single_request(
-        lines: &[&str],
-        i: &mut usize,
-    ) -> Option<(HttpRequest, Notes)> {
+    fn parse_single_request(lines: &[&str], i: &mut usize) -> Option<(HttpRequest, Notes)> {
         let mut notes = Notes::default();
         let mut settings = HttpRequest::default();
         while *i < lines.len() && (lines[*i].trim().is_empty() || Self::is_comment(lines[*i])) {
@@ -629,7 +628,10 @@ X-Trace: on
         assert_eq!(req.comments, ["# note"]);
 
         let saved = file.to_http_string();
-        assert_eq!(saved, "### A\n# note\n# @timeout 5\n# @no-redirect\nGET https://x.test\n\n");
+        assert_eq!(
+            saved,
+            "### A\n# note\n# @timeout 5\n# @no-redirect\nGET https://x.test\n\n"
+        );
         let again = &HttpFile::parse(&saved).groups[0].requests[0];
         assert_eq!(again.request.timeout, Some(Duration::from_secs(5)));
         assert!(!again.request.follow_redirects);
