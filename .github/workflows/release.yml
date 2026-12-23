@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NAME: PulseAPI
+  VERSION_COMMAND: jq -r .version src-tauri/tauri.conf.json
+  CHECK_COMMAND: >-
+    npm ci &&
+    npx prettier --check src &&
+    npm run lint &&
+    npm run build &&
+    cargo fmt --manifest-path src-tauri/Cargo.toml --check &&
+    cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings &&
+    cargo test --manifest-path src-tauri/Cargo.toml --locked
+  BUILD_COMMAND: >-
+    npm ci &&
+    npm run tauri build -- --bundles "$ARGS" -- --locked &&
+    mkdir out &&
+    for f in src-tauri/target/release/bundle/"$ARGS"/PulseAPI_*;
+    do if [ -f "$f" ]; then cp "$f" "out/PulseAPI.${f##*.}"; fi;
+    done
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+      release: ${{ steps.read.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: |
+          version=$(${{ env.VERSION_COMMAND }})
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "Tag v$version already exists, nothing to release"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+      - run: ${{ env.CHECK_COMMAND }}
+
+  build:
+    needs: [version, check]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: linux-x64-deb, os: ubuntu-22.04, args: deb, file: out/PulseAPI.deb, archive: tar.gz }
+          - { target: linux-x64-appimage, os: ubuntu-22.04, args: appimage, file: out/PulseAPI.AppImage, archive: tar.gz }
+          - { target: windows-x64-setup, os: windows-latest, args: nsis, file: out/PulseAPI.exe, archive: zip }
+          - { target: windows-x64-msi, os: windows-latest, args: msi, file: out/PulseAPI.msi, archive: zip }
+          - { target: macos-arm64, os: macos-latest, args: dmg, file: out/PulseAPI.dmg, archive: tar.gz }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+      - run: ${{ env.BUILD_COMMAND }}
+        env:
+          TARGET: ${{ matrix.target }}
+          ARGS: ${{ matrix.args }}
+      - name: Package
+        run: |
+          name="${{ env.NAME }}-v${{ needs.version.outputs.version }}-${{ matrix.target }}"
+          mkdir "$name"
+          cp "${{ matrix.file }}" README.md LICENSE "$name/"
+          if [ "${{ matrix.archive }}" = zip ]; then
+            if command -v zip > /dev/null; then zip -qr "$name.zip" "$name"; else 7z a -tzip "$name.zip" "$name" > /dev/null; fi
+          else
+            tar czf "$name.tar.gz" "$name"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ env.NAME }}-v*.${{ matrix.archive }}
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ needs.version.outputs.version }}" dist/* \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "v${{ needs.version.outputs.version }}" \
+            --generate-notes
