@@ -34,7 +34,7 @@ The `.http` file is the source of truth. The desktop app and the CLI read and wr
 ## Brand Commitments
 
 - Name: PulseAPI.
-- The current app icon is not part of the brand. The user will make the real one after the design direction is settled; until then use a neutral placeholder.
+- App icon: `assets/icon/icon.svg`.
 
 ## Product Principles
 

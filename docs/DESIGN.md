@@ -105,4 +105,4 @@ No card around it. A page in the VS Code welcome spirit: content column max 1080
 
 ## Mark
 
-There is no real app icon yet. Sidebar and Home show a dashed square placeholder; the bundle icons are unchanged until the real one is drawn.
+An indigo P with a teal dot (request and passed response) on a pale lavender square. Source is `assets/icon/icon.svg`, used as it is in Sidebar and Home; bundle icons come from `npm run tauri icon assets/icon/icon.png`.

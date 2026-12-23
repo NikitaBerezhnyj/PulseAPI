@@ -1,7 +1,7 @@
 # PulseAPI
 
 <p align="center">
-  <img src="./assets/icon.png" alt="App logo" width="200"/>
+  <img src="./assets/icon/icon.png" alt="App logo" width="200"/>
 </p>
 
 **PulseAPI** is an API testing tool that works with HTTP files, allowing you to store requests directly in Git and reuse them across your team.
