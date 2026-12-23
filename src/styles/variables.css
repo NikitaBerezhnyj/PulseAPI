@@ -24,7 +24,6 @@
     --method-delete: #b3341f;
     --method-other: var(--color-text-muted);
     --color-backdrop: rgba(20, 21, 42, 0.5);
-    --pane-bg: #171a2e;
 
     --font-family: "Source Sans 3", sans-serif;
     --font-family-mono: "Source Code Pro", monospace;
@@ -100,8 +99,7 @@
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* the response pane stays dark in both themes */
-[data-pane="response"] {
+:root[data-theme="dark"] [data-pane="response"] {
     color-scheme: dark;
 
     --color-bg: var(--pane-bg);

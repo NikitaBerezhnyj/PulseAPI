@@ -106,6 +106,7 @@
 .anatomy {
     list-style: none;
     padding: var(--space-md) var(--space-xl);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-bg);
 }
