@@ -1,0 +1,53 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    # must match SITE_DIR
+    paths:
+      - website/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # With package.json the site is built and BUILD_DIR is published, without it SITE_DIR is published as is
+  SITE_DIR: website
+  BUILD_DIR: dist
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - if: hashFiles(format('{0}/package.json', env.SITE_DIR)) != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ env.SITE_DIR }}/package-lock.json
+      - if: hashFiles(format('{0}/package.json', env.SITE_DIR)) != ''
+        run: npm ci && npm run build
+        working-directory: ${{ env.SITE_DIR }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ env.SITE_DIR }}/${{ hashFiles(format('{0}/package.json', env.SITE_DIR)) != '' && env.BUILD_DIR || '.' }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
