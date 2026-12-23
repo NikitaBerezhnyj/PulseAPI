@@ -23,7 +23,7 @@ Values are in `variables.css`. Deep indigo ink on white in light, indigo night w
 | `--color-warning` | 3xx, 4xx, unresolved variable, file changed on disk |
 | `--color-error` | 5xx, transport error, failed check, destructive action |
 
-In the dark theme `[data-pane="response"]` redefines these tokens for a deeper pane (also used by the `.http` example on Home). Status colour never appears without a word, number or icon. No literal colours outside `variables.css`.
+`[data-pane="response"]` redefines these tokens so the pane is tinted in light and deeper in dark (also used by the `.http` example on Home). Status colour never appears without a word, number or icon. No literal colours outside `variables.css`.
 
 Methods are coloured mono text (11px, weight 600), no chip, aligned at the right of their rail row. Hues are `--method-*`, in the rail and in the endpoint box.
 

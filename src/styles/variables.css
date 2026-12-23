@@ -99,6 +99,15 @@
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
+/* the response pane is tinted so it stands apart from the request above it */
+[data-pane="response"] {
+    --color-bg: #eff0f8;
+    --color-surface: #e8e9f4;
+    --color-surface-alt: #dee0ee;
+    --color-border: #d3d6e7;
+    --color-border-hover: #b3b7d2;
+}
+
 :root[data-theme="dark"] [data-pane="response"] {
     color-scheme: dark;
 
