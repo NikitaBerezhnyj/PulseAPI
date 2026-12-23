@@ -52,7 +52,7 @@ Both come from `@fontsource/*` and cover Cyrillic. Sizes: 13 meta, 15 default, 1
 
 **Buttons.** One primary per view: `data-variant="primary"` (accent fill, on-accent text, weight 600). Send in the workspace, the confirming action in a modal, Open on Home. Everything else is quiet: raised fill, 1px line, text colour; hover lightens line and fill. Icon-only buttons have no border or fill until hover and always have a `title`. Destructive actions are quiet with error text. Disabled is 50% opacity. No lift, no shadow.
 
-**Keyboard.** Ctrl (Cmd on macOS) shortcuts: Enter sends, N new request, K search, ` shows or hides the response, / lists them. They are ignored while a dialog is open. Both splitters (sidebar, response) are focusable separators that resize with the arrow keys.
+**Keyboard.** Ctrl (Cmd on macOS) shortcuts: Enter sends, N new request, K search, ` shows or hides the response, `,` or / opens Settings. They are ignored while a dialog is open. Both splitters (sidebar, response) are focusable separators that resize with the arrow keys.
 
 **Focus.** 2px accent outline on `:focus-visible` for every control; `outline: none` is allowed only with an equal replacement. Inputs also turn their border accent.
 
@@ -64,9 +64,13 @@ Both come from `@fontsource/*` and cover Cyrillic. Sizes: 13 meta, 15 default, 1
 
 **Failed checks** stay pinned between the status strip and the tabs while Body or Headers is open.
 
-**Status strip.** One 52px line, status large in sans and the rest mono, at the top of the response: status code and reason (coloured by class, weight 600), time, size, check result (`3/4 passed`), content type, then the Enlarge button at the right. Pretty/raw and Copy sit at the right of the Body/Headers/Checks tab row. Items are separated by 12px, no boxes. The content type is hidden when the pane is narrower than 700px.
+**Status strip.** One 52px line, status large in sans and the rest mono, at the top of the response: status code and reason (coloured by class, weight 600), time, size, check result (`3/4 passed`), content type, then the Enlarge button at the right. Copy, and Raw/Pretty only when formatting would change the body, sit at the right of the Body/Headers/Checks tab row. Items are separated by 12px, no boxes. The content type is hidden when the pane is narrower than 700px.
 
 **Lists.** Request rows: name, method at the right, 34px high. Active row: rounded hover fill and accent bold name; no side stripe. Row actions appear on hover and on keyboard focus.
+
+**Settings.** One dialog, reachable from Home and the workspace: Theme (System, Light, Dark; stored in localStorage, applied to the window title bar too), then the keyboard shortcuts. Load test parameters are not here: Load test opens them with a Run button.
+
+**Width.** The workspace uses the whole window; sections, the title row and the endpoint box have no max width.
 
 **States.** Empty: one sentence saying what belongs here and the action or shortcut that fills it, left-aligned where the content will appear. Loading: muted text in place. Error: error colour, the raw message in mono, and what to do next. Copy is plain, no slogans.
 
@@ -76,7 +80,7 @@ Both come from `@fontsource/*` and cover Cyrillic. Sizes: 13 meta, 15 default, 1
 
 Three regions separated by lines.
 
-1. **Sidebar**, surface, 270px, 232px in narrow windows (resizable 208–480). Top: the mark and name, then the file name in mono, the save state (Saved, Saving…, Not saved in error colour) and a Close file icon button. Then New request (full width) with a More menu (new group, import curl), search, the request tree, and a footer of three text rows: Variables, Load test settings and Keyboard shortcuts (Ctrl+/ opens the list). The context menu is keyboard-operable (arrows, Home, End, Esc) and offers Move to… for every other group, since drag is not the only way. Deleting a request or group shows a toast with Undo for 8 seconds.
+1. **Sidebar**, surface, 270px, 232px in narrow windows (resizable 208–480). One header row: the icon (30px), the file name in mono, the save state (shown only while Saving… or Not saved) and Close file. Then search with a + button that opens New request, New group and Import curl; the request tree; and a one-row footer: Variables on the left, the Settings gear on the right. Nothing else goes here: actions on a request live in the request, app preferences live in Settings. The context menu is keyboard-operable (arrows, Home, End, Esc) and offers Move to… for every other group, since drag is not the only way. Deleting a request or group shows a toast with Undo for 8 seconds.
 2. **Request**, ground. A title row: request name, environment select (only when environment files exist), Load test, Copy as curl, response toggle; it wraps when narrow. Below it the endpoint box: method, URL, Send (primary). While sending, Cancel takes Send's place. Then the sections.
 3. **Response**, ground, under the request, a real split, not an overlay. It opens at half the window height (resizable, up to 85%) and has an Enlarge button in its strip. A request-bar button and Ctrl+` show or hide it.
 
@@ -94,7 +98,7 @@ Status strip, then tabs Body / Headers / Checks, then content filling the rest; 
 
 ### Home
 
-No card around it. A page in the VS Code welcome spirit: content column max 1080px, two columns (main and an explainer) that stack under 900px.
+No card around it. A page in the VS Code welcome spirit: content column max 1200px, centred both ways, a Settings gear in the top right corner, two columns (main and an explainer) that stack under 900px.
 
 - Header: the mark, "PulseAPI" and one muted line about `.http` files in Git.
 - Start: Open file (primary, Ctrl+O) and New file (quiet, Ctrl+N), with a note that the window accepts a dropped file.

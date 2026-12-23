@@ -41,7 +41,7 @@ A simple API client for developers who keep requests next to code: a desktop app
 - Redesign (see below).
 
 ### Redesign
-The interface follows `docs/DESIGN.md`: the request reads like API reference documentation, in light and dark themes that follow the system.
+The interface follows `docs/DESIGN.md`: the request reads like API reference documentation, in light and dark themes that follow the system unless the user picks one in Settings.
 
 ## Out of scope
 - Multipart/form-data and file upload fields (only body-from-file), cookies jar, OAuth flows, scripting, request history, cloud sync, collections import from Postman/OpenAPI, i18n.

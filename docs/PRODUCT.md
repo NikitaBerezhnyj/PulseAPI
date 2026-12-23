@@ -29,7 +29,7 @@ The `.http` file is the source of truth. The desktop app and the CLI read and wr
 - Features and behaviour are specified in `docs/SPEC.md`; terms are in `docs/GLOSSARY.md`.
 - Tauri 2 desktop app (React and TypeScript UI, Rust core), used offline: fonts and assets are bundled.
 - UI text is English. Plain CSS modules and tokens, no UI framework.
-- Light and dark themes, following the system setting.
+- Light and dark themes, following the system setting unless one is chosen in Settings.
 
 ## Brand Commitments
 

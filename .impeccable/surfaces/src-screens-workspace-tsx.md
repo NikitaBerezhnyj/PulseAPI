@@ -5,7 +5,7 @@ primary_target: "src/screens/Workspace.tsx"
 related_targets: ["src/screens/Home.tsx","src/App.css"]
 ---
 
-Scope: the whole desktop app (Workspace, Home, modals). Visitor mode: Operate. Audience: a developer with the app beside the editor, often at half-screen width. Job: send a request, read the result and checks, go back to code. Light and dark follow the system. Constraints: features in docs/SPEC.md and behaviour in docs/DESIGN.md stay; neutral placeholder instead of an app icon.
+Scope: the whole desktop app (Workspace, Home, modals). Visitor mode: Operate. Audience: a developer with the app beside the editor, often at half-screen width. Job: send a request, read the result and checks, go back to code. Light and dark follow the system unless picked in Settings. Constraints: features in docs/SPEC.md and behaviour in docs/DESIGN.md stay; the app icon is assets/icon/icon.svg.
 
 ## Direction contract
 THESIS: a request reads like a page of good API reference documentation; refuses the dense boxed dashboard of generic API clients.
