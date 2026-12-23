@@ -69,6 +69,8 @@ GET {{httpBin}}/status/403
 ### 404 Not Found
 GET {{httpBin}}/status/404
 
+
+
 ### 500 Internal Server Error
 GET {{httpBin}}/status/500
 

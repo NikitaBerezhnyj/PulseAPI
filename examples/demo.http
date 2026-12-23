@@ -33,7 +33,8 @@ GET {{baseUrl}}/status/404
 ### ============= Timeouts =============
 ### ==================================
 ### Slow request with a timeout
-# @timeout 10
 # expect: status == 200
 # expect: body contains url
+# @timeout 10
 GET {{baseUrl}}/delay/1
+
