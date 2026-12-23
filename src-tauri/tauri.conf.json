@@ -19,7 +19,6 @@
   },
   "productName": "PulseAPI",
   "mainBinaryName": "PulseAPI",
-  "version": "1.0.0",
   "identifier": "com.nikitaberezhnyj.pulseapi",
   "plugins": {},
   "app": {

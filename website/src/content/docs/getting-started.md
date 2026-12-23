@@ -3,7 +3,9 @@ title: Getting started
 description: Build PulseAPI and put the command on your PATH.
 ---
 
-For now you build PulseAPI from source. The `v1.0.0` release on GitHub is older than these pages: it has no `run` or `list` commands and no checks.
+Download the installer for your system from the [latest release](https://github.com/NikitaBerezhnyj/PulseAPI/releases/latest). Each download is an archive with the installer inside. These pages describe version 1.1.0 and later.
+
+You can also build PulseAPI from source.
 
 ## Build it
 

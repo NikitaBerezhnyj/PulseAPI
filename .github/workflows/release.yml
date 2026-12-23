@@ -10,7 +10,7 @@ permissions:
 
 env:
   NAME: PulseAPI
-  VERSION_COMMAND: jq -r .version src-tauri/tauri.conf.json
+  VERSION_COMMAND: cargo metadata --manifest-path src-tauri/Cargo.toml --no-deps --format-version 1 | jq -r '.packages[0].version'
   CHECK_COMMAND: >-
     npm ci &&
     npx prettier --check src &&

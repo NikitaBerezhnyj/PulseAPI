@@ -2494,7 +2494,7 @@ dependencies = [
 
 [[package]]
 name = "pulseapi"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "clap",
  "indexmap 2.15.0",

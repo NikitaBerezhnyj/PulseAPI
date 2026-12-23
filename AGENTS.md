@@ -10,6 +10,7 @@ Lightweight Postman alternative: a Tauri 2 desktop app (React + TypeScript UI, R
 - Frontend build: `npm run build`
 - Lint: `npm run lint`, format: `npm run format`
 - User docs (Astro Starlight): `npm run dev` / `npm run build` inside `website/`
+- App version: set only in `src-tauri/Cargo.toml`, then run a cargo command so `Cargo.lock` follows (CI builds with `--locked`)
 
 ## Layout
 - `website/` — user documentation site; pages in `website/src/content/docs/`. Update them when CLI, file format or app behaviour changes.
