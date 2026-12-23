@@ -45,10 +45,8 @@ export function HttpResponseView({ data, report }: Props) {
 
   const contentType = data.headers.find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? "";
   const extensions = useMemo(() => languageFor(contentType), [contentType]);
-  const text = useMemo(
-    () => (pretty ? prettify(data.body, contentType) : data.body),
-    [data.body, contentType, pretty]
-  );
+  const formatted = useMemo(() => prettify(data.body, contentType), [data.body, contentType]);
+  const text = pretty ? formatted : data.body;
 
   const copy = async () => {
     await navigator.clipboard.writeText(data.body);
@@ -110,9 +108,11 @@ export function HttpResponseView({ data, report }: Props) {
         </div>
         {activeTab === "body" && !data.is_binary && (
           <div className={styles.actions}>
-            <button type="button" className={styles.action} onClick={() => setPretty(p => !p)}>
-              {pretty ? "Raw" : "Pretty"}
-            </button>
+            {formatted !== data.body && (
+              <button type="button" className={styles.action} onClick={() => setPretty(p => !p)}>
+                {pretty ? "Raw" : "Pretty"}
+              </button>
+            )}
             <button type="button" className={styles.action} onClick={copy}>
               {copied ? "Copied" : "Copy"}
             </button>
