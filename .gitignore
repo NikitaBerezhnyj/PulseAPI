@@ -23,7 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Dev notes
-.devnotes
+# impeccable files
+.impeccable
+
 # Local environment files (may hold secrets)
 *.env
