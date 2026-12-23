@@ -15,7 +15,6 @@ import { ResponseViewer } from "../components/layout/ResponseViewer";
 import { useLoadTest } from "../hooks/useLoadTest";
 import { ResponseData } from "../types/response";
 import { LoadTestModal } from "../components/modals/LoadTestModal";
-import ShortcutsModal from "../components/modals/ShortcutsModal";
 import { useHotKey } from "../hooks/useHotKey";
 import { checkFileChanged, clearRecentFile, reloadFile } from "../api/file.api";
 import { cancelLoadTest } from "../api/load-test.api";
@@ -23,17 +22,17 @@ import { cancelLoadTest } from "../api/load-test.api";
 interface WorkspaceProps {
   filePath: string;
   onExit: () => void;
+  onSettingsOpen: () => void;
 }
 
-function Workspace({ filePath, onExit }: WorkspaceProps) {
+function Workspace({ filePath, onExit, onSettingsOpen }: WorkspaceProps) {
   const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
   const [responses, setResponses] = useState<Map<string, ResponseData>>(new Map());
   const [sendingIds, setSendingIds] = useState<Set<string>>(new Set());
   const [newlyCreatedRequestId, setNewlyCreatedRequestId] = useState<string | null>(null);
   const [newlyCreatedGroupId, setNewlyCreatedGroupId] = useState<string | null>(null);
   const [isVariablesModalOpen, setIsVariablesModalOpen] = useState(false);
-  const [isLoadTestModalOpen, setIsLoadTestModalOpen] = useState(false);
-  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [loadTestTarget, setLoadTestTarget] = useState<IHttpRequest | null>(null);
   const [isResponseVisible, setIsResponseVisible] = useState(false);
   const [loadTestConfig, setLoadTestConfig] = useState({
     totalRequests: 100,
@@ -98,12 +97,6 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
   } = useLoadTest();
 
   useHotKey({
-    "/": e => {
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        setIsShortcutsOpen(true);
-      }
-    },
     n: e => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
@@ -317,15 +310,18 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
     setSending(request.id, false);
   };
 
-  const handleExecuteLoadTest = async (request: IHttpRequest) => {
+  const handleExecuteLoadTest = async (
+    request: IHttpRequest,
+    config: typeof loadTestConfig
+  ) => {
     loadTestIdRef.current = request.id;
     setIsResponseVisible(true);
     try {
       await executeLoadTest(
         request.id,
-        loadTestConfig.totalRequests,
-        loadTestConfig.durationSecs,
-        loadTestConfig.concurrent
+        config.totalRequests,
+        config.durationSecs,
+        config.concurrent
       );
     } catch (err) {
       log(`Load test failed: ${err}`, "error");
@@ -336,10 +332,6 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
     setIsVariablesModalOpen(true);
     loadScopes();
     clearVariablesError();
-  };
-
-  const handleOnLoadTest = () => {
-    setIsLoadTestModalOpen(true);
   };
 
   const handleExit = async () => {
@@ -395,8 +387,7 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
           onMoveRequest={handleMoveRequest}
           saveState={saveState}
           onVariablesOpen={handleOnVariables}
-          onLoadTestOpen={handleOnLoadTest}
-          onShortcutsOpen={() => setIsShortcutsOpen(true)}
+          onSettingsOpen={onSettingsOpen}
           onExit={handleExit}
           newlyCreatedRequestId={newlyCreatedRequestId}
           onRequestEditComplete={() => setNewlyCreatedRequestId(null)}
@@ -411,13 +402,12 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
             environment={environment}
             onEnvironmentChange={selectEnvironment}
             onSend={handleExecuteRequest}
-            onTest={handleExecuteLoadTest}
+            onTest={setLoadTestTarget}
             sending={activeRequestId !== null && sendingIds.has(activeRequestId)}
             onCancel={handleCancelRequest}
             onCopyCurl={handleCopyCurl}
             loadTestRunning={loadTestRunning}
             loadTestProgress={loadTestProgress}
-            loadTestHint={`Load test: ${loadTestConfig.totalRequests} requests, ${loadTestConfig.concurrent} concurrent, ${loadTestConfig.durationSecs}s (change in Load test settings)`}
             onCancelTest={() =>
               cancelLoadTest().catch(err => log(`Cancel failed: ${err}`, "error"))
             }
@@ -456,14 +446,15 @@ function Workspace({ filePath, onExit }: WorkspaceProps) {
         error={variablesError}
         onClearError={clearVariablesError}
       />
-      <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
       <LoadTestModal
-        isOpen={isLoadTestModalOpen}
-        onClose={() => setIsLoadTestModalOpen(false)}
+        isOpen={loadTestTarget !== null}
+        onClose={() => setLoadTestTarget(null)}
         initialValues={loadTestConfig}
-        onSave={async values => {
+        onRun={values => {
+          if (!loadTestTarget) return;
           setLoadTestConfig(values);
-          setIsLoadTestModalOpen(false);
+          setLoadTestTarget(null);
+          handleExecuteLoadTest(loadTestTarget, values);
         }}
       />
       {undoLabel && (

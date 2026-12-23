@@ -1,13 +1,16 @@
 .container {
     position: relative;
+    display: flex;
     height: 100vh;
     overflow-y: auto;
     background: var(--color-bg);
 }
 
 .content {
-    max-width: 1080px;
-    margin: 0 auto;
+    width: 100%;
+    max-width: 1200px;
+    /* auto margins centre the page and still let a short window scroll */
+    margin: auto;
     padding: var(--space-xxxl) var(--space-xxxl) var(--space-xxxl);
 }
 
@@ -28,9 +31,14 @@
 }
 
 .logo {
-    width: 28px;
-    height: 28px;
-    border-radius: var(--radius-xs);
+    width: 56px;
+    height: 56px;
+}
+
+.settings {
+    position: absolute;
+    top: var(--space-lg);
+    right: var(--space-lg);
 }
 
 .tagline {

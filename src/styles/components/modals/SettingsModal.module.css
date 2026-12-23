@@ -43,6 +43,17 @@
     font-weight: var(--font-weight-md);
 }
 
+.modal h4 {
+    margin-bottom: var(--space-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.themes {
+    display: flex;
+    gap: var(--space-sm);
+}
+
 .list {
     display: flex;
     flex-direction: column;

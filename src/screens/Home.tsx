@@ -11,11 +11,12 @@ import {
 import { log } from "../api/log.api";
 import appIcon from "../../assets/icon/icon.svg";
 import styles from "../styles/screens/Home.module.css";
-import { FilePlus, FolderOpen, X } from "lucide-react";
+import { FilePlus, FolderOpen, Settings, X } from "lucide-react";
 import { useHotKey } from "../hooks/useHotKey";
 
 interface HomeProps {
   onFileLoaded: (path: string) => void;
+  onSettingsOpen: () => void;
 }
 
 const ANATOMY: { code: string; note: string }[] = [
@@ -35,7 +36,7 @@ const splitPath = (path: string) => {
 
 const HTTP_FILTERS = [{ name: "HTTP files", extensions: ["http"] }];
 
-function Home({ onFileLoaded }: HomeProps) {
+function Home({ onFileLoaded, onSettingsOpen }: HomeProps) {
   const [recent, setRecent] = useState<RecentFile[]>([]);
   const [dragging, setDragging] = useState(false);
 
@@ -114,6 +115,15 @@ function Home({ onFileLoaded }: HomeProps) {
 
   return (
     <div className={styles.container} data-dragging={dragging || undefined}>
+      <button
+        data-variant="icon"
+        className={styles.settings}
+        title="Settings (Ctrl+,)"
+        aria-label="Settings"
+        onClick={onSettingsOpen}
+      >
+        <Settings size={18} />
+      </button>
       <div className={styles.content}>
         <header className={styles.header}>
           <h1 className={styles.title}>

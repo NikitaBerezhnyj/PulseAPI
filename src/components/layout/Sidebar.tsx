@@ -9,9 +9,8 @@ import {
   Download,
   FilePlus,
   FolderPlus,
-  Gauge,
-  Keyboard,
-  MoreHorizontal,
+  Plus,
+  Settings,
   X
 } from "lucide-react";
 import { ContextMenu, type MenuPoint } from "../sidebar/ContextMenu";
@@ -44,8 +43,7 @@ interface SidebarProps {
   onRequestEditComplete: () => void;
   saveState: SaveState;
   onVariablesOpen: () => void;
-  onLoadTestOpen: () => void;
-  onShortcutsOpen: () => void;
+  onSettingsOpen: () => void;
   onExit: () => void;
 }
 
@@ -66,14 +64,13 @@ function Sidebar({
   onMoveRequest,
   saveState,
   onVariablesOpen,
-  onLoadTestOpen,
-  onShortcutsOpen,
+  onSettingsOpen,
   onExit,
   newlyCreatedRequestId,
   onRequestEditComplete
 }: SidebarProps) {
   const [search, setSearch] = useState("");
-  const [moreMenu, setMoreMenu] = useState<MenuPoint | null>(null);
+  const [addMenu, setAddMenu] = useState<MenuPoint | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useHotKey({
@@ -106,17 +103,14 @@ function Sidebar({
 
   const isEmptyFile = requestsGroups.every(g => g.name === null && g.requests.length === 0);
   let emptyMessage: string | null = null;
-  if (isEmptyFile) emptyMessage = "No requests yet. Add the first one with New request.";
+  if (isEmptyFile) emptyMessage = "No requests yet. Add the first one with +.";
   else if (query && filteredGroups.length === 0)
     emptyMessage = `No request name matches "${search.trim()}".`;
 
   return (
     <aside className={styles.sidebar} style={{ width: `${size}px` }}>
-      <div className={styles.brand}>
-        <img className={styles.mark} src={appIcon} alt="" />
-        PulseAPI
-      </div>
       <div className={styles.header}>
+        <img className={styles.mark} src={appIcon} alt="" />
         <h1 className={styles.fileName} title={fileName}>
           {fileName}
         </h1>
@@ -132,7 +126,7 @@ function Sidebar({
               : undefined
           }
         >
-          {SAVE_LABEL[saveState]}
+          {saveState === "saved" ? "" : SAVE_LABEL[saveState]}
         </span>
         <button
           data-variant="icon"
@@ -141,38 +135,31 @@ function Sidebar({
           aria-label="Close file"
           onClick={onExit}
         >
-          <X size={14} />
+          <X size={16} />
         </button>
       </div>
       <div className={styles.actionBar}>
-        <div className={styles.primaryRow}>
-          <button className={styles.newRequest} onClick={() => onCreateRequest()}>
-            <FilePlus size={16} />
-            New request
-          </button>
-          <button
-            data-variant="icon"
-            className={styles.more}
-            title="More: new group, import curl"
-            aria-label="More actions"
-            aria-haspopup="menu"
-            aria-expanded={moreMenu !== null}
-            onClick={e => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              setMoreMenu({ x: rect.left, y: rect.bottom });
-            }}
-          >
-            <MoreHorizontal size={16} />
-          </button>
-        </div>
         <input
           ref={searchRef}
           type="search"
-          placeholder="Search requests (Ctrl+K)"
+          placeholder="Search (Ctrl+K)"
           value={search}
           onChange={e => setSearch(e.target.value)}
           aria-label="Search requests"
         />
+        <button
+          className={styles.add}
+          title="New request, group or curl import"
+          aria-label="Add"
+          aria-haspopup="menu"
+          aria-expanded={addMenu !== null}
+          onClick={e => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setAddMenu({ x: rect.left, y: rect.bottom });
+          }}
+        >
+          <Plus size={16} />
+        </button>
       </div>
       {emptyMessage && <p className={styles.empty}>{emptyMessage}</p>}
       <RequestList
@@ -200,24 +187,20 @@ function Sidebar({
           Variables
         </button>
         <button
-          className={styles.footerRow}
-          title="Requests, duration and concurrency for the Load test button"
-          onClick={onLoadTestOpen}
+          data-variant="icon"
+          title="Settings (Ctrl+,)"
+          aria-label="Settings"
+          onClick={onSettingsOpen}
         >
-          <Gauge size={16} />
-          Load test settings
-        </button>
-        <button className={styles.footerRow} onClick={onShortcutsOpen}>
-          <Keyboard size={16} />
-          Keyboard shortcuts
-          <kbd>Ctrl+/</kbd>
+          <Settings size={16} />
         </button>
       </div>
-      {moreMenu && (
+      {addMenu && (
         <ContextMenu
-          at={moreMenu}
-          onClose={() => setMoreMenu(null)}
+          at={addMenu}
+          onClose={() => setAddMenu(null)}
           items={[
+            { label: "New request", icon: <FilePlus size={14} />, onSelect: () => onCreateRequest() },
             { label: "New group", icon: <FolderPlus size={14} />, onSelect: onCreateGroup },
             { label: "Import curl", icon: <Download size={14} />, onSelect: onImportCurl }
           ]}

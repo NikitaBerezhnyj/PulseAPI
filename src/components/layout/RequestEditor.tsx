@@ -21,7 +21,6 @@ interface RequestEditorProps {
   onCopyCurl: (request: IHttpRequest) => Promise<void>;
   loadTestRunning: boolean;
   loadTestProgress: number;
-  loadTestHint: string;
   onCancelTest: () => void;
   editStateRef: MutableRefObject<EditState>;
   responseVisible: boolean;
@@ -55,7 +54,6 @@ function RequestEditor({
   onCopyCurl,
   loadTestRunning,
   loadTestProgress,
-  loadTestHint,
   onCancelTest,
   editStateRef,
   responseVisible,
@@ -175,7 +173,7 @@ function RequestEditor({
   if (!draft && !loadTestRunning) {
     return (
       <div className={styles.container}>
-        <p className={styles.empty}>Pick a request on the left, or create one with New request.</p>
+        <p className={styles.empty}>Pick a request on the left, or create one with + in the sidebar.</p>
       </div>
     );
   }
@@ -207,7 +205,6 @@ function RequestEditor({
             className={styles.test}
             disabled={!draft || loadTestRunning}
             onClick={handleTest}
-            title={loadTestHint}
           >
             {loadTestRunning ? `Load ${Math.round(loadTestProgress * 100)}%` : "Load test"}
           </button>

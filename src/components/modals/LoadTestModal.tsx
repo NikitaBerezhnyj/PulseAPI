@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Check } from "lucide-react";
+import { X, Play } from "lucide-react";
 import styles from "../../styles/components/modals/LoadTestModal.module.css";
 import { useDialog } from "../../hooks/useDialog";
 
@@ -13,12 +13,11 @@ interface LoadTestModalProps {
   isOpen: boolean;
   initialValues: LoadTestConfig;
   onClose: () => void;
-  onSave: (values: LoadTestConfig) => Promise<void>;
+  onRun: (values: LoadTestConfig) => void;
 }
 
-export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTestModalProps) {
+export function LoadTestModal({ isOpen, initialValues, onClose, onRun }: LoadTestModalProps) {
   const [values, setValues] = useState<LoadTestConfig>(initialValues);
-  const [isSaving, setIsSaving] = useState(false);
 
   const dialog = useDialog(isOpen, onClose);
 
@@ -28,25 +27,9 @@ export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTe
     }
   }, [isOpen, initialValues]);
 
-  const hasChanges =
-    values.totalRequests !== initialValues.totalRequests ||
-    values.durationSecs !== initialValues.durationSecs ||
-    values.concurrent !== initialValues.concurrent;
-
   const isValid = values.totalRequests > 0 && values.durationSecs > 0 && values.concurrent > 0;
 
   if (!isOpen) return null;
-
-  const handleSave = async () => {
-    if (!isValid || !hasChanges) return;
-
-    setIsSaving(true);
-    try {
-      await onSave(values);
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) {
@@ -65,7 +48,7 @@ export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTe
         aria-labelledby="load-test-title"
       >
         <div className={styles.header}>
-          <h2 id="load-test-title">Load test settings</h2>
+          <h2 id="load-test-title">Load test</h2>
           <button data-variant="icon" onClick={onClose} title="Close" aria-label="Close">
             <X size={16} />
           </button>
@@ -118,13 +101,9 @@ export function LoadTestModal({ isOpen, initialValues, onClose, onSave }: LoadTe
           <button className={styles.closeFooterButton} onClick={onClose}>
             Cancel
           </button>
-          <button
-            className={styles.saveButton}
-            disabled={!hasChanges || !isValid || isSaving}
-            onClick={handleSave}
-          >
-            <Check size={16} />
-            <span>{isSaving ? "Saving..." : "Save"}</span>
+          <button className={styles.saveButton} disabled={!isValid} onClick={() => onRun(values)}>
+            <Play size={16} />
+            <span>Run load test</span>
           </button>
         </div>
       </div>

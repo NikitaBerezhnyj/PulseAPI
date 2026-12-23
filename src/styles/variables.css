@@ -72,34 +72,32 @@
     --z-toast: 200;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        color-scheme: dark;
+:root[data-theme="dark"] {
+    color-scheme: dark;
 
-        --color-bg: #14152a;
-        --color-surface: #1a1b35;
-        --color-surface-alt: #252747;
-        --color-border: #2c2e4a;
-        --color-border-hover: #474a72;
-        --color-text: #e9eaf6;
-        --color-text-muted: #a9accb;
-        --color-text-disabled: #65688a;
-        --color-accent: #b9b6ff;
-        --color-accent-hover: #d0ceff;
-        --color-accent-active: #a29ef5;
-        --color-on-accent: #14152a;
-        --color-success: #4fc9b3;
-        --color-warning: #e8b45a;
-        --color-error: #ff8a70;
-        --method-get: #8fb6ff;
-        --method-post: #4fc9b3;
-        --method-put: #e8b45a;
-        --method-patch: #c7a6ff;
-        --method-delete: #ff8a70;
-        --color-backdrop: rgba(5, 5, 14, 0.7);
-        --pane-bg: #0c0d1c;
-        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
-    }
+    --color-bg: #14152a;
+    --color-surface: #1a1b35;
+    --color-surface-alt: #252747;
+    --color-border: #2c2e4a;
+    --color-border-hover: #474a72;
+    --color-text: #e9eaf6;
+    --color-text-muted: #a9accb;
+    --color-text-disabled: #65688a;
+    --color-accent: #b9b6ff;
+    --color-accent-hover: #d0ceff;
+    --color-accent-active: #a29ef5;
+    --color-on-accent: #14152a;
+    --color-success: #4fc9b3;
+    --color-warning: #e8b45a;
+    --color-error: #ff8a70;
+    --method-get: #8fb6ff;
+    --method-post: #4fc9b3;
+    --method-put: #e8b45a;
+    --method-patch: #c7a6ff;
+    --method-delete: #ff8a70;
+    --color-backdrop: rgba(5, 5, 14, 0.7);
+    --pane-bg: #0c0d1c;
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* the response pane stays dark in both themes */

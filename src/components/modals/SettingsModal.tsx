@@ -1,11 +1,19 @@
+import { useState } from "react";
 import { X } from "lucide-react";
-import styles from "../../styles/components/modals/ShortcutsModal.module.css";
+import styles from "../../styles/components/modals/SettingsModal.module.css";
 import { useDialog } from "../../hooks/useDialog";
+import { getTheme, setTheme, type Theme } from "../../utils/theme";
 
-interface ShortcutsModalProps {
+interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+const THEMES: { id: Theme; label: string }[] = [
+  { id: "system", label: "System" },
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" }
+];
 
 const SHORTCUTS: { title: string; items: [string, string][] }[] = [
   {
@@ -20,7 +28,7 @@ const SHORTCUTS: { title: string; items: [string, string][] }[] = [
   {
     title: "Anywhere",
     items: [
-      ["Ctrl+/", "Open this list"],
+      ["Ctrl+, or Ctrl+/", "Open settings"],
       ["Esc", "Close a dialog or menu, cancel renaming"],
       ["Enter", "Confirm renaming"]
     ]
@@ -35,7 +43,8 @@ const SHORTCUTS: { title: string; items: [string, string][] }[] = [
   }
 ];
 
-function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
+function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
+  const [theme, setSelected] = useState(getTheme);
   const dialog = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
@@ -52,17 +61,37 @@ function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
         className={styles.modal}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="shortcuts-title"
+        aria-labelledby="settings-title"
       >
         <div className={styles.header}>
-          <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+          <h2 id="settings-title">Settings</h2>
           <button onClick={onClose} title="Close" aria-label="Close" data-variant="icon">
             <X size={16} />
           </button>
         </div>
+        <section>
+          <h3>Theme</h3>
+          <div className={styles.themes} role="radiogroup" aria-label="Theme">
+            {THEMES.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={theme === id}
+                onClick={() => {
+                  setTheme(id);
+                  setSelected(id);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+        <h3>Keyboard shortcuts</h3>
         {SHORTCUTS.map(group => (
           <section key={group.title}>
-            <h3>{group.title}</h3>
+            <h4>{group.title}</h4>
             <dl className={styles.list}>
               {group.items.map(([keys, action]) => (
                 <div key={keys} className={styles.row}>
@@ -81,4 +110,4 @@ function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
   );
 }
 
-export default ShortcutsModal;
+export default SettingsModal;
